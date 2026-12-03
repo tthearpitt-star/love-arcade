@@ -2,6 +2,8 @@
 
 **Two Players. Endless Fun. One Little Universe.**
 
+**▶ Live: https://love-arcade-3c8l.onrender.com** (free tier: the first visit after a quiet spell takes ~1 minute to wake up)
+
 A real-time multiplayer arcade for couples. One person creates a private room and sends an invite link. Their partner joins from any phone as a guest, and the two of them chat, react and play together live. The server referees every game, so nobody can fake a win.
 
 <p>
@@ -38,24 +40,19 @@ A real-time multiplayer arcade for couples. One person creates a private room an
 
 ---
 
-## What's playable right now
+## All 48 games are playable
 
-Ten games are fully implemented, each with server-side rules, hidden information, results, rematches and XP:
+Every game runs on the server. It enforces the rules, keeps hidden information hidden, and handles results, rematches, XP and reconnecting.
 
-| Zone | Game | Highlights |
-|---|---|---|
-| ❤️ Love | **Truth or Dare** | Romantic deck, plus 🌑 *Midnight* (dark-romance mood) and 🌶️ *Spicy 18+* decks that turn on **only if both players opt in**. Partner confirms completion, 3 skips each, custom cards |
-| ❤️ Love | **Would You Rather?** | Secret picks revealed together, % sync score, completed rounds saved |
-| ❤️ Love | **Who Knows Whom Better?** | Subject answers, partner predicts, roles reverse halfway |
-| 🎮 Arcade | **Tic Tac Toe** | Win/draw detection, alternating first player, series scoreboard |
-| 🎮 Arcade | **Rock Paper Scissors** | Best of three, choices hidden until both lock in |
-| 🎮 Arcade | **Connect Four** | 7×6 gravity board, all four win directions, drop animation |
-| 🎮 Arcade | **Reaction Race** | Random signal timing, false starts, server-bounded timing (anti-cheat) |
-| 🧠 Brain | **Memory Match** | Shared board, face values never sent until flipped, keep your turn on a match |
-| 🧠 Brain | **Emoji Riddles** | Fuzzy answer matching (typos OK), timed mode with a speed bonus |
-| 🧠 Brain | **Word Scramble** | Race to solve, private wrong-guess feedback, hints cost points |
-
-The other 38 games in the library are shown honestly as **"Coming soon"** and can't be launched.
+| Zone | Games |
+|---|---|
+| ❤️ **Love** | Truth or Dare (romantic, 🌑 midnight and 🌶️ spicy-18+ decks; the last two need **both** players to opt in) · Would You Rather? · Who Knows Whom Better? · Love Compatibility Quiz · Guess My Favourite · Complete My Sentence · This or That · Memory Lane Quiz |
+| 🎮 **Arcade** | Tic Tac Toe · Rock Paper Scissors · Connect Four · Reaction Race · Pong (server physics at 30 Hz) · Whack-a-Mole · Snake Battle · Tap Challenge |
+| 🧠 **Brain** | Memory Match · Word Scramble · Emoji Riddles · Number Puzzles (generated) · Guess the Movie (clues revealed over time) · Picture Quiz (zooming picture) · Spot the Difference · Word Association |
+| 🎨 **Creative** | Draw and Guess · Finish My Drawing · Guess the Emoji Story · Build a Story Together · Describe and Draw · Guess the Song |
+| 🔮 **Mystery** | Mystery Question · Guess My Choice · Secret Word · Hidden Object · Mystery Box · Two Truths and a Lie |
+| 🌙 **Date Night** | Virtual Date Spinner · Plan Our Dream Date · Conversation Cards · Dream Vacation Builder · Daily Couple Challenge · Compliment Challenge |
+| 🎲 **Board** | Chess (full rules; move generator verified with perft) · Checkers · Ludo · Dots and Boxes · Battleship · Four in a Row |
 
 ### Everything else
 - **Accounts:** sign up, log in, log out, forgot/reset password, profile with username, avatar and bio, change password, delete account.
@@ -63,7 +60,7 @@ The other 38 games in the library are shown honestly as **"Coming soon"** and ca
 - **Rooms:** codes like `LA-7KQ2`, secure invite tokens (hashed in the DB), expiry, link regeneration, exactly two players, host can remove a guest, reconnect without losing the seat, and a "partner disconnected / is back" status.
 - **Chat:** live messages, tap-to-react emoji, floating quick reactions on both screens, typing indicator, 300-character limit, flood and duplicate protection, report and block.
 - **Progression:** XP and levels, coins, 12 achievements, a daily challenge, day streaks, notifications and match history. The **cosmetics shop** sells accessories, frames and themes only, so nothing is pay-to-win.
-- **Library:** search, category filters, sorting, featured, new, recently played and favourites.
+- **Library:** search, category filters, sorting, featured, new, recently played and favourites. The in-room game picker has zone tabs.
 - **Feel:** a pastel design system, hand-drawn SVG art for every game, a tiny synthesised sound kit, haptics, confetti, `prefers-reduced-motion` support, keyboard focus styles and mobile-first layouts (bottom nav on phones, sidebar and docked chat on desktop).
 
 ---
@@ -122,7 +119,9 @@ Browser (vanilla ES modules, no build step)          Node 22 server (one process
 - **Dependencies:** `ws` (WebSockets) and `zod` (validation). Postgres access uses a small built-in client (`server/db/pgwire.js`, supporting TLS and SCRAM-SHA-256), so there are no native modules to compile.
 
 ### Adding a game
-1. Create `server/games/<id>.js` following the contract in [`server/games/shared.js`](server/games/shared.js): `init`, `action`, `view`, `result`, and optionally timers and pause handling.
+Many games are built from reusable **kits** in [`server/games/factories.js`](server/games/factories.js) and [`server/games/brain.js`](server/games/brain.js). The kits cover choice and reveal, predict your partner, write-guess-judge, prompt cards, progressive-clue quizzes and race-to-find boards. A new quiz or card game is often just new content plus one line.
+
+1. Create `server/games/<id>.js` following the contract in [`server/games/shared.js`](server/games/shared.js): `init`, `action`, `view`, `result`, and optionally timers, pause handling, and `stream` for high-frequency deltas such as drawing strokes.
 2. Register it in `server/games/index.js`.
 3. Create `public/js/games/<id>.js` (a renderer with `update(match)`) and register it in `public/js/games/index.js`.
 4. Set `live: true` (plus `rules`) for the game in `public/js/shared/catalog.js`.
@@ -152,10 +151,10 @@ npm test                 # game rules + full two-player multiplayer + account fl
 DATABASE_URL=postgres://... npm test   # same suite against Postgres
 ```
 
-- `test/games.test.js`: rules for all 10 games (win/draw detection, hidden info never leaking, timing anti-cheat, consent-gated decks).
+- `test/games.test.js`, `kits.test.js`, `boards.test.js`, `brain.test.js`, `realtime.test.js`: rules for every game. They cover win/draw detection, hidden information never leaking, anti-cheat timing and tap-rate limits, consent-gated decks, chess perft, checkers multi-jumps, Battleship secrecy, Pong physics and drawing permissions.
 - `test/multiplayer.test.js`: the **complete acceptance scenario** over real HTTP and WebSocket. Covers register → create room → guest joins from the invite → chat and reactions → Tic Tac Toe → result → same scoreboard on both sides → rematch → reconnect mid-game → third player blocked → expired invite rejected → code brute force rate-limited → room-code collisions.
 - `test/account.test.js`: password reset, guest upgrade, shop (no overspending), favourites, spicy deck only with mutual consent, realtime pause/resume on disconnect, account deletion.
-- `test/browser/*.py`: Playwright runs with **two phones** playing all 10 games through the real UI in Chrome. Checks for console errors and horizontal overflow at every step (`npm run test:browser` with the server running).
+- `test/browser/*.py`: Playwright runs with **two phones** in Chrome. `two_phones.py` walks through the whole journey, `pages.py` covers profile, shop and guest upgrade, and `smoke_games.py` starts **all 48 games** and plays their first move through the real UI (it checks, for example, that a drawing on one phone appears on the other's canvas). Every step checks for console errors and horizontal overflow.
 
 ---
 
@@ -167,7 +166,7 @@ The brief asked for Next.js + Supabase + Vercel. Since this project is hosted on
 - **Scale:** one instance holds live rooms in memory. That's plenty for a couples app on one Render service. To run several instances, move rooms and rate limits to Redis / Render Key Value.
 
 ## Roadmap (from the brief)
-Shared virtual pet · daily mystery box · custom quiz & question creator · date-night activity generator · more avatar collections & themes · shared couple stats · seasonal events · the remaining 38 games (Draw & Guess and Chess are next in line).
+Shared virtual pet · custom quiz & question creator · more avatar collections & themes · shared couple stats page · seasonal events · more games built on the existing kits.
 
 ## License
 MIT

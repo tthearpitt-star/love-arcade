@@ -389,7 +389,7 @@ class Hub {
     msg = parsed.data;
     if (!this.rooms.has(room.id)) return this.send(ws, { t: 'closed', message: 'This room has closed.' });
     if (!room.members.some((m) => m.userId === user.id)) return this.send(ws, { t: 'error', code: 'forbidden', message: 'Not a member of this room' });
-    const flood = rateLimit(`ws:${user.id}`, 40, 2000);
+    const flood = rateLimit(`ws:${user.id}`, 90, 2000); // realtime games send ~15 msgs/s
     if (!flood.ok) return this.send(ws, { t: 'error', code: 'rate_limited', message: 'Too many actions — slow down a little.' });
     const isHost = room.hostId === user.id;
     try {

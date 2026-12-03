@@ -77,7 +77,7 @@ export async function library(ctx) {
   sort.addEventListener('change', () => { state.sort = sort.value; renderResults(); });
 
   page.append(
-    h('div.page-head', h('h1', 'Game library'), h('p.muted', `${GAMES.filter((g) => g.live).length} games ready to play · ${GAMES.length} in the arcade`)),
+    h('div.page-head', h('h1', 'Game library'), h('p.muted', GAMES.every((g) => g.live) ? `${GAMES.length} games across 7 zones — every one playable with your person 💗` : `${GAMES.filter((g) => g.live).length} games ready to play · ${GAMES.length} in the arcade`)),
     h('div.toolbar', h('div.search', icon('search'), search), sort),
     chips, sections, results);
   update();

@@ -669,3 +669,32 @@ button.fo { cursor: pointer; } button.fo:active { transform: scale(.92); }
 .mbox small { font-size: .72rem; font-weight: 800; color: var(--ink-2); text-transform: capitalize; }
 .story { max-width: 520px; margin: 0 auto; padding: 18px; border-radius: 22px; background: #FFFDF8; box-shadow: var(--shadow-sm); border: 2px dashed var(--line-2); font-size: 1.05rem; line-height: 1.6; }
 .story p { margin: 0 0 8px; }
+
+/* ---------- real-time & drawing ---------- */
+.rt-canvas { width: 100%; aspect-ratio: 100 / 160; display: block; border-radius: 22px; box-shadow: 0 6px 0 var(--line-2), var(--shadow); touch-action: none; background: #FFF8F1; }
+.rt-canvas.square { aspect-ratio: 1; }
+.dpad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 56px); gap: 6px; justify-content: center; margin-top: 10px; grid-template-areas: '. up .' 'left down right'; }
+.dpad button { border: 0; border-radius: 16px; background: #fff; box-shadow: 0 4px 0 var(--line-2); font-size: 1.3rem; color: var(--plum); cursor: pointer; touch-action: manipulation; }
+.dpad button:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--line-2); }
+.dpad .d-up { grid-area: up; } .dpad .d-left { grid-area: left; } .dpad .d-right { grid-area: right; } .dpad .d-down { grid-area: down; }
+.holes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: min(100%, 360px); margin: 8px auto 0; }
+.hole { aspect-ratio: 1; border: 0; border-radius: 50%; background: radial-gradient(circle at 50% 65%, #5B3F63 0 45%, #8C6AB0 46% 60%, var(--mint) 61%); font-size: clamp(34px, 11vw, 54px); display: grid; place-items: center; cursor: pointer; touch-action: manipulation; user-select: none; }
+.hole.up span { animation: popIn .15s var(--ease) both; display: inline-block; }
+.draw-wrap { width: min(100%, 420px); margin: 0 auto; }
+.draw-canvas { width: 100%; aspect-ratio: 1; display: block; border-radius: 18px; box-shadow: inset 0 0 0 2px var(--line-2), var(--shadow-sm); touch-action: none; background: #fff; }
+.draw-canvas.live { box-shadow: inset 0 0 0 3px var(--lavender-2), var(--shadow); }
+.draw-tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; margin: 10px auto 0; max-width: 440px; }
+.ink { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: var(--shadow-sm); cursor: pointer; padding: 0; }
+.ink.on { outline: 3px solid var(--plum); outline-offset: 1px; }
+.scene { width: 100%; border-radius: 16px; box-shadow: inset 0 0 0 2px var(--line-2); display: block; }
+.scene-wrap { width: min(100%, 220px); margin: 0 auto 10px; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; font-weight: 800; margin-bottom: 10px; }
+.compare .scene-wrap { width: 100%; margin: 4px 0 0; }
+.compare .draw-wrap { width: 100%; margin-top: 4px; }
+.compare .draw-tools { display: none; }
+.top-chat { display: none; }
+.room.immersive .chat-fab, .room.immersive .react-fab { display: none; }
+.room.immersive .top-chat { display: inline-grid; }
+@media (min-width: 900px) { .room.immersive .top-chat { display: none; } }
+.room-code { white-space: nowrap; }
+@media (max-width: 420px) { .room.immersive .share-btn { display: none; } .room-top .pill { padding: .25em .55em; } }

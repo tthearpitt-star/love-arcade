@@ -3,29 +3,46 @@ import { get, post } from '../lib/api.js';
 import { store, prefs } from '../lib/store.js';
 import { RoomSocket } from '../lib/socket.js';
 import { toast, modal, confirmDialog, avatarEl, burst, confetti, sfx, haptic, copyText, shareLink, busy, empty } from '../lib/ui.js';
-import { LIVE_GAMES, GAME_MAP, CATEGORY_MAP } from '../shared/catalog.js';
+import { LIVE_GAMES, GAME_MAP, CATEGORY_MAP, CATEGORIES } from '../shared/catalog.js';
 import { RENDERERS } from '../games/index.js';
+
+// Category tabs + game tiles (48 games is too many for one list on a phone).
+let pickerCat = null;
+function gamePicker(selected, onPick) {
+  const wrap = h('div');
+  const draw = () => {
+    const cat = pickerCat || (selected ? GAME_MAP[selected].category : 'love');
+    const list = cat === 'all' ? LIVE_GAMES : LIVE_GAMES.filter((g) => g.category === cat);
+    put(wrap,
+      h('div.chips', { role: 'tablist', 'aria-label': 'Game zones' },
+        [{ id: 'all', emoji: '🌈', name: 'All' }, ...CATEGORIES].map((c) => h('button.chip', { role: 'tab', 'aria-selected': String(cat === c.id), 'aria-pressed': String(cat === c.id), onclick: () => { pickerCat = c.id; draw(); } }, `${c.emoji} ${c.name.replace(' Zone', '')}`))),
+      h('div.lobby-games', list.map((g) => h('button.lobby-game', { 'aria-pressed': String(selected === g.id), onclick: () => onPick(g.id) },
+        h('span.em', { style: { background: CATEGORY_MAP[g.category].tint } }, g.emoji), h('span', h('b', g.name), h('small', `${g.duration} min`))))));
+  };
+  draw();
+  return wrap;
+}
 
 // ======================= /room/create =======================
 export async function create(ctx) {
   let picked = ctx.query.get('game') || null;
   const page = h('div.page', { style: { maxWidth: '820px' } });
   ctx.el.append(page);
-  const grid = h('div.lobby-games');
+  const grid = h('div');
   const btn = h('button.btn.btn-dark.btn-lg.btn-block', { onclick: () => busy(btn, async () => {
     try { const r = await post('/api/rooms', picked ? { gameId: picked } : {}); ctx.navigate(`/room/${r.roomId}?new=1`); }
     catch (e) { toast(e.message, 'error'); }
   }) }, '💌 Create private room');
-  function draw() {
-    put(grid, ...LIVE_GAMES.map((g) => h('button.lobby-game', { 'aria-pressed': String(picked === g.id), onclick: () => { picked = picked === g.id ? null : g.id; draw(); } },
-      h('span.em', { style: { background: CATEGORY_MAP[g.category].tint } }, g.emoji), h('span', h('b', g.name), h('small', `${CATEGORY_MAP[g.category].name} · ${g.duration} min`)))));
-  }
+  function draw() { put(grid, gamePicker(picked, (id) => { picked = picked === id ? null : id; draw(); })); }
   draw();
   page.append(
     h('div.page-head', h('h1', 'Create a private room 💌'), h('p.muted', 'You\'ll get a room code and a secure invite link for your partner. Rooms hold exactly two players.')),
     h('div.card', h('h3', 'Pick a first game (optional)'), h('p.muted.tiny', 'You can switch games any time from the lobby.'), grid, h('div', { style: { height: '18px' } }), btn));
   return { title: 'Create room' };
 }
+
+// Fast games use the whole screen: the floating chat buttons move to the header.
+const IMMERSIVE = new Set(['pong', 'snake-battle', 'whack-a-mole', 'tap-challenge', 'reaction-race', 'draw-and-guess', 'finish-my-drawing', 'describe-and-draw']);
 
 // ======================= /room/:id =======================
 export default async function roomView(ctx) {
@@ -48,7 +65,8 @@ export default async function roomView(ctx) {
   const top = h('header.room-top',
     h('a.icon-btn', { href: store.isRegistered ? '/home' : '#', 'aria-label': 'Back to home', onclick: (e) => { if (!store.isRegistered) { e.preventDefault(); toast('Use the menu to leave or save your progress 💗'); } } }, icon('back')),
     codeBtn,
-    h('button.icon-btn', { 'aria-label': 'Share invitation', onclick: shareInvite }, icon('share')),
+    h('button.icon-btn.share-btn', { 'aria-label': 'Share invitation', onclick: shareInvite }, icon('share')),
+    h('button.icon-btn.top-chat', { 'aria-label': 'Open chat', onclick: () => toggleChat(true) }, icon('chat')),
     h('div', { style: { marginLeft: 'auto', display: 'flex', gap: '8px', alignItems: 'center' } }, connPill, menuWrap));
   const players = h('section.players', { 'aria-label': 'Players' });
   const stage = h('section.stage', { 'aria-live': 'polite' });
@@ -85,6 +103,7 @@ export default async function roomView(ctx) {
         break;
       }
       case 'match': setMatch(m.match); break;
+      case 'gstream': if (S.game && S.game.matchId === m.matchId) S.game.renderer.stream?.(m.ev); break;
       case 'chat': chat.add(m.message); break;
       case 'chat_update': chat.update(m.message); break;
       case 'history': S.messages = m.messages; chat.renderAll(); break;
@@ -141,7 +160,7 @@ export default async function roomView(ctx) {
   function setMatch(match, fromSnapshot = false) {
     const prev = S.match;
     S.match = match;
-    if (!match) { destroyGame(); renderStage(); renderPlayers(); return; }
+    if (!match) { root.classList.remove('immersive'); S.chromeKey = null; destroyGame(); renderStage(); renderPlayers(); return; }
     if (match.status === 'STARTING') { destroyGame(); S.offset = match.serverNow - Date.now(); renderStage(); renderPlayers(); return; }
     S.offset = match.serverNow - Date.now();
     if (!S.game || S.game.matchId !== match.id) { renderStage(); }
@@ -150,8 +169,10 @@ export default async function roomView(ctx) {
     const v = match.view;
     if (!fromSnapshot && prev?.id === match.id && match.status === 'PLAYING' && v?.yourTurn && !prev.view?.yourTurn) { sfx.turn(); haptic(20); }
     if (match.status === 'COMPLETED' && prev?.status === 'PLAYING' && !fromSnapshot) celebrate(match);
-    renderPlayers();
-    updateResult();
+    // Fast games stream ~30 updates/s: only touch the chrome when something visible changed.
+    root.classList.toggle('immersive', IMMERSIVE.has(match.gameId) && match.status === 'PLAYING');
+    const chromeKey = JSON.stringify([match.id, match.status, match.paused, v?.turn, v?.done, match.rematch]);
+    if (chromeKey !== S.chromeKey) { S.chromeKey = chromeKey; renderPlayers(); updateResult(); }
   }
 
   function destroyGame() { if (S.game) { S.game.renderer.destroy?.(); S.game = null; } clearInterval(S.countdownTimer); }
@@ -269,9 +290,7 @@ export default async function roomView(ctx) {
     parts.push(h('div', { style: { marginTop: both ? '0' : '18px' } },
       h('h2', { style: { fontSize: '1.3rem' } }, sel ? 'Up next' : 'Pick a game together'),
       h('p.muted.tiny', { style: { marginTop: '-4px' } }, 'Either of you can choose. Changing the game resets “ready”.'),
-      h('div.lobby-games', LIVE_GAMES.map((g) => h('button.lobby-game', { 'aria-pressed': String(sel === g.id), onclick: () => { if (sel !== g.id) { send({ t: 'select', gameId: g.id }); sfx.tap(); } } },
-        h('span.em', { style: { background: CATEGORY_MAP[g.category].tint } }, g.emoji), h('span', h('b', g.name), h('small', `${g.duration} min`))))),
-      h('p.tiny.muted', { style: { marginTop: '10px' } }, 'More games are on the way — ', h('a', { href: '/games', target: '_blank', rel: 'noopener' }, 'see the full library'), '.')));
+      gamePicker(sel, (id) => { if (sel !== id) { send({ t: 'select', gameId: id }); sfx.tap(); } })));
     if (sel) parts.push(optionsPanel(sel));
     const ready = !!mine?.ready;
     const canStart = r.status === 'READY';

@@ -34,7 +34,7 @@ with sync_playwright() as p:
     def start(gid):
         from json import dumps
         name = A.evaluate(f"async () => (await import('/js/shared/catalog.js')).GAME_MAP[{dumps(gid)}].name")
-        A.locator(".lobby-game", has_text=name).first.click()
+        A.locator(".stage .chip", has_text="All").first.click(); A.locator(".lobby-game", has_text=name).first.click()
         expect(B.locator(".lobby-game[aria-pressed='true']")).to_contain_text(name)
         A.get_by_role("button", name="Ready up").click(); B.get_by_role("button", name="Ready up").click()
         A.get_by_role("button", name=re.compile("Start game")).click()
@@ -140,6 +140,33 @@ with sync_playwright() as p:
                 expect(Q.locator(".story")).to_contain_text("polar bear"); shot(Q, f"g-{gid}")
             elif gid in ("dream-date", "dream-vacation"):
                 A.locator(".choice").first.click(); B.locator(".choice").first.click(); expect(A.locator(".answer-banner")).to_be_visible(); shot(A, f"g-{gid}")
+            elif gid == "pong":
+                A.wait_for_timeout(1500); box = A.locator("canvas.rt-canvas").bounding_box()
+                A.mouse.move(box["x"] + 20, box["y"] + box["height"] - 30); A.mouse.down(); A.mouse.move(box["x"] + box["width"] - 20, box["y"] + box["height"] - 30, steps=10); A.mouse.up()
+                A.wait_for_timeout(1200); shot(A, f"g-{gid}"); shot(B, f"g-{gid}-b")
+            elif gid == "snake-battle":
+                A.wait_for_timeout(1400); A.keyboard.press("ArrowUp"); B.keyboard.press("ArrowDown"); A.wait_for_timeout(900); shot(A, f"g-{gid}")
+            elif gid == "whack-a-mole":
+                A.wait_for_selector(".hole.up", timeout=6000); A.locator(".hole.up").first.dispatch_event("pointerdown"); A.wait_for_timeout(400); shot(B, f"g-{gid}")
+            elif gid == "tap-challenge":
+                A.wait_for_selector(".rr-pad.go", timeout=6000)
+                for _ in range(12): A.locator(".rr-pad").dispatch_event("pointerdown"); B.locator(".rr-pad").dispatch_event("pointerdown"); A.wait_for_timeout(60)
+                A.wait_for_timeout(500); expect(B.locator(".rr-pad small")).to_contain_text(re.compile(r": ([1-9]\d*)")); shot(B, f"g-{gid}")
+            elif gid in ("draw-and-guess", "finish-my-drawing", "describe-and-draw"):
+                if gid == "draw-and-guess":
+                    P, Q = who("h3 >> text=Pick a word to draw"); P.locator(".stage .btn-primary").first.click()
+                elif gid == "finish-my-drawing":
+                    P, Q = who(".draw-canvas.live")
+                else:
+                    Q, P = who(".scene-wrap"); Q.locator(".stage .guess-form input").fill("A big pink heart in the top left"); Q.locator(".stage .guess-form button").click()
+                expect(P.locator(".draw-canvas.live")).to_be_visible(timeout=5000)
+                box = P.locator(".draw-canvas").bounding_box()
+                P.mouse.move(box["x"] + 40, box["y"] + 40); P.mouse.down()
+                for k in range(1, 12): P.mouse.move(box["x"] + 40 + k * 22, box["y"] + 40 + k * 18)
+                P.mouse.up(); P.wait_for_timeout(700)
+                inked = Q.evaluate("() => { const c = document.querySelector('.draw-canvas'); const d = c.getContext('2d').getImageData(0, 0, 1000, 1000).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 250 || d[i+1] < 250 || d[i+2] < 250) n++; return n; }")
+                assert inked > 500, f"partner canvas shows no strokes ({inked})"
+                shot(P, f"g-{gid}"); shot(Q, f"g-{gid}-partner")
             print("ok", gid, flush=True)
         except Exception as e:
             A.screenshot(path=f"{OUT}/FAIL-{gid}-A.png"); B.screenshot(path=f"{OUT}/FAIL-{gid}-B.png")

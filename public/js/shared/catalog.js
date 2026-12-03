@@ -163,3 +163,15 @@ for (const [id, extra] of Object.entries({
   'dream-vacation': { rules: ['Build your dream trip one choice at a time.', 'You both choose secretly at each step.', 'See where you match (and where you compromise!).', 'Get your full vacation plan at the end.'] },
 })) Object.assign(GAME_MAP[id], { live: true }, extra);
 LIVE_GAMES.splice(0, LIVE_GAMES.length, ...GAMES.filter((g) => g.live));
+
+// ---- Real-time & drawing (batch 4) ----
+for (const [id, extra] of Object.entries({
+  pong: { rules: ['Drag to move your paddle — you\'re always at the bottom.', 'The ball speeds up with every hit.', 'Hit it with the paddle\'s edge to angle your shot.', 'First to the target score wins.'], opts: [seg('target', 'Points to win', [3, 5, 7])] },
+  'snake-battle': { rules: ['Steer by swiping, arrow keys or the buttons.', 'Eat 🍓 to grow longer.', 'Crash into a wall or any snake and you lose the round.', 'Best of three rounds.'] },
+  'whack-a-mole': { rules: ['Moles pop up in 9 holes for 40 seconds.', 'Tap first to claim: 🐹 +1, 🌟 +3.', 'Don\'t tap the 💣 — it costs 2 points!', 'It speeds up as time runs out.'] },
+  'tap-challenge': { rules: ['Wait for green, then tap as fast as you can.', 'Each round lasts 7 seconds.', 'Most taps wins the round.', 'Best of three (taps are speed-checked by the server).'] },
+  'draw-and-guess': { rules: ['The artist picks one of three words and draws it.', 'Your partner guesses — the drawing appears live.', 'Faster guesses earn more ⭐ for your team.', 'A letter hint appears after 40 seconds.'], opts: [seg('perPlayer', 'Turns each', [1, 2, 3])] },
+  'finish-my-drawing': { rules: ['One player starts a secret doodle (35 seconds).', 'The other finishes it — without knowing what it is!', 'Then the prompt is revealed and you both rate it.', 'Build a gallery of masterpieces together.'], opts: [seg('rounds', 'Drawings', [2, 4])] },
+  'describe-and-draw': { rules: ['The describer sees a secret picture of shapes.', 'They type instructions; the partner draws live.', 'Compare side by side when you\'re done.', 'The describer awards up to 3 ⭐ for your team.'], opts: [seg('perPlayer', 'Turns each', [1, 2, 3])] },
+})) Object.assign(GAME_MAP[id], { live: true }, extra);
+LIVE_GAMES.splice(0, LIVE_GAMES.length, ...GAMES.filter((g) => g.live));

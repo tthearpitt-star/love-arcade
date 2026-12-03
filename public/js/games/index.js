@@ -10,6 +10,7 @@ import memoryMatch from './memory-match.js';
 import emojiRiddles from './emoji-riddles.js';
 import wordScramble from './word-scramble.js';
 import reactionRace from './reaction-race.js';
+import { pongUI, snakeUI, whackUI, tapUI, drawGuessUI, finishUI, describeUI } from './realtime.js';
 import { quizUI, findUI, chainUI, secretWordUI, mysteryBoxUI, storyUI } from './brain.js';
 import { chessUI, checkersUI, dotsUI, battleshipUI, ludoUI } from './boards.js';
 import { choiceUI, predictUI, authorUI, twoTruthsUI, cardUI, complimentUI, dailyUI, spinnerUI } from './kits.js';
@@ -56,4 +57,11 @@ export const RENDERERS = {
   'build-a-story': storyUI(),
   'dream-date': choiceUI(),
   'dream-vacation': choiceUI(),
+  pong: pongUI(),
+  'snake-battle': snakeUI(),
+  'whack-a-mole': whackUI(),
+  'tap-challenge': tapUI(),
+  'draw-and-guess': drawGuessUI(),
+  'finish-my-drawing': finishUI(),
+  'describe-and-draw': describeUI(),
 };

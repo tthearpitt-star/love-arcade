@@ -65,7 +65,7 @@ export default function landing(ctx) {
       h('div.faq', { style: { maxWidth: '760px', margin: '0 auto' } },
         faq('Does my partner need an account?', 'Nope! The host creates a free account; your partner can join from the invite link as a guest with just a nickname and avatar. Guests can save their progress into an account any time.'),
         faq('Is it really just two players?', 'Yes — every room holds exactly two people. A third person can\'t join, even with the code.'),
-        faq('Which games can we play right now?', `${LIVE_GAMES.map((g) => g.name).join(', ')}. More zones are on the way and clearly marked "Coming soon".`),
+        faq('Which games can we play?', `All ${LIVE_GAMES.length} of them — across seven zones: Love, Arcade, Brain, Creative, Mystery, Date Night and Board games. That includes Truth or Dare, Chess, Ludo, Pong, Draw and Guess, Battleship and many more.`),
         faq('What about the spicy Truth or Dare cards?', 'They\'re optional, for adults only, and appear only if BOTH players switch them on. You can always skip or pass a card.'),
         faq('What happens if my connection drops?', 'Your seat is saved. Reopen the room and the game continues from the same state. Fast-paced games pause until you\'re both back.'),
         faq('Is it free?', 'Yes. Coins are earned by playing and only unlock cosmetics like avatar accessories and profile themes.'))),

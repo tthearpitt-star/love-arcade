@@ -34,7 +34,7 @@ export function createEngine(hub) {
       const game = GAMES[room.match.gameId];
       at = game.nextTimer ? game.nextTimer(room.match.state) : null;
     }
-    if (at == null) return;
+    if (at == null || !Number.isFinite(at)) return;
     room.timer = setTimeout(() => fire(room).catch((e) => console.error('[engine] timer', e)), Math.max(0, at - now()));
   }
 
@@ -124,11 +124,20 @@ export function createEngine(hub) {
     const idx = m.players.indexOf(userId);
     if (idx < 0) throw new GameError('You are not a player in this match', 'forbidden');
     const game = GAMES[m.gameId];
+    // Streamed actions (e.g. drawing strokes, paddle moves) send a small delta
+    // to both players instead of re-broadcasting the full view.
+    if (game.stream?.includes(act.type)) {
+      const ev = game.action(m.state, idx, act, { now: now() });
+      m.seq++;
+      if (ev) hub.broadcast(room, { t: 'gstream', matchId: m.id, ev });
+      hub.save(room);
+      return;
+    }
     game.action(m.state, idx, act, { now: now() });
     m.seq++;
-    db.run('INSERT INTO game_events (id, match_id, seq, player_id, type, payload, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    if (!game.noLog?.includes(act.type)) db.run('INSERT INTO game_events (id, match_id, seq, player_id, type, payload, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
       [newId('e_'), m.id, m.seq, userId, String(act.type).slice(0, 30), json.str(act), now()])
-      .catch((e) => console.error('[engine] event log', e.message));
+        .catch((e) => console.error('[engine] event log', e.message));
     await afterChange(room);
   }
 
