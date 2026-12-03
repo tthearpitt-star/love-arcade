@@ -11,9 +11,11 @@ import emojiRiddles from './emoji-riddles.js';
 import wordScramble from './word-scramble.js';
 import reactionRace from './reaction-race.js';
 import social from './social.js';
+import boards from './boards.js';
+import chess from './chess.js';
 
 export const GAMES = Object.fromEntries(
-  [ticTacToe, rockPaperScissors, connectFour, wouldYouRather, truthOrDare, whoKnowsBetter, memoryMatch, emojiRiddles, wordScramble, reactionRace, ...social]
+  [ticTacToe, rockPaperScissors, connectFour, wouldYouRather, truthOrDare, whoKnowsBetter, memoryMatch, emojiRiddles, wordScramble, reactionRace, ...social, ...boards, chess]
     .map((g) => [g.id, g]),
 );
 

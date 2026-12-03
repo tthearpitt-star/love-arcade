@@ -103,6 +103,25 @@ with sync_playwright() as p:
                 shot(B, "g-date-spinner-vote")
                 A.get_by_role("button", name=re.compile("Yes")).click(); B.get_by_role("button", name=re.compile("Yes")).click()
                 expect(A.locator("h3", has_text="Your dates")).to_be_visible(); shot(A, f"g-{gid}")
+            elif gid == "dots-and-boxes":
+                P, Q = who(".turn-banner .you"); P.get_by_role("button", name="Horizontal line 1-1").click()
+                expect(Q.locator(".turn-banner .you")).to_be_visible(); shot(Q, f"g-{gid}")
+            elif gid == "four-in-a-row":
+                P, Q = who(".turn-banner .you"); P.get_by_label("Drop in column 5").click()
+                expect(Q.locator(".c4 .cell i")).to_have_count(1); expect(Q.locator(".c4 .cell")).to_have_count(63); shot(Q, f"g-{gid}")
+            elif gid == "chess":
+                P, Q = who(".turn-banner .you"); P.get_by_role("button", name="e2 white pawn").click(); P.get_by_role("button", name="e4", exact=True).click()
+                expect(Q.locator("p.tiny", has_text="1. e4")).to_be_visible(); Q.get_by_role("button", name="e7 black pawn").click(); shot(Q, f"g-{gid}")
+                Q.get_by_role("button", name="e5", exact=True).click(); expect(P.locator("p.tiny", has_text="e5")).to_be_visible()
+            elif gid == "checkers":
+                P, Q = who(".turn-banner .you"); P.locator(".sq:has(.ck.can)").first.click(); P.locator(".sq.dot").first.click()
+                expect(Q.locator(".turn-banner .you")).to_be_visible(); shot(Q, f"g-{gid}")
+            elif gid == "battleship":
+                A.get_by_role("button", name="Ready to battle").click(); shot(B, "g-battleship-setup"); B.get_by_role("button", name="Ready to battle").click()
+                P, Q = who(".turn-banner .you"); P.locator(".bs").first.locator(".bs-cell").nth(27).click()
+                expect(Q.locator(".turn-banner .you")).to_be_visible(timeout=5000); shot(P, f"g-{gid}")
+            elif gid == "ludo":
+                P, Q = who(".turn-banner .you"); P.get_by_label("Roll the dice").click(); P.wait_for_timeout(600); shot(P, f"g-{gid}")
             print("ok", gid, flush=True)
         except Exception as e:
             A.screenshot(path=f"{OUT}/FAIL-{gid}-A.png"); B.screenshot(path=f"{OUT}/FAIL-{gid}-B.png")

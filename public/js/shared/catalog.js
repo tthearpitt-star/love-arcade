@@ -135,3 +135,15 @@ const KIT_GAMES = {
 };
 for (const [id, extra] of Object.entries(KIT_GAMES)) Object.assign(GAME_MAP[id], { live: true }, extra);
 LIVE_GAMES.splice(0, LIVE_GAMES.length, ...GAMES.filter((g) => g.live));
+
+// ---- Board games (batch 2) ----
+
+for (const [id, extra] of Object.entries({
+  chess: { rules: ['Full chess rules: castling, en passant and promotion.', 'Tap a piece to see its legal moves.', 'Checkmate wins. Stalemate, repetition and the 50-move rule are draws.', 'You can offer a draw or resign at any time.'] },
+  checkers: { rules: ['Move diagonally forward on dark squares.', 'Captures are mandatory — and multi-jumps continue.', 'Reach the far row to become a 👑 king (moves both ways).', 'Take all your partner\'s pieces or block them to win.'] },
+  'dots-and-boxes': { rules: ['Take turns drawing a line between two dots.', 'Close the fourth side of a box to claim it.', 'Claiming a box gives you another turn.', 'Most boxes wins.'], opts: [seg('size', 'Board', [3, 4, 5], (v) => `${v}×${v}`)] },
+  battleship: { rules: ['Your fleet of 5 ships is placed for you — shuffle until you like it.', 'Take turns firing at your partner\'s waters.', 'Ships are revealed only when sunk.', 'Sink the whole fleet to win.'] },
+  ludo: { rules: ['Roll a 6 to bring a token out of the yard.', 'Race all four tokens around the board and home.', 'Land on your partner to send them back (⭐ squares are safe).', '6s and captures earn an extra roll.'] },
+  'four-in-a-row': { rules: ['A bigger 9×7 board for longer, sneakier games.', 'Discs fall to the lowest empty slot.', 'Connect four in any direction to win.', 'A full board is a draw.'] },
+})) Object.assign(GAME_MAP[id], { live: true }, extra);
+LIVE_GAMES.splice(0, LIVE_GAMES.length, ...GAMES.filter((g) => g.live));

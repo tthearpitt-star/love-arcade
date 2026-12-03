@@ -10,6 +10,7 @@ import memoryMatch from './memory-match.js';
 import emojiRiddles from './emoji-riddles.js';
 import wordScramble from './word-scramble.js';
 import reactionRace from './reaction-race.js';
+import { chessUI, checkersUI, dotsUI, battleshipUI, ludoUI } from './boards.js';
 import { choiceUI, predictUI, authorUI, twoTruthsUI, cardUI, complimentUI, dailyUI, spinnerUI } from './kits.js';
 
 export const RENDERERS = {
@@ -37,4 +38,10 @@ export const RENDERERS = {
   'compliment-challenge': complimentUI(),
   'daily-couple-challenge': dailyUI(),
   'date-spinner': spinnerUI(),
+  chess: chessUI(),
+  checkers: checkersUI(),
+  'dots-and-boxes': dotsUI(),
+  battleship: battleshipUI(),
+  ludo: ludoUI(),
+  'four-in-a-row': connectFour,
 };

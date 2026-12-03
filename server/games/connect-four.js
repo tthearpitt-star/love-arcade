@@ -1,9 +1,8 @@
 import { GameError, requireTurn, other } from './shared.js';
 
-const ROWS = 6, COLS = 7;
 const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
 
-function findLine(board, r, c, who) {
+function findLine(board, r, c, who, ROWS, COLS, NEED) {
   for (const [dr, dc] of DIRS) {
     const cells = [[r, c]];
     for (const sign of [1, -1]) {
@@ -12,13 +11,14 @@ function findLine(board, r, c, who) {
         cells.push([rr, cc]); rr += dr * sign; cc += dc * sign;
       }
     }
-    if (cells.length >= 4) return cells;
+    if (cells.length >= NEED) return cells;
   }
   return null;
 }
 
-export default {
-  id: 'connect-four',
+export function makeConnect({ id, ROWS, COLS, NEED = 4 }) {
+  return {
+  id,
   sanitizeOptions: () => ({}),
   init({ first }) {
     return { board: Array.from({ length: ROWS }, () => Array(COLS).fill(null)), turn: first, first, winner: null, line: null, done: false, moves: 0, last: null };
@@ -33,13 +33,13 @@ export default {
     for (let r = ROWS - 1; r >= 0; r--) if (s.board[r][col] === null) { row = r; break; }
     if (row < 0) throw new GameError('That column is full');
     s.board[row][col] = idx; s.moves++; s.last = [row, col];
-    const line = findLine(s.board, row, col, idx);
+    const line = findLine(s.board, row, col, idx, ROWS, COLS, NEED);
     if (line) { s.winner = idx; s.line = line; s.done = true; return; }
     if (s.moves === ROWS * COLS) { s.done = true; return; }
     s.turn = other(idx);
   },
   view(s, idx) {
-    return { board: s.board, turn: s.turn, first: s.first, line: s.line, done: s.done, last: s.last, yourTurn: !s.done && s.turn === idx };
+    return { board: s.board, turn: s.turn, first: s.first, line: s.line, done: s.done, last: s.last, need: NEED, yourTurn: !s.done && s.turn === idx };
   },
   result(s) {
     if (!s.done) return null;
@@ -48,3 +48,6 @@ export default {
     return { winner: s.winner, draw: s.winner === null, coop: false, scores, summary: { moves: s.moves }, highlights: [{}, {}] };
   },
 };
+}
+
+export default makeConnect({ id: 'connect-four', ROWS: 6, COLS: 7 });
