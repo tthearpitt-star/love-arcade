@@ -20,7 +20,13 @@ export const choiceUI = ({ title } = {}) => (ctx) => {
       if (v.phase === 'reveal' && !wasReveal) { (v.reveal[0] === v.reveal[1] && v.reveal[0] >= 0 ? ctx.sfx.win : ctx.sfx.move)(); ctx.haptic(15); }
       wasReveal = v.phase === 'reveal';
       top.set(`💞 In sync: ${v.agree}/${v.answered}`);
-      if (v.done) return put(body, h('p.center.muted', 'All done — see your result below!'));
+      if (v.done) {
+        if (!v.plan) return put(body, h('p.center.muted', 'All done — see your result below!'));
+        return put(body, h('h3.center', '💌 Your plan together'), h('div.list', v.plan.map((st) => {
+          const [a, b] = st.picks; const same = a === b && a >= 0;
+          return h('div.list-item', h('div.grow', h('div.sub', st.prompt), h('div.title', { style: { whiteSpace: 'normal' } }, same ? `💞 ${st.options[a]}` : `${a >= 0 ? st.options[a] : '—'}  or  ${b >= 0 ? st.options[b] : '—'}`)));
+        })));
+      }
       const q = v.question;
       const who = (c) => (v.reveal ? [0, 1].filter((p) => v.reveal[p] === c).map((p) => avatarEl(ctx.players[p].avatar, 28)) : []);
       const btns = q.options.map((o, c) => h('button.choice', {

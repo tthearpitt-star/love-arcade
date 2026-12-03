@@ -147,3 +147,19 @@ for (const [id, extra] of Object.entries({
   'four-in-a-row': { rules: ['A bigger 9×7 board for longer, sneakier games.', 'Discs fall to the lowest empty slot.', 'Connect four in any direction to win.', 'A full board is a draw.'] },
 })) Object.assign(GAME_MAP[id], { live: true }, extra);
 LIVE_GAMES.splice(0, LIVE_GAMES.length, ...GAMES.filter((g) => g.live));
+
+// ---- Brain, Creative & Mystery (batch 3) ----
+for (const [id, extra] of Object.entries({
+  'guess-the-movie': { rules: ['Clues appear one at a time (every 12 seconds).', 'Guess early for more points — but you only get one guess.', 'Answers reveal together; typos are OK.', 'Faster correct answer earns a +5 bonus.'], opts: [seg('count', 'Movies', [5, 8, 10])] },
+  'picture-quiz': { rules: ['A picture starts super zoomed in.', 'It slowly zooms out — guess what it is!', 'Earlier correct guesses score more.', 'One guess each per picture.'], opts: [seg('count', 'Pictures', [5, 8, 10])] },
+  'number-puzzles': { rules: ['Solve sequences and quick-math puzzles.', 'Both answer at the same time (30 seconds).', 'Correct = 10 points; fastest correct gets +5.', 'Fresh puzzles are generated every game.'], opts: [seg('count', 'Puzzles', [5, 8, 10])] },
+  'hidden-object': { rules: ['Six items are hidden in a busy scene.', 'Race to tap them before your partner.', 'Wrong taps freeze you for a second.', 'Most items found wins.'], opts: [seg('rounds', 'Rounds', [1, 2, 3])] },
+  'spot-the-difference': { rules: ['Two pictures, five differences.', 'Tap the differences in the bottom picture.', 'First to tap a difference claims it.', 'Wrong taps freeze you for a second.'], opts: [seg('rounds', 'Rounds', [1, 2, 3])] },
+  'word-association': { rules: ['Take turns saying a word linked to the last one.', '10 seconds per turn — no repeats!', 'Running out of time costs a life (3 each).', 'Reach the target chain together to win as a team.'], opts: [seg('target', 'Chain target', [20, 30, 40])] },
+  'secret-word': { rules: ['The clue-giver sees a secret word and 3 taboo words.', 'Give clues without saying any of them.', 'Your partner guesses — faster guesses earn more ⭐.', 'Swap roles every round. You score as a team!'], opts: [seg('perPlayer', 'Rounds each', [2, 3, 4])] },
+  'mystery-box': { rules: ['Take turns opening one of 12 mystery boxes.', 'Boxes hold points, doubles, swaps, bombs, steals, gifts and challenges.', 'Challenges earn +15 if your partner says you did it.', 'Highest score when all boxes are open wins.'] },
+  'build-a-story': { rules: ['Start from a fun story opener.', 'Take turns adding one sentence.', 'Every third line comes with a twist word you must use!', 'Send a 💗 to lines you love.'], opts: [seg('perPlayer', 'Lines each', [4, 6, 8])] },
+  'dream-date': { rules: ['Plan your dream date step by step.', 'You both choose secretly at each step.', 'Matches are revealed together.', 'Get your full dream-date plan at the end!'] },
+  'dream-vacation': { rules: ['Build your dream trip one choice at a time.', 'You both choose secretly at each step.', 'See where you match (and where you compromise!).', 'Get your full vacation plan at the end.'] },
+})) Object.assign(GAME_MAP[id], { live: true }, extra);
+LIVE_GAMES.splice(0, LIVE_GAMES.length, ...GAMES.filter((g) => g.live));

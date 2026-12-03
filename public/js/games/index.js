@@ -10,6 +10,7 @@ import memoryMatch from './memory-match.js';
 import emojiRiddles from './emoji-riddles.js';
 import wordScramble from './word-scramble.js';
 import reactionRace from './reaction-race.js';
+import { quizUI, findUI, chainUI, secretWordUI, mysteryBoxUI, storyUI } from './brain.js';
 import { chessUI, checkersUI, dotsUI, battleshipUI, ludoUI } from './boards.js';
 import { choiceUI, predictUI, authorUI, twoTruthsUI, cardUI, complimentUI, dailyUI, spinnerUI } from './kits.js';
 
@@ -44,4 +45,15 @@ export const RENDERERS = {
   battleship: battleshipUI(),
   ludo: ludoUI(),
   'four-in-a-row': connectFour,
+  'guess-the-movie': quizUI('movie'),
+  'picture-quiz': quizUI('picture'),
+  'number-puzzles': quizUI('number'),
+  'hidden-object': findUI('hidden'),
+  'spot-the-difference': findUI('spot'),
+  'word-association': chainUI(),
+  'secret-word': secretWordUI(),
+  'mystery-box': mysteryBoxUI(),
+  'build-a-story': storyUI(),
+  'dream-date': choiceUI(),
+  'dream-vacation': choiceUI(),
 };

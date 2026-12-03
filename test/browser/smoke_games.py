@@ -122,6 +122,24 @@ with sync_playwright() as p:
                 expect(Q.locator(".turn-banner .you")).to_be_visible(timeout=5000); shot(P, f"g-{gid}")
             elif gid == "ludo":
                 P, Q = who(".turn-banner .you"); P.get_by_label("Roll the dice").click(); P.wait_for_timeout(600); shot(P, f"g-{gid}")
+            elif gid in ("guess-the-movie", "picture-quiz", "number-puzzles"):
+                A.locator(".stage .guess-form input").fill("12"); A.locator(".stage .guess-form button").click(); B.get_by_role("button", name="Skip").click()
+                expect(A.locator(".answer-banner")).to_contain_text("It was"); shot(B, f"g-{gid}")
+            elif gid in ("hidden-object", "spot-the-difference"):
+                A.locator("button.fo").nth(3).click(); A.wait_for_timeout(300); shot(A, f"g-{gid}")
+            elif gid == "word-association":
+                P, Q = who(".stage .guess-form:not([hidden])"); P.locator(".stage .guess-form input").fill("Sunshine"); P.locator(".stage .guess-form button").click()
+                expect(Q.locator(".chain")).to_contain_text("Sunshine"); shot(Q, f"g-{gid}")
+            elif gid == "secret-word":
+                P, Q = who(".tod-card .kind >> text=Secret word"); P.locator(".stage .guess-form input").fill("you love this a lot"); P.locator(".stage .guess-form button").click()
+                expect(Q.locator(".reveal-box")).to_contain_text("you love this"); shot(P, f"g-{gid}")
+            elif gid == "mystery-box":
+                P, Q = who(".turn-banner .you"); P.locator("button.mbox").nth(5).click(); P.wait_for_timeout(500); shot(Q, f"g-{gid}")
+            elif gid == "build-a-story":
+                P, Q = who(".stage textarea:visible"); P.locator(".stage textarea").fill("The penguins sold their first croissant to a polar bear."); P.get_by_role("button", name=re.compile("Add to the story")).click()
+                expect(Q.locator(".story")).to_contain_text("polar bear"); shot(Q, f"g-{gid}")
+            elif gid in ("dream-date", "dream-vacation"):
+                A.locator(".choice").first.click(); B.locator(".choice").first.click(); expect(A.locator(".answer-banner")).to_be_visible(); shot(A, f"g-{gid}")
             print("ok", gid, flush=True)
         except Exception as e:
             A.screenshot(path=f"{OUT}/FAIL-{gid}-A.png"); B.screenshot(path=f"{OUT}/FAIL-{gid}-B.png")

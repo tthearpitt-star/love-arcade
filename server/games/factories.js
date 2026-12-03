@@ -11,7 +11,7 @@ const nextBoth = (s, idx, onBoth) => { s.next[idx] = true; if (s.next[0] && s.ne
 const hasLetters = (s) => /[\p{L}\p{N}]/u.test(s);
 
 // ---------- 1. Both pick secretly → reveal together → sync score ----------
-export function choiceKit({ id, pool, count = 10, counts = [6, 10, 14], pickMs = 0, autoNextMs = 0, labels }) {
+export function choiceKit({ id, pool, count = 10, counts = [6, 10, 14], pickMs = 0, autoNextMs = 0, labels, ordered = false }) {
   const map = Object.fromEntries(pool.map((q) => [q.id, q]));
   const reveal = (s) => { s.results.push({ q: s.qs[s.i], picks: s.picks.slice() }); s.phase = 'reveal'; s.deadline = autoNextMs ? Date.now() + autoNextMs : null; };
   const advance = (s) => {
@@ -21,8 +21,8 @@ export function choiceKit({ id, pool, count = 10, counts = [6, 10, 14], pickMs =
   const agreeOf = (s) => s.results.filter((r) => r.picks[0] === r.picks[1] && r.picks[0] >= 0).length;
   return {
     id, realtime: !!(pickMs || autoNextMs),
-    sanitizeOptions: (o = {}) => ({ count: counts.includes(o.count) ? o.count : count }),
-    init: ({ options }) => ({ qs: sample(pool, Math.min(options.count, pool.length)).map((q) => q.id), i: 0, picks: [null, null], next: [false, false], phase: 'pick', deadline: pickMs ? Date.now() + pickMs : null, results: [], done: false }),
+    sanitizeOptions: (o = {}) => (ordered ? { count: pool.length } : { count: counts.includes(o.count) ? o.count : count }),
+    init: ({ options }) => ({ qs: (ordered ? pool : sample(pool, Math.min(options.count, pool.length))).map((q) => q.id), i: 0, picks: [null, null], next: [false, false], phase: 'pick', deadline: pickMs ? Date.now() + pickMs : null, results: [], done: false }),
     action(s, idx, a) {
       if (s.done) throw new GameError('The game is over');
       if (a.type === 'pick') {
@@ -50,6 +50,7 @@ export function choiceKit({ id, pool, count = 10, counts = [6, 10, 14], pickMs =
         question: { prompt: q.prompt, options: q.options }, myPick: s.picks[idx], partnerLocked: s.picks[1 - idx] !== null,
         reveal: s.phase === 'reveal' ? s.results[s.results.length - 1].picks : null, waitingNext: s.next[idx] && !s.next[1 - idx],
         agree: agreeOf(s), answered: s.results.length,
+        plan: s.done && ordered ? s.results.map((r) => ({ prompt: map[r.q].prompt, options: map[r.q].options, picks: r.picks })) : null,
       };
     },
     result(s) {
