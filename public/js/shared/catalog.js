@@ -114,3 +114,24 @@ export const GAMES = [
 export const GAME_MAP = Object.fromEntries(GAMES.map((g) => [g.id, g]));
 export const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
 export const LIVE_GAMES = GAMES.filter((g) => g.live);
+
+// ---- Games built on the shared kits: rules + lobby options ----
+const seg = (key, label, values, fmt = (v) => String(v)) => ({ key, label, values: values.map((v) => [v, fmt(v)]) });
+const KIT_GAMES = {
+  'this-or-that': { rules: ['Two options pop up — pick fast (8 seconds!).', 'Both answers reveal together.', 'Matching picks raise your sync score.', 'It auto-advances, so keep your thumbs ready.'], opts: [seg('count', 'Pairs', [10, 14, 20])] },
+  'love-compatibility': { rules: ['Answer the same questions about life & love.', 'Answers stay hidden until you both lock in.', 'Matching answers raise your compatibility.', 'Get a compatibility score at the end.'], opts: [seg('count', 'Questions', [6, 10, 15])] },
+  'guess-my-favourite': { rules: ['You take turns being the "subject".', 'The subject picks their real favourite.', 'The partner guesses it at the same time.', 'Each correct guess scores a point.'], opts: [seg('perPlayer', 'Questions each', [3, 5, 7])] },
+  'guess-my-choice': { rules: ['One player secretly chooses an option.', 'The other predicts which one.', 'Roles swap every question.', 'Correct predictions score a point.'], opts: [seg('perPlayer', 'Questions each', [3, 5, 7])] },
+  'complete-my-sentence': { rules: ['The writer finishes a sentence starter their way.', 'The partner guesses how they finished it.', 'The writer judges: Nailed it +2, Close +1.', 'Swap roles every round.'], opts: [seg('perPlayer', 'Rounds each', [2, 3, 4])] },
+  'memory-lane': { rules: ['Write a question about a memory you share — and its answer.', 'Your partner answers from memory.', 'You judge: Nailed it +2, Close +1.', 'Swap roles every round.'], opts: [seg('perPlayer', 'Rounds each', [2, 3, 4])] },
+  'emoji-story': { rules: ['The storyteller gets a secret scene.', 'They describe it with emojis only — no letters!', 'The partner guesses the scene.', 'The storyteller judges how close it was.'], opts: [seg('perPlayer', 'Rounds each', [2, 3, 4])] },
+  'guess-the-song': { rules: ['Pick any song and keep the title secret.', 'Give a clue with emojis or hints — no title words.', 'Your partner guesses the song.', 'You judge the guess (the app spots exact matches).'], opts: [seg('perPlayer', 'Rounds each', [2, 3, 4])] },
+  'two-truths-and-a-lie': { rules: ['Write two true facts and one lie.', 'They get shuffled before your partner sees them.', 'Spot the lie to score — or the fibber scores.', 'Swap roles every round.'], opts: [seg('perPlayer', 'Rounds each', [2, 3, 4])] },
+  'conversation-cards': { rules: ['Take turns drawing from Deep, Funny, Cozy or Future decks.', 'Answer out loud or type it.', 'Your partner sends a 💗 when they love your answer.', '2 skips each.'], opts: [seg('turns', 'Cards', [8, 12, 16])] },
+  'mystery-question': { rules: ['Take turns opening a mystery card.', 'Answer honestly — out loud or typed.', 'Your partner reacts with a 💗.', '2 skips each.'], opts: [seg('turns', 'Cards', [8, 12, 16])] },
+  'compliment-challenge': { rules: ['Take turns sending compliments.', 'No repeats — even similar ones are caught!', '25 seconds per turn; running out costs a life.', 'Reach the target together — or outlast your partner.'], opts: [seg('target', 'Compliments each', [4, 6, 8])] },
+  'daily-couple-challenge': { rules: ['Three new challenges every day: sweet, fun and bold.', 'Do them together (in person or on video).', 'Both tick a challenge to complete it.', 'One free swap per day.'] },
+  'date-spinner': { rules: ['Spin the wheel for a date idea.', 'You both vote 👍 or 👎.', 'Ideas you both love get saved.', 'Find 3 dates you both want to go on!'], opts: [seg('tag', 'Vibe', ['any', 'cozy', 'romantic', 'fun', 'outdoor', 'home', 'virtual'], (v) => (v === 'any' ? 'Any' : v[0].toUpperCase() + v.slice(1)))] },
+};
+for (const [id, extra] of Object.entries(KIT_GAMES)) Object.assign(GAME_MAP[id], { live: true }, extra);
+LIVE_GAMES.splice(0, LIVE_GAMES.length, ...GAMES.filter((g) => g.live));

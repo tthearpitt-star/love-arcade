@@ -33,7 +33,7 @@ export const SHOP_MAP = Object.fromEntries(SHOP_ITEMS.map((i) => [i.id, i]));
 
 export const ACHIEVEMENTS = [
   { id: 'first-match', name: 'First Match', icon: '🎉', description: 'Finish your very first match together.', xp: 50, coins: 20 },
-  { id: 'arcade-explorer', name: 'Arcade Explorer', icon: '🕹️', description: 'Play every live Arcade Zone game.', xp: 100, coins: 40 },
+  { id: 'arcade-explorer', name: 'Arcade Explorer', icon: '🕹️', description: 'Play Tic Tac Toe, Rock Paper Scissors, Connect Four and Reaction Race.', xp: 100, coins: 40 },
   { id: 'brain-partners', name: 'Brain Partners', icon: '🧠', description: 'Finish 5 Brain Zone matches.', xp: 100, coins: 40 },
   { id: 'perfect-memory', name: 'Perfect Memory', icon: '🃏', description: 'Find 3 pairs in a row in Memory Match.', xp: 80, coins: 30 },
   { id: 'creative-duo', name: 'Creative Duo', icon: '🎨', description: 'Write 3 custom Truth or Dare cards.', xp: 80, coins: 30 },

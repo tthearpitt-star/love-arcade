@@ -10,6 +10,7 @@ import memoryMatch from './memory-match.js';
 import emojiRiddles from './emoji-riddles.js';
 import wordScramble from './word-scramble.js';
 import reactionRace from './reaction-race.js';
+import { choiceUI, predictUI, authorUI, twoTruthsUI, cardUI, complimentUI, dailyUI, spinnerUI } from './kits.js';
 
 export const RENDERERS = {
   'tic-tac-toe': ticTacToe,
@@ -22,4 +23,18 @@ export const RENDERERS = {
   'emoji-riddles': emojiRiddles,
   'word-scramble': wordScramble,
   'reaction-race': reactionRace,
+  'this-or-that': choiceUI({ title: 'This or that?' }),
+  'love-compatibility': choiceUI(),
+  'guess-my-favourite': predictUI({ mine: 'Pick your real favourite', guess: (n) => `Guess ${n}'s favourite` }),
+  'guess-my-choice': predictUI({ mine: 'Choose secretly', guess: (n) => `Predict ${n}'s choice` }),
+  'complete-my-sentence': authorUI('sentence'),
+  'memory-lane': authorUI('memory'),
+  'emoji-story': authorUI('emoji'),
+  'guess-the-song': authorUI('song'),
+  'two-truths-and-a-lie': twoTruthsUI(),
+  'conversation-cards': cardUI(),
+  'mystery-question': cardUI(),
+  'compliment-challenge': complimentUI(),
+  'daily-couple-challenge': dailyUI(),
+  'date-spinner': spinnerUI(),
 };

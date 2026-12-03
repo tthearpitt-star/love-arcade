@@ -1,7 +1,9 @@
 import { db, json } from './db/index.js';
 import { newId, now, dayKey } from './util.js';
-import { GAME_MAP, LIVE_GAMES } from '../public/js/shared/catalog.js';
+import { GAME_MAP } from '../public/js/shared/catalog.js';
 import { ACHIEVEMENTS, ACHIEVEMENT_MAP, levelFromXp, levelProgress, dailyChallengeFor, DAILY_REWARD } from '../public/js/shared/cosmetics.js';
+
+const LAUNCH_GAMES = ['tic-tac-toe', 'rock-paper-scissors', 'connect-four', 'would-you-rather', 'truth-or-dare', 'who-knows-better', 'memory-match', 'emoji-riddles', 'word-scramble', 'reaction-race'];
 
 export async function seedStatic() {
   const t = now();
@@ -127,11 +129,11 @@ export async function awardMatch(userId, { gameId, outcome, highlights = {} }) {
   const played = (id) => (stats.games[id]?.played || 0) > 0;
   const checks = {
     'first-match': true,
-    'arcade-explorer': LIVE_GAMES.filter((g) => g.category === 'arcade').every((g) => played(g.id)),
+    'arcade-explorer': ['tic-tac-toe', 'rock-paper-scissors', 'connect-four', 'reaction-race'].every((id) => played(id)),
     'brain-partners': (stats.categories.brain || 0) >= 5,
     'perfect-memory': (highlights.memoryStreak || 0) >= 3,
     'creative-duo': (stats.customCards || 0) >= 3,
-    'game-master': LIVE_GAMES.every((g) => played(g.id)),
+    'game-master': LAUNCH_GAMES.every((id) => played(id)),
     'love-birds': (stats.categories.love || 0) >= 5,
     'soulmates': (highlights.syncPct || 0) >= 80,
     'mind-reader': !!highlights.predictorPerfect,

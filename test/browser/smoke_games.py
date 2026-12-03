@@ -1,0 +1,112 @@
+"""Two phones play the first round of each listed game through the real UI.
+Usage: python3 test/browser/smoke_games.py BASE OUTDIR game-id [game-id ...]"""
+import sys, json, re, time
+from playwright.sync_api import sync_playwright, expect
+BASE, OUT, IDS = sys.argv[1], sys.argv[2], sys.argv[3:]
+RUN = int(time.time()) % 100000
+errors, overflows = [], []
+OVERFLOW_JS = "() => ({ W: document.documentElement.clientWidth, S: document.documentElement.scrollWidth })"
+
+with sync_playwright() as p:
+    br = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    phone = dict(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+    A = br.new_context(**phone).new_page(); B = br.new_context(**phone).new_page()
+    for n, pg in (("A", A), ("B", B)):
+        pg.on("console", lambda m, n=n: errors.append(f"[{n}] {m.text}") if m.type == "error" else None)
+        pg.on("pageerror", lambda e, n=n: errors.append(f"[{n}] {e}"))
+    def shot(pg, name):
+        pg.wait_for_timeout(450); o = pg.evaluate(OVERFLOW_JS)
+        if o["S"] > o["W"]: overflows.append(name)
+        pg.screenshot(path=f"{OUT}/{name}.png")
+    A.goto(BASE + "/signup"); A.locator("#username").fill(f"Kai{RUN}"); A.locator("#email").fill(f"kai{RUN}@ex.com"); A.locator("#password").fill("lovearcade1")
+    A.get_by_role("button", name="Create my account").click(); A.wait_for_url("**/home")
+    A.goto(BASE + "/room/create"); A.get_by_role("button", name=re.compile("Create private room")).click()
+    expect(A.locator(".modal input")).to_be_visible(); invite = A.locator(".modal input").input_value(); A.keyboard.press("Escape")
+    B.goto(invite); B.locator("#nick").fill("Mia"); B.get_by_role("button", name=re.compile("Join as guest")).click()
+    expect(A.locator(".players")).to_contain_text("Mia")
+
+    def who(sel):
+        for _ in range(40):
+            if A.locator(sel).count(): return A, B
+            if B.locator(sel).count(): return B, A
+            A.wait_for_timeout(150)
+        raise Exception(f"nobody has {sel}")
+    def start(gid):
+        from json import dumps
+        name = A.evaluate(f"async () => (await import('/js/shared/catalog.js')).GAME_MAP[{dumps(gid)}].name")
+        A.locator(".lobby-game", has_text=name).first.click()
+        expect(B.locator(".lobby-game[aria-pressed='true']")).to_contain_text(name)
+        A.get_by_role("button", name="Ready up").click(); B.get_by_role("button", name="Ready up").click()
+        A.get_by_role("button", name=re.compile("Start game")).click()
+        expect(A.locator(".stage-title")).to_contain_text(name, timeout=8000)
+        expect(A.locator(".countdown")).to_have_count(0, timeout=8000); expect(B.locator(".countdown")).to_have_count(0, timeout=8000)
+    def lobby():
+        A.get_by_label("Room menu").click()
+        item = A.get_by_role("button", name=re.compile("return to lobby"))
+        if item.count():
+            item.click(); A.locator(".modal").get_by_role("button", name="End game").click()
+        else:
+            A.keyboard.press("Escape"); A.get_by_role("button", name=re.compile("Back to lobby")).click()
+        expect(A.locator(".lobby-games")).to_be_visible(); expect(B.locator(".lobby-games")).to_be_visible()
+
+    def author_flow(write):
+        P, Q = who(".tod-card .text >> text=/is (finishing|picking|writing|choosing)/")
+        Q, P = P, Q  # the page showing "is writing" is the guesser; swap so P = author
+        write(P)
+        Q.locator(".stage .guess-form input").fill("my guess"); Q.locator(".stage .guess-form button").click()
+        expect(P.get_by_role("button", name=re.compile("Nailed it"))).to_be_visible(); P.get_by_role("button", name=re.compile("Nailed it")).click()
+        expect(Q.locator(".answer-banner")).to_be_visible()
+        return P, Q
+
+    for gid in IDS:
+        start(gid)
+        try:
+            if gid in ("this-or-that", "love-compatibility"):
+                A.locator(".choice").first.click(); B.locator(".choice").first.click(); expect(A.locator(".answer-banner")).to_be_visible()
+                shot(A, f"g-{gid}")
+            elif gid in ("guess-my-favourite", "guess-my-choice"):
+                A.locator(".opt-grid button").nth(1).click(); B.locator(".opt-grid button").nth(1).click(); expect(A.locator(".answer-banner")).to_be_visible()
+                shot(B, f"g-{gid}")
+            elif gid == "complete-my-sentence":
+                P, Q = author_flow(lambda P: (P.locator(".stage textarea").fill("we never stop laughing"), P.get_by_role("button", name=re.compile("Lock it in")).click()))
+                shot(P, f"g-{gid}")
+            elif gid == "memory-lane":
+                P, Q = author_flow(lambda P: (P.locator(".stage .chip").first.click(), P.get_by_placeholder("The answer (kept secret)").fill("At the café"), P.get_by_role("button", name=re.compile("Ask it")).click()))
+                shot(Q, f"g-{gid}")
+            elif gid == "emoji-story":
+                P, Q = author_flow(lambda P: (shot(P, "g-emoji-story-write"), P.locator(".chip", has_text="🌧️").click(), P.locator(".chip", has_text="💑").click(), P.get_by_role("button", name=re.compile("Send emoji story")).click()))
+                shot(Q, f"g-{gid}")
+            elif gid == "guess-the-song":
+                P, Q = author_flow(lambda P: (P.get_by_placeholder("Song title (secret)").fill("Perfect"), P.get_by_placeholder(re.compile("Clue")).fill("💍👰🎶"), P.get_by_role("button", name=re.compile("Send clue")).click()))
+                shot(P, f"g-{gid}")
+            elif gid == "two-truths-and-a-lie":
+                P, Q = who("input[placeholder='A true fact about you']")
+                for i, t in enumerate(["I can juggle", "I have a cat", "I've been to space"]): P.locator(".stack input").nth(i).fill(t)
+                shot(P, "g-two-truths-write"); P.get_by_role("button", name=re.compile("Send them")).click()
+                Q.locator(".choice").first.click(); expect(Q.locator(".answer-banner")).to_be_visible(); shot(Q, f"g-{gid}")
+            elif gid == "conversation-cards":
+                P, Q = who(".tod-pick button"); P.locator(".tod-pick button", has_text="Funny").click()
+                expect(Q.get_by_role("button", name=re.compile("Loved it"))).to_be_visible(); shot(Q, f"g-{gid}"); Q.get_by_role("button", name=re.compile("Loved it")).click()
+            elif gid == "mystery-question":
+                P, Q = who(".tod-pick button"); P.locator(".tod-pick button").click()
+                P.get_by_placeholder(re.compile("Type your answer")).fill("Singing in the shower 🎤"); P.locator(".stage .guess-form button").click()
+                expect(Q.locator(".reveal-row")).to_contain_text("Singing"); shot(Q, f"g-{gid}")
+            elif gid == "compliment-challenge":
+                P, Q = who(".guess-form:not([hidden])"); P.get_by_placeholder("Type a compliment…").fill("You have the warmest laugh"); P.locator(".stage .guess-form button").click()
+                expect(Q.locator(".reveal-row")).to_contain_text("warmest"); shot(Q, f"g-{gid}")
+            elif gid == "daily-couple-challenge":
+                A.get_by_role("button", name=re.compile("We did it")).first.click(); B.get_by_role("button", name=re.compile("We did it")).first.click()
+                expect(A.locator(".turn-banner")).to_contain_text("1/3"); shot(A, f"g-{gid}")
+            elif gid == "date-spinner":
+                A.get_by_role("button", name=re.compile("Spin")).click()
+                expect(A.get_by_role("button", name=re.compile("Yes"))).to_be_visible(timeout=5000)
+                shot(B, "g-date-spinner-vote")
+                A.get_by_role("button", name=re.compile("Yes")).click(); B.get_by_role("button", name=re.compile("Yes")).click()
+                expect(A.locator("h3", has_text="Your dates")).to_be_visible(); shot(A, f"g-{gid}")
+            print("ok", gid, flush=True)
+        except Exception as e:
+            A.screenshot(path=f"{OUT}/FAIL-{gid}-A.png"); B.screenshot(path=f"{OUT}/FAIL-{gid}-B.png")
+            print("FAIL", gid, str(e).split("\n")[0][:300], flush=True)
+        lobby()
+    print(json.dumps({"errors": errors, "overflows": overflows}))
+    br.close()

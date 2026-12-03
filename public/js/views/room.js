@@ -218,7 +218,8 @@ export default async function roomView(ctx) {
     put(box, h('div.result-card',
       h('div.trophy', res.coop ? '💞' : res.draw ? '🤝' : won ? '🏆' : '🎉'),
       h('h2', title),
-      res.coop && res.summary?.syncPct != null ? h('p', { style: { fontWeight: 800 } }, `You were ${res.summary.syncPct}% in sync 💗`) : null,
+      res.coop && res.summary?.syncPct != null ? h('p', { style: { fontWeight: 800 } }, `You were ${res.summary.syncPct}% in sync 💗${res.summary.label ? ` — ${res.summary.label}` : ''}`) : null,
+      res.coop && res.summary?.matches?.length ? h('p', { style: { fontWeight: 800 } }, `💌 ${res.summary.matches.length} date${res.summary.matches.length > 1 ? 's' : ''} planned: ${res.summary.matches.map((d) => d.text).join(' · ')}`) : null,
       h('div.final-score',
         ...m.players.map((id, i) => {
           const mem = S.room.members.find((x) => x.id === id);
@@ -315,6 +316,7 @@ export default async function roomView(ctx) {
       rows.push(h('div.opt-row', h('span', h('b', '✍️ Custom cards'), h('div.tiny.muted', `${custom.length} in this room`)),
         h('div.row', seg('', 'useCustom', [true, false], o.useCustom !== false, (v) => (v ? 'Use' : 'Skip')), h('button.btn.btn-sm', { onclick: addCustomCard }, '+ Add'))));
     }
+    for (const o2 of GAME_MAP[gameId].opts || []) rows.push(h('div.opt-row', h('span.label', o2.label), h('div.seg', { role: 'group', 'aria-label': o2.label, style: { flexWrap: 'wrap' } }, o2.values.map(([val, lbl]) => h('button', { 'aria-pressed': String(o[o2.key] === val), onclick: () => send({ t: 'options', options: { [o2.key]: val } }) }, lbl)))));
     if (!rows.length) return h('div');
     return h('div.card.card-soft', { style: { marginTop: '16px' } }, h('h3', 'Options'), h('div.options', rows));
   }
