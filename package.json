@@ -1,0 +1,31 @@
+{
+  "name": "love-arcade",
+  "version": "1.0.0",
+  "description": "LOVE ARCADE \u2014 Two Players. Endless Fun. One Little Universe. A real-time multiplayer couples arcade.",
+  "private": true,
+  "type": "module",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env server/index.js",
+    "dev": "node --watch --disable-warning=ExperimentalWarning --env-file-if-exists=.env server/index.js",
+    "migrate": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/migrate.js",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 test/*.test.js",
+    "test:browser": "python3 test/browser/two_phones.py http://localhost:3000 ./test-results && python3 test/browser/pages.py http://localhost:3000 ./test-results"
+  },
+  "dependencies": {
+    "ws": "8.21.3",
+    "zod": "3.25.76"
+  },
+  "license": "MIT",
+  "keywords": [
+    "multiplayer",
+    "couples",
+    "games",
+    "websocket",
+    "realtime",
+    "render"
+  ]
+}

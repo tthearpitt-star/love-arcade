@@ -1,0 +1,10 @@
+{
+  "name": "LOVE ARCADE",
+  "short_name": "Love Arcade",
+  "description": "Two Players. Endless Fun. One Little Universe.",
+  "start_url": "/home",
+  "display": "standalone",
+  "background_color": "#FFF4E8",
+  "theme_color": "#FDE6EF",
+  "icons": [{ "src": "/img/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

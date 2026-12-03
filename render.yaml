@@ -1,0 +1,33 @@
+# Render Blueprint — one click creates the web service + a Postgres database.
+# Dashboard → New → Blueprint → pick this repo. (See README for the
+# "I already have a free database" path.)
+services:
+  - type: web
+    name: love-arcade
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: love-arcade-db
+          property: connectionString
+      # Optional: real password-reset emails via https://resend.com
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+
+databases:
+  - name: love-arcade-db
+    plan: free
+    databaseName: love_arcade
+    user: love_arcade
+    ipAllowList: [] # only reachable from your Render services

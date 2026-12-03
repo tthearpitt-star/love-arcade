@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FDE6EF"/><stop offset=".55" stop-color="#EEE9FD"/><stop offset="1" stop-color="#E3F7F0"/></linearGradient>
+    <linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7B8D0"/><stop offset="1" stop-color="#C9B9F5"/></linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <g transform="translate(760 170) scale(5)">
+    <path d="M14 26c0-6 4-10 10-10h16c6 0 10 4 10 10v8c0 8-4 14-9 14-4 0-6-3-8-6h-2c-2 3-4 6-8 6-5 0-9-6-9-14z" fill="url(#c)"/>
+    <path d="M25 35.5c-3.5-2.6-6-4.6-6-7.4 0-1.9 1.4-3.1 3-3.1 1.2 0 2.3.7 3 1.8.7-1.1 1.8-1.8 3-1.8 1.6 0 3 1.2 3 3.1 0 2.8-2.5 4.8-6 7.4z" fill="#fff"/>
+    <circle cx="40" cy="27" r="2.6" fill="#65456F"/><circle cx="45" cy="32" r="2.6" fill="#65456F"/>
+  </g>
+  <text x="90" y="290" font-family="Fredoka, Nunito, Arial, sans-serif" font-size="96" font-weight="700" fill="#65456F">LOVE ARCADE</text>
+  <text x="94" y="370" font-family="Nunito, Arial, sans-serif" font-size="40" font-weight="700" fill="#353044">Two Players. Endless Fun.</text>
+  <text x="94" y="425" font-family="Nunito, Arial, sans-serif" font-size="40" font-weight="700" fill="#353044">One Little Universe. 💗</text>
+</svg>
