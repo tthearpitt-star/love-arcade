@@ -6,6 +6,7 @@ services:
     name: love-arcade
     runtime: node
     plan: free
+    region: singapore
     buildCommand: npm install --omit=dev
     startCommand: npm start
     healthCheckPath: /healthz
@@ -28,6 +29,8 @@ services:
 databases:
   - name: love-arcade-db
     plan: free
-    databaseName: love_arcade
-    user: love_arcade
+    region: singapore
+    postgresMajorVersion: "17"
+    databaseName: love_arcade_db
+    user: love_arcade_db_user
     ipAllowList: [] # only reachable from your Render services
