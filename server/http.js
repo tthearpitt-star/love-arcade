@@ -135,7 +135,9 @@ export function serveStatic(req, res, root, pathname) {
   const f = loadFile(full);
   const headers = {
     ...SECURITY_HEADERS, 'Content-Type': f.type, ETag: f.etag, Vary: 'Accept-Encoding',
-    'Cache-Control': f.ext === '.html' ? 'no-cache' : 'public, max-age=300, stale-while-revalidate=86400',
+    // Code must never be served stale by a CDN after a deploy (ETags keep revalidation cheap);
+    // images rarely change and can be cached for a day.
+    'Cache-Control': ['.png', '.svg', '.ico', '.woff2'].includes(f.ext) ? 'public, max-age=86400' : 'no-cache',
   };
   if (req.headers['if-none-match'] === f.etag) { res.writeHead(304, headers); res.end(); return true; }
   const ae = req.headers['accept-encoding'] || '';

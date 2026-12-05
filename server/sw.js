@@ -35,7 +35,12 @@ const ASSETS = ${JSON.stringify(assets)};
 const SHELL = '/index.html';
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })))));
+  // A version-stamped URL per file means no CDN or browser cache can hand back an older copy.
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(ASSETS.map(async (u) => {
+    const res = await fetch(u + '?v=' + VERSION, { cache: 'reload' });
+    if (!res.ok) throw new Error('precache failed: ' + u);
+    await c.put(u, res);
+  }))));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
