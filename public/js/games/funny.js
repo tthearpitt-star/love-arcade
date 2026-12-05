@@ -43,25 +43,34 @@ function storyEl(ctx, story, { animate = false } = {}) {
 }
 export const loveLibsUI = () => (ctx) => {
   const act = sender(ctx); const top = banner(); const body = h('div'); const fresh = changed(); let drafts = {}; let lastRound = 0;
+  // Each blank offers four silly words to tap (🎲 deals new ones) — no keyboard needed.
+  let offers = {};
+  const deal = (b) => { const bank = WORD_BANK[b.type] || WORD_BANK.noun; const pool = bank.filter((w) => w !== drafts[b.k]); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; } offers[b.k] = pool.slice(0, 4); };
   function fillForm(v) {
-    if (v.round !== lastRound) { drafts = {}; lastRound = v.round; }
+    if (v.round !== lastRound) { drafts = {}; offers = {}; lastRound = v.round; }
     const err = h('div.form-error', { hidden: true });
-    const inputs = v.blanks.map((b) => {
-      const inp = h('input.input', { value: drafts[b.k] || '', placeholder: b.hint, maxlength: '30', autocomplete: 'off', enterkeyhint: 'next', 'aria-label': b.label, oninput: () => { drafts[b.k] = inp.value; } });
-      const dice = h('button.icon-btn.dice', { type: 'button', 'aria-label': `Random ${b.label.toLowerCase()}`, onclick: () => { const bank = WORD_BANK[b.type] || WORD_BANK.noun; inp.value = bank[Math.floor(Math.random() * bank.length)]; drafts[b.k] = inp.value; ctx.sfx.boing(); ctx.haptic(8); } }, '🎲');
-      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const all = [...body.querySelectorAll('.lib-field input')]; const next = all[all.indexOf(inp) + 1]; if (next) next.focus(); else send.click(); } });
-      return h('label.lib-field', h('span', b.label), h('div.row', inp, dice));
-    });
+    const fields = h('div.lib-fields');
     const send = h('button.btn.btn-dark.btn-block', { onclick: async () => {
-      const words = inputs.map((l) => l.querySelector('input').value);
+      const words = v.blanks.map((b) => drafts[b.k] || '');
+      if (words.some((w) => !w)) { err.textContent = 'Tap a word for every blank ✍️'; err.hidden = false; ctx.haptic(40); fields.querySelector('.lib-field.missing')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
       send.disabled = true;
       const ok = await act({ type: 'fill', words }, { onWrong: (e) => { err.textContent = e.message; err.hidden = false; } });
-      if (!ok) { send.disabled = false; err.textContent ||= 'Fill in every blank first ✍️'; err.hidden = false; ctx.haptic(40); }
-      else ctx.sfx.giggle();
+      if (!ok) send.disabled = false; else ctx.sfx.giggle();
     } }, 'Lock in my words 🔒');
-    const surprise = h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: () => { for (const l of inputs) l.querySelector('.dice').click(); } }, '🎲 Fill all randomly');
-    return [h('div.lib-head', h('div.kind', `Story ${v.round} of ${v.rounds}`), h('h3', v.title), h('p.muted.tiny', 'No peeking — you can\'t see the story yet! Be as silly as you like.')),
-      err, h('div.lib-fields', inputs), h('div.center', { style: { margin: '6px 0 12px' } }, surprise), send];
+    const drawFields = () => {
+      put(fields, ...v.blanks.map((b) => {
+        if (!offers[b.k]) deal(b);
+        return h('div.lib-field', { class: drafts[b.k] ? 'done' : 'missing' },
+          h('span', b.label, drafts[b.k] ? h('b.lib-pick', ` → ${drafts[b.k]}`) : null),
+          h('div.lib-chips', ...offers[b.k].map((w) => h('button.chip', { 'aria-pressed': String(drafts[b.k] === w), onclick: () => { drafts[b.k] = w; ctx.sfx.tap(); ctx.haptic(6); drawFields(); } }, w)),
+            h('button.chip.dice-chip', { 'aria-label': `More ${b.label.toLowerCase()} ideas`, onclick: () => { deal(b); ctx.sfx.boing(); drawFields(); } }, '🎲')));
+      }));
+      send.textContent = v.blanks.every((b) => drafts[b.k]) ? 'Lock in my words 🔒' : `Pick ${v.blanks.filter((b) => !drafts[b.k]).length} more…`;
+    };
+    drawFields();
+    const surprise = h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: () => { for (const b of v.blanks) { deal(b); drafts[b.k] = offers[b.k][0]; } ctx.sfx.boing(); drawFields(); } }, '🎲 Pick all randomly');
+    return [h('div.lib-head', h('div.kind', `Story ${v.round} of ${v.rounds}`), h('h3', v.title), h('p.muted.tiny', 'No peeking — you can\'t see the story yet! Tap the silliest words.')),
+      err, fields, h('div.center', { style: { margin: '6px 0 12px' } }, surprise), send];
   }
   return {
     el: h('div', top.el, body),
@@ -285,92 +294,6 @@ export const tugUI = () => (ctx) => {
       lastPhase = v.phase;
     },
     destroy() { clearInterval(iv); clearTimeout(goT); timer.destroy(); flush(); },
-  };
-};
-
-// ======================= Bluff Battle =======================
-export const bluffUI = () => (ctx) => {
-  const act = sender(ctx); const top = banner(); const body = h('div'); const fresh = changed(); let wasReveal = false;
-  const factEl = (q, fill) => { const [a, b] = q.split('___'); return h('div.bluff-fact', a, h('span.blank', fill || '______'), b ?? ''); };
-  return {
-    el: h('div', top.el, body),
-    update(m) {
-      const v = m.view;
-      if (!fresh(JSON.stringify([v.i, v.phase, v.myFake, v.partnerWrote, v.myPick, v.partnerPicked, v.waitingNext, v.done]))) return;
-      top.set(v.done ? 'Final scores!' : v.phase === 'write' ? 'Write a fake answer 🎭' : v.phase === 'pick' ? 'Which one is REAL? 🔍' : 'The truth is out!', (v.phase === 'write' && !v.myFake) || (v.phase === 'pick' && v.myPick === null));
-      if (v.done) return put(body, scoreLine(ctx, v.scores));
-      const head = [dots(v.i, v.total), scoreLine(ctx, v.scores)];
-      if (v.phase === 'write') {
-        if (v.myFake) return put(body, ...head, factEl(v.q), h('p.center', { style: { fontWeight: 800 } }, `Your bluff: “${v.myFake}”`), waiting(v.partnerWrote ? 'Shuffling answers' : `Waiting for ${partnerName(ctx)}'s bluff`));
-        const err = h('div.form-error', { hidden: true });
-        const inp = h('input.input', { placeholder: 'A believable fake answer…', maxlength: '40', autocomplete: 'off', enterkeyhint: 'send' });
-        const go = async () => { if (!inp.value.trim()) return inp.focus(); btn.disabled = true; const ok = await act({ type: 'fake', text: inp.value }, { onWrong: (e) => { err.textContent = e.message; err.hidden = false; ctx.haptic(40); } }); if (!ok) btn.disabled = false; else ctx.sfx.tap(); };
-        const btn = h('button.btn.btn-dark', { onclick: go }, 'Bluff 🎭');
-        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
-        return put(body, ...head, factEl(v.q), h('p.center.muted', { style: { fontWeight: 700 } }, 'Make up an answer that sounds true — fool your partner!'), err, h('div.guess-form', inp, btn));
-      }
-      const r = v.reveal;
-      if (r && !wasReveal) { const found = r.picks[ctx.meIdx] === 'truth'; (found ? ctx.sfx.win : ctx.sfx.boing)(); ctx.haptic(20); }
-      wasReveal = !!r;
-      const opts = h('div.opt-grid.bluff-opts', v.options.map((o, i) => {
-        let cls = ''; let tag = null;
-        if (r) { if (i === r.truthIndex) { cls = 'answer'; tag = h('span.tagline', '✅ Real'); } else { cls = 'guess-wrong'; tag = h('span.tagline', `🎭 ${partnerName(ctx)}'s bluff`); } }
-        return h('button', { class: cls, 'aria-pressed': String(v.myPick === i && !r), disabled: v.phase !== 'pick' || v.myPick !== null, onclick: () => { ctx.sfx.tap(); ctx.haptic(10); act({ type: 'pick', choice: i }); } }, tag, o);
-      }));
-      let foot;
-      if (r) {
-        const me = ctx.meIdx, them = 1 - me;
-        const lines = [r.picks[me] === 'truth' ? 'You found the truth! +2 🔍' : `${partnerName(ctx)} fooled you! +1 to them 😂`,
-          r.picks[them] === 'truth' ? `${partnerName(ctx)} saw through your bluff “${r.fakes[me]}”` : `Your bluff “${r.fakes[me]}” fooled ${partnerName(ctx)}! +1 🎭`];
-        foot = h('div', h('div.answer-banner', { style: { fontSize: '1.2rem' } }, lines[0]), h('p.center.muted', { style: { fontWeight: 700 } }, lines[1]), nextButton(act, v));
-      } else foot = v.myPick !== null ? waiting(v.partnerPicked ? 'Revealing' : `Locked in! Waiting for ${partnerName(ctx)}`) : h('p.waiting-note', 'One is true, one is your partner\'s bluff 🤔');
-      put(body, ...head, factEl(v.q, r ? r.truth : null), opts, foot);
-    },
-    destroy() {},
-  };
-};
-
-// ======================= Write & rate =======================
-const RATE_COPY = {
-  excuse: { icon: '🙊', kind: 'Silly situation', ph: 'Your excuse…', send: 'Send excuse', mine: 'Your excuse', theirs: (n) => `${n}'s excuse` },
-  pickup: { icon: '🧀', kind: 'Cheesy pickup line', ph: 'Your cheesiest line…', send: 'Send line', mine: 'Your line', theirs: (n) => `${n}'s line` },
-  caption: { icon: '💬', kind: 'Caption this!', ph: 'Your funniest caption…', send: 'Send caption', mine: 'Your caption', theirs: (n) => `${n}'s caption` },
-};
-const FACES = [[1, '😐', 'Meh'], [2, '😂', 'Funny'], [3, '🤣', 'Hilarious']];
-export const rateUI = (mode) => (ctx) => {
-  const act = sender(ctx); const top = banner(); const timer = timerBar(ctx); const body = h('div'); const fresh = changed(); const c = RATE_COPY[mode]; let draft = ''; let wasReveal = false; let lastI = -1;
-  const promptEl = (p) => h('div.rate-prompt', h('div.kind', `${c.icon} ${c.kind}`), p.scene ? h('div.cap-scene', p.scene) : null, h('div.text', p.text));
-  const bubble = (label, text, rating) => h('div.bubble-card', h('div.sub', label), h('div.say', text ? `“${text}”` : '🦗 …crickets (nothing written)'), rating !== undefined && rating !== null ? h('div.faces', rating ? FACES[rating - 1][1].repeat(rating) : '—') : null);
-  return {
-    el: h('div', top.el, timer.el, body),
-    update(m) {
-      const v = m.view;
-      timer.set(v.phase === 'write' && !v.myAnswer ? v.deadline : null, v.writeMs);
-      if (!fresh(JSON.stringify([v.i, v.phase, v.myAnswer, v.partnerWrote, v.myRating, v.partnerRated, v.waitingNext, v.done]))) return;
-      if (v.i !== lastI) { lastI = v.i; draft = ''; }
-      top.set(v.done ? 'Final scores!' : `Round ${v.i + 1} of ${v.total}`, (v.phase === 'write' && v.myAnswer === null) || (v.phase === 'rate' && v.myRating === null));
-      if (v.done) return put(body, scoreLine(ctx, v.scores, '😂'), h('div.list', v.results.map((r) => h('div.list-item', h('div.grow',
-        h('div.sub', r.prompt.scene ? `${r.prompt.scene} ${r.prompt.text}` : r.prompt.text),
-        ...[ctx.meIdx, 1 - ctx.meIdx].map((p) => h('div.title', { style: { whiteSpace: 'normal' } }, `${p === ctx.meIdx ? 'You' : partnerName(ctx)}: ${r.answers[p] || '🦗'} ${'😂'.repeat(r.ratings[1 - p] || 0)}`)))))));
-      const head = [scoreLine(ctx, v.scores, '😂'), promptEl(v.prompt)];
-      if (v.phase === 'write') {
-        if (v.myAnswer !== null) return put(body, ...head, bubble(c.mine, v.myAnswer), waiting(v.partnerWrote ? 'Getting ready to rate' : `Waiting for ${partnerName(ctx)} to finish`));
-        const err = h('div.form-error', { hidden: true });
-        const t = h('textarea.input', { rows: '3', maxlength: '160', placeholder: c.ph, oninput: () => { draft = t.value; } }, draft);
-        const btn = h('button.btn.btn-dark.btn-block', { onclick: async () => { btn.disabled = true; const ok = await act({ type: 'write', text: t.value }, { onWrong: (e) => { err.textContent = e.message; err.hidden = false; } }); if (!ok) { btn.disabled = false; if (err.hidden) { err.textContent = 'Write something funny first ✍️'; err.hidden = false; } ctx.haptic(40); } else ctx.sfx.tap(); } }, `${c.send} ✨`);
-        return put(body, ...head, err, t, h('div', { style: { height: '10px' } }), btn);
-      }
-      if (v.phase === 'rate') {
-        if (v.myRating !== null) return put(body, ...head, bubble(c.theirs(partnerName(ctx)), v.partnerAnswer, v.myRating), waiting(v.partnerRated ? 'Revealing' : `Waiting for ${partnerName(ctx)} to rate yours`));
-        return put(body, ...head, bubble(c.theirs(partnerName(ctx)), v.partnerAnswer), h('h3.center', 'Rate it!'),
-          h('div.rate-row', FACES.map(([n, e, label]) => h('button.rate-btn', { onclick: () => { ctx.sfx.tap(); ctx.haptic(10); act({ type: 'rate', n }); } }, h('span', e), h('small', label)))));
-      }
-      const r = v.reveal;
-      if (!wasReveal) { const got = r.ratings[1 - ctx.meIdx]; (got === 3 ? ctx.sfx.giggle : got >= 2 ? ctx.sfx.win : ctx.sfx.boing)(); }
-      wasReveal = v.phase === 'reveal';
-      put(body, ...head, bubble(`${c.mine} · ${partnerName(ctx)} gave`, r.answers[ctx.meIdx], r.ratings[1 - ctx.meIdx]), bubble(`${c.theirs(partnerName(ctx))} · you gave`, r.answers[1 - ctx.meIdx], r.ratings[ctx.meIdx]), nextButton(act, v));
-    },
-    destroy() { timer.destroy(); },
   };
 };
 

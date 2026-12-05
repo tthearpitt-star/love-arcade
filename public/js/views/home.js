@@ -41,9 +41,9 @@ function render(d) {
         h('div.stat', h('b', `🔥 ${p.streakDays}`), h('span', 'Day streak')))),
 
     installCard(),
-    h('a.promo-card', { href: '/games?category=funny' },
-      h('span.promo-em', { 'aria-hidden': 'true' }, '🤪'),
-      h('div.grow', h('span.new-tag', 'NEW'), h('b', ' Funny Zone is open!'), h('div.tiny', 'Love Libs, Balloon Pop, Hot Potato, Tug of War + 6 more silly games.')),
+    h('a.promo-card', { href: '/games/whodunit' },
+      h('span.promo-em', { 'aria-hidden': 'true' }, '🔍'),
+      h('div.grow', h('span.new-tag', 'NEW'), h('b', ' Solve a murder mystery together!'), h('div.tiny', 'Whodunit, Mystery Riddles, Riddle Rush, Reversi + more. Every game is tap-only — no typing.')),
       h('span.promo-go', { 'aria-hidden': 'true' }, '→')),
 
     h('div.action-grid', { style: { marginTop: '16px' } },

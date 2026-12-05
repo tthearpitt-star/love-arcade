@@ -3,11 +3,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GAMES } from '../server/games/index.js';
 import { GAME_MAP, LIVE_GAMES, CATEGORY_MAP } from '../public/js/shared/catalog.js';
-import { BLUFFS } from '../server/content/funny.js';
 
 const mk = (id, first = 0, options = {}) => { const g = GAMES[id]; return { g, s: g.init({ first, options: g.sanitizeOptions(options), now: Date.now(), extra: {} }) }; };
 const throws = (fn, re) => assert.throws(fn, (e) => !re || re.test(e.message));
-const FUNNY = ['love-libs', 'most-likely-to', 'balloon-pop', 'hot-potato', 'tug-of-war', 'bluff-battle', 'silly-excuses', 'pickup-lines', 'caption-this', 'copycat-zoo'];
+const FUNNY = ['love-libs', 'most-likely-to', 'balloon-pop', 'hot-potato', 'tug-of-war', 'copycat-zoo'];
 
 test('funny zone: every game is registered, live and in the Funny category', () => {
   assert.ok(CATEGORY_MAP.funny);
@@ -100,41 +99,6 @@ test('tug of war: taps are rate-capped and pulling past the line wins the round'
   g.onTimer(s); assert.equal(s.round, 2); assert.equal(s.rope, 0);
   g.onTimer(s); s.rope = 5; s.deadline = Date.now(); g.onTimer(s);
   assert.equal(s.roundWinner, 0, 'rope on your side at the buzzer wins');
-});
-
-test('bluff battle: real answers are rejected as fakes, finding the truth beats getting fooled', () => {
-  const { g, s } = mk('bluff-battle', 0, { count: 4 });
-  assert.match(g.view(s, 0).q, /___/);
-  throws(() => g.action(s, 0, { type: 'fake', text: '' }), /convincing/);
-  const real = BLUFFS.find((b) => b.id === s.qs[0]).a;
-  throws(() => g.action(s, 0, { type: 'fake', text: real.toUpperCase() }), /real answer/);
-  g.action(s, 0, { type: 'fake', text: 'a sparkly noodle' });
-  assert.equal(g.view(s, 1).options, null, 'options hidden until both wrote');
-  g.action(s, 1, { type: 'fake', text: 'a sneaky llama' });
-  const v0 = g.view(s, 0), v1 = g.view(s, 1);
-  assert.ok(v0.options.includes(real) && v0.options.includes('a sneaky llama') && !v0.options.includes('a sparkly noodle'));
-  g.action(s, 0, { type: 'pick', choice: v0.options.indexOf(real) });
-  g.action(s, 1, { type: 'pick', choice: v1.options.indexOf('a sparkly noodle') });
-  assert.equal(s.phase, 'reveal'); assert.deepEqual(s.scores, [3, 0], 'truth +2, fooling your partner +1');
-});
-
-test('write & rate: partners rate each other, timeouts score zero', () => {
-  for (const id of ['silly-excuses', 'pickup-lines', 'caption-this']) {
-    const { g, s } = mk(id, 0, { rounds: 3 });
-    assert.ok(g.view(s, 0).prompt.text);
-    g.action(s, 0, { type: 'write', text: 'A raccoon stole my shoes' });
-    assert.equal(g.view(s, 1).partnerAnswer, null, 'answers hidden while writing');
-    g.action(s, 1, { type: 'write', text: 'I was busy being fabulous' });
-    assert.equal(g.view(s, 0).partnerAnswer, 'I was busy being fabulous');
-    throws(() => g.action(s, 0, { type: 'rate', n: 5 }), /rating/);
-    g.action(s, 0, { type: 'rate', n: 3 }); g.action(s, 1, { type: 'rate', n: 1 });
-    assert.deepEqual(s.scores, [1, 3], `${id}: ratings go to the partner`);
-    g.action(s, 0, { type: 'next' }); g.action(s, 1, { type: 'next' });
-    g.action(s, 0, { type: 'write', text: 'Something silly' });
-    s.deadline = Date.now(); g.onTimer(s);
-    assert.equal(s.phase, 'rate'); assert.equal(s.ratings[0], 0, 'nothing to rate when partner wrote nothing');
-    g.action(s, 1, { type: 'rate', n: 2 }); assert.equal(s.phase, 'reveal'); assert.deepEqual(s.scores, [3, 3]);
-  }
 });
 
 test('copycat zoo: repeat the chain then add one; a wrong tap loses the round', () => {

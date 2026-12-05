@@ -34,7 +34,7 @@ export const LIBS = [
   { id: 'l9', title: 'Our New Pet 🐾', text: 'Today {P1} and {P2} adopted a {adj} {animal} named {silly}. It eats {num} bowls of {food} a day and sleeps inside {P2}\'s {clothing}. Its hobbies include {verbing} and stealing {nouns}. When it\'s happy it goes "{sound}!", and when it\'s {feeling} it bites your {body}. We love it more than {noun}.' },
   { id: 'l10', title: 'Couples Cooking Show 👩‍🍳', text: 'Welcome to Cooking with {P1} and {P2}! Today we are making a {adj} {food} pie. First, take {num} cups of {nouns} and stir them with your {body}. Next, add a pinch of {animal} fluff (just kidding... or are we?). Bake at {place} until it goes "{sound}". Serve with a side of {food} and a {adj} smile. {exclaim}!' },
   { id: 'l11', title: 'Breaking News 📺', text: 'BREAKING NEWS: Local couple {P1} and {P2} were spotted {verbing} outside {place} at 3 a.m. Witnesses say {P1} was wearing a {adj} {clothing} and holding {num} {nouns}. When asked why, {P2} simply shouted "{exclaim}!" and ran off with a {animal}. Police describe the situation as "{adj}" and "honestly kind of {feeling}".' },
-  { id: 'l12', title: 'Our Fairy Tale 🏰', text: 'Once upon a time, in the kingdom of {place}, there lived a {adj} royal named {P1}. One day a {animal} delivered a letter that smelled like {food}. It was from {P2}, a brave knight famous for {verbing}. To win {P1}\'s heart, {P2} had to defeat {num} {adj} {animals} using only a {noun}. They lived {feeling}ly ever after.' },
+  { id: 'l12', title: 'Our Fairy Tale 🏰', text: 'Once upon a time, in the kingdom of {place}, there lived a {adj} royal named {P1}. One day a {animal} delivered a letter that smelled like {food}. It was from {P2}, a brave knight famous for {verbing}. To win {P1}\'s heart, {P2} had to defeat {num} {adj} {animals} using only a {noun}. They lived happily ever after (mostly {feeling}).' },
 ];
 
 // ---------- Who's More Likely To ----------
@@ -66,71 +66,4 @@ export const FORFEITS = [
 // ---------- Hot Potato ----------
 export const POTATO_EMOJI = ['🐸', '🦄', '🍕', '🐙', '🌵', '🍩', '👻', '🦖', '🍌', '🐧', '🎸', '🚀', '🧀', '🐝', '🍉', '🦀', '🐼', '🌈', '🍔', '🐢'];
 
-// ---------- Bluff Battle: true facts with a blank ----------
-export const BLUFFS = [
-  { id: 'b1', q: 'A group of flamingos is called a ___.', a: 'flamboyance' },
-  { id: 'b2', q: 'A group of crows is called a ___.', a: 'murder' },
-  { id: 'b3', q: 'The dot over a lowercase "i" is called a ___.', a: 'tittle' },
-  { id: 'b4', q: 'The plastic tip on the end of a shoelace is called an ___.', a: 'aglet' },
-  { id: 'b5', q: 'Wombat poop is shaped like ___.', a: 'cubes', alts: ['cube', 'a cube'] },
-  { id: 'b6', q: 'The national animal of Scotland is the ___.', a: 'unicorn' },
-  { id: 'b7', q: 'A group of owls is called a ___.', a: 'parliament' },
-  { id: 'b8', q: 'An octopus has ___ hearts.', a: 'three', alts: ['3'] },
-  { id: 'b9', q: 'Sea otters hold ___ while they sleep so they don\'t drift apart.', a: 'hands', alts: ['each other\'s hands', 'paws'] },
-  { id: 'b10', q: 'Botanically speaking, bananas are ___.', a: 'berries', alts: ['a berry', 'berry'] },
-  { id: 'b11', q: 'A shrimp\'s heart is located in its ___.', a: 'head' },
-  { id: 'b12', q: 'In Switzerland it\'s illegal to own just one ___, because they get lonely.', a: 'guinea pig', alts: ['guinea pigs'] },
-  { id: 'b13', q: 'The first thing ever sold on eBay was a broken ___.', a: 'laser pointer' },
-  { id: 'b14', q: 'Bubble wrap was originally invented to be ___.', a: 'wallpaper' },
-  { id: 'b15', q: 'Honey found in ancient Egyptian tombs was still ___.', a: 'edible', alts: ['eatable', 'good to eat'] },
-  { id: 'b16', q: 'In the 1830s, ketchup was sold as a ___.', a: 'medicine' },
-  { id: 'b17', q: 'A day on Venus is longer than its ___.', a: 'year' },
-  { id: 'b18', q: 'Some of the ashes of the man who designed the Pringles can were buried in a ___.', a: 'pringles can', alts: ['can'] },
-  { id: 'b19', q: 'Butterflies taste with their ___.', a: 'feet' },
-  { id: 'b20', q: 'Koala fingerprints are so similar to ___ that they could confuse a crime scene.', a: 'humans', alts: ['human', 'people'] },
-  { id: 'b21', q: 'Botanically, peanuts aren\'t nuts — they\'re ___.', a: 'legumes', alts: ['legume', 'beans'] },
-  { id: 'b22', q: 'The Eiffel Tower can grow over 10 cm taller in ___.', a: 'summer', alts: ['the summer'] },
-  { id: 'b23', q: 'An ostrich\'s eye is bigger than its ___.', a: 'brain' },
-  { id: 'b24', q: 'The two Ms in "M&M\'s" stand for Mars and ___.', a: 'murrie' },
-  { id: 'b25', q: 'In seahorses, it\'s the dads who get ___.', a: 'pregnant' },
-  { id: 'b26', q: 'A group of jellyfish is called a ___.', a: 'smack' },
-  { id: 'b27', q: 'A "jiffy" is an actual scientific unit of ___.', a: 'time' },
-  { id: 'b28', q: 'Cats can\'t taste ___.', a: 'sweetness', alts: ['sweet', 'sweet things', 'sugar'] },
-  { id: 'b29', q: 'The smell of freshly cut grass is actually a plant ___ signal.', a: 'distress', alts: ['danger', 'stress'] },
-  { id: 'b30', q: 'A baby kangaroo is called a ___.', a: 'joey' },
-  { id: 'b31', q: 'Apples float because they\'re about 25% ___.', a: 'air' },
-  { id: 'b32', q: 'A group of pugs is called a ___.', a: 'grumble' },
-];
 
-// ---------- Write & rate prompts ----------
-export const EXCUSES = [
-  'You\'re 2 hours late to our date. Your excuse?', 'Why is there a goat in our living room?', 'You ate my leftovers. Explain yourself.',
-  'Why did you text me "potato" at 3 a.m.?', 'Why are you wearing my hoodie... again?', 'You forgot our anniversary. Quick — make something up!',
-  'Why is the kitchen on fire?', 'Why didn\'t you reply for 6 hours?', 'Why is my phone full of selfies of you?', 'Why do you smell like pancakes?',
-  'Why is there glitter EVERYWHERE?', 'Why did you name our plant "Kevin"?', 'Why is the TV remote in the fridge?', 'Why did you buy 40 rubber ducks?',
-  'Why are you whispering to the cat?', 'You laughed during a very serious moment. Why?', 'Why is my favourite mug in pieces?', 'Why are you hiding behind the curtain?',
-  'Why is your search history just "how to be cool"?', 'Why did you show up to dinner in pyjamas?', 'Why is there a traffic cone in our bathroom?',
-  'Why did you eat ALL the cookies?', 'Why are you awake at 4 a.m. eating cereal?', 'Why did you sign us up for a salsa competition?',
-];
-export const PICKUPS = [
-  'Write a pickup line about pizza 🍕', 'Write a pickup line about a potato 🥔', 'Write a pickup line that uses the word "Wi-Fi" 📶',
-  'Write a pickup line about dinosaurs 🦖', 'Write a pickup line... as a pirate 🏴‍☠️', 'Write a pickup line about maths ➗', 'Write a pickup line about cheese 🧀',
-  'Write a pickup line for a robot 🤖', 'Write a pickup line about the moon 🌙', 'Write a pickup line about socks 🧦', 'Write a pickup line about coffee ☕',
-  'Write a pickup line about cats 🐱', 'Write a pickup line that uses the word "spreadsheet" 📊', 'Write a pickup line about bananas 🍌',
-  'Write a pickup line about the weather ⛈️', 'Write a pickup line about Monday mornings 😴', 'Write a pickup line about tacos 🌮', 'Write a pickup line about penguins 🐧',
-  'Write a pickup line about a toaster 🍞', 'Write a pickup line about homework 📚', 'Write a pickup line about outer space 🚀', 'Write a pickup line about broccoli 🥦',
-];
-export const CAPTIONS = [
-  { scene: '🐧🎩☕', text: 'A penguin in a top hat sipping coffee' }, { scene: '🐶🕶️🛹', text: 'A dog in sunglasses riding a skateboard' },
-  { scene: '🐱📦👑', text: 'A cat sitting in a box wearing a crown' }, { scene: '🦖🎂🎈', text: 'A T-rex at a kid\'s birthday party' },
-  { scene: '🥔🛋️📺', text: 'A potato binge-watching TV on the couch' }, { scene: '🐸☔🎻', text: 'A frog playing the violin in the rain' },
-  { scene: '🐢🏎️💨', text: 'A turtle driving a race car' }, { scene: '🦄🍕🌙', text: 'A unicorn eating pizza on the moon' },
-  { scene: '👵🏍️🔥', text: 'A grandma doing a wheelie on a motorbike' }, { scene: '🐝👔💼', text: 'A bee heading to its office job' },
-  { scene: '🐙🧶🧣', text: 'An octopus knitting eight scarves' }, { scene: '🍌📞🙈', text: 'A banana on a very awkward phone call' },
-  { scene: '🐔🎤🎶', text: 'A chicken singing karaoke' }, { scene: '🐼🧘🍃', text: 'A panda doing yoga' },
-  { scene: '🦆🛁🫧', text: 'A duck relaxing in a bubble bath' }, { scene: '🐻🛒🍯', text: 'A bear doing the weekly honey shop' },
-  { scene: '🦒🎭🍿', text: 'A giraffe blocking everyone\'s view at the theatre' }, { scene: '👽🍔👀', text: 'An alien seeing a burger for the first time' },
-  { scene: '🐑💇✂️', text: 'A sheep at the hair salon' }, { scene: '🐒📸🤳', text: 'A monkey taking a selfie' },
-  { scene: '🐌🏁🏆', text: 'A snail winning a race' }, { scene: '🐷💅✨', text: 'A pig at the nail salon' },
-  { scene: '🦀💃🕺', text: 'Two crabs at a disco' }, { scene: '🐨☕😵', text: 'A koala who hasn\'t had its morning coffee' },
-];

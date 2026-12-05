@@ -1,18 +1,16 @@
-import { h, put, sender, banner, dots, nameOf, partnerName, waiting, nextButton, scoreLine, timerBar } from './common.js';
+import { h, put, sender, banner, dots, nameOf, partnerName, waiting, nextButton, scoreLine, timerBar, optionGrid } from './common.js';
 
+// Emoji Riddles — tap the answer (four options, no typing).
 export default function emojiRiddles(ctx) {
   const act = sender(ctx);
   const top = banner();
   const timer = timerBar(ctx);
-  const input = h('input.input', { placeholder: 'Your guess…', maxlength: '80', autocomplete: 'off', 'aria-label': 'Your guess' });
-  const submitBtn = h('button.btn.btn-dark', { type: 'submit' }, 'Guess');
-  const skipBtn = h('button.btn.btn-ghost', { type: 'button', onclick: () => act({ type: 'pass' }) }, 'Skip');
-  const form = h('form.guess-form', { onsubmit: (e) => { e.preventDefault(); if (!input.value.trim()) return input.focus(); ctx.sfx.tap(); act({ type: 'guess', text: input.value }); } }, input, submitBtn);
   const head = h('div');
   const riddle = h('div.riddle');
+  const choices = h('div');
   const after = h('div');
-  const el = h('div', top.el, head, timer.el, riddle, form, h('div.center', skipBtn), after);
-  let lastKey = '', lastI = -1;
+  const el = h('div', top.el, head, timer.el, riddle, choices, after);
+  let lastKey = '';
   return {
     el,
     update(m) {
@@ -20,26 +18,22 @@ export default function emojiRiddles(ctx) {
       timer.set(v.phase === 'guess' && v.timed ? v.deadline : null, 30_000);
       const key = JSON.stringify([v.i, v.phase, v.locked, v.partnerLocked, v.waitingNext, v.done, v.scores]);
       if (key === lastKey) return;
-      if (v.phase === 'reveal' && !lastKey.includes('"reveal"')) { (v.reveal?.guesses[ctx.meIdx].correct ? ctx.sfx.win : ctx.sfx.lose)(); }
+      if (v.phase === 'reveal' && !lastKey.includes('"reveal"')) { (v.reveal?.guesses[ctx.meIdx].correct ? ctx.sfx.win : ctx.sfx.lose)(); ctx.haptic(15); }
       lastKey = key;
-      if (v.i !== lastI) { input.value = ''; lastI = v.i; }
       top.set(v.done ? 'Final scores!' : `${v.timed ? '⏱ Timed' : '🧩 Relaxed'} · Riddle ${Math.min(v.i + 1, v.total)} of ${v.total}`, false);
       put(head, dots(v.i, v.total), scoreLine(ctx, v.scores));
+      if (v.done) { put(riddle); put(choices); put(after); return; }
       put(riddle, h('span.pill.pill-peach', v.category), h('div.emojis', { role: 'img', 'aria-label': `Emoji riddle: ${v.emojis}` }, v.emojis));
-      const guessing = v.phase === 'guess' && !v.done;
-      form.hidden = !guessing || v.locked; skipBtn.hidden = form.hidden;
-      if (guessing && !v.locked && document.activeElement !== input && matchMedia('(min-width: 700px)').matches) setTimeout(() => input.focus(), 50);
-      if (v.done) { put(riddle, ); put(after, ); return; }
-      if (v.phase === 'reveal' && v.reveal) {
-        const r = v.reveal;
-        put(after, 
-          h('div.answer-banner', `It was: ${r.answer}`),
-          h('div.reveal-box', [0, 1].map((p) => h('div.reveal-row', { class: r.guesses[p].correct ? 'ok' : 'no' },
-            h('b', nameOf(ctx, p)), h('span.grow', r.guesses[p].text ? `“${r.guesses[p].text}”` : 'skipped'),
-            h('span', r.guesses[p].correct ? `✓ +${r.points[p]}` : '✗')))),
+      const r = v.phase === 'reveal' ? v.reveal : null;
+      const opts = r?.options || v.options;
+      put(choices, opts.length ? optionGrid(ctx, { options: opts, myPick: v.myPick, locked: v.locked, reveal: r ? { correct: r.correct, picks: r.picks || [-1, -1] } : null, onPick: (i) => act({ type: 'guess', choice: i }) }) : null);
+      if (r) {
+        put(after,
+          h('div.answer-banner', r.guesses[ctx.meIdx].correct ? `Yes! It was ${r.answer} ✨` : `It was: ${r.answer}`),
+          h('p.center.muted', { style: { fontWeight: 800 } }, [0, 1].map((p) => `${nameOf(ctx, p)} ${r.guesses[p].correct ? `✓ +${r.points[p]}` : '✗'}`).join('  ·  ')),
           nextButton(act, v));
-      } else if (v.locked) put(after, h('p.center', { style: { fontWeight: 800 } }, v.myGuess ? `Your guess: “${v.myGuess}” 🔒` : 'Skipped 🔒'), waiting(v.partnerLocked ? 'Revealing' : `Waiting for ${partnerName(ctx)}`));
-      else put(after, h('p.waiting-note', v.partnerLocked ? `${partnerName(ctx)} has guessed — your turn!` : 'Both guesses reveal together. Small typos are OK!'));
+      } else if (v.locked) put(after, waiting(v.partnerLocked ? 'Revealing' : `Locked in! Waiting for ${partnerName(ctx)}`));
+      else put(after, h('p.waiting-note', v.partnerLocked ? `${partnerName(ctx)} has answered — your turn!` : 'Tap your answer — both reveal together.'), h('div.center', h('button.btn.btn-ghost.btn-sm', { onclick: () => act({ type: 'pass' }) }, 'No idea 🤷')));
     },
     destroy() { timer.destroy(); },
   };

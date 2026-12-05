@@ -1,8 +1,8 @@
 // Funny Zone (batch 5): silly party games for two. Same contract as ./shared.js —
 // all randomness, timing and scoring stays on the server.
 import { GameError, other, requireTurn } from './shared.js';
-import { randInt, pick, sample, shuffle, clampStr, answerMatches } from '../util.js';
-import { LIBS, LIB_TYPES, LIKELY, FORFEITS, POTATO_EMOJI, BLUFFS, EXCUSES, PICKUPS, CAPTIONS } from '../content/funny.js';
+import { randInt, pick, sample, clampStr } from '../util.js';
+import { LIBS, LIB_TYPES, LIKELY, FORFEITS, POTATO_EMOJI } from '../content/funny.js';
 
 const text = (v, max) => clampStr(v, max).replace(/\s+/g, ' ').trim();
 const hasLetters = (s) => /[\p{L}\p{N}]/u.test(s);
@@ -228,116 +228,6 @@ const tugOfWar = {
   result: (s) => (s.done ? versus(s.wins, { rounds: s.history }) : null),
 };
 
-// ======================= Bluff Battle =======================
-const BLUFF_MAP = Object.fromEntries(BLUFFS.map((b) => [b.id, b]));
-const bluff = {
-  id: 'bluff-battle',
-  sanitizeOptions: (o = {}) => ({ count: oneOf(o.count, [4, 6, 8], 6) }),
-  init: ({ options }) => bluffRound({ qs: sample(BLUFFS, options.count).map((b) => b.id), i: 0, scores: [0, 0], results: [], next: [false, false], done: false }),
-  action(s, idx, a) {
-    if (s.done) throw new GameError('The game is over');
-    const b = BLUFF_MAP[s.qs[s.i]];
-    if (a.type === 'fake') {
-      if (s.phase !== 'write') throw new GameError('Fakes are locked in!');
-      if (s.fakes[idx] !== null) throw new GameError('You already wrote your fake 🔒', 'duplicate');
-      const t = text(a.text, 40);
-      if (!t || !hasLetters(t)) throw new GameError('Write a convincing fake answer 🎭');
-      if (answerMatches(t, [b.a, ...(b.alts || [])])) throw new GameError('Psst… that\'s actually the real answer! Make up a fake one 😉', 'wrong');
-      s.fakes[idx] = t;
-      if (both(s.fakes)) { s.phase = 'pick'; s.order = [shuffle(['truth', 'fake']), shuffle(['truth', 'fake'])]; }
-      return;
-    }
-    if (a.type === 'pick') {
-      if (s.phase !== 'pick') throw new GameError('Not time to pick yet');
-      if (s.picks[idx] !== null) throw new GameError('You already picked 🔒', 'duplicate');
-      if (![0, 1].includes(a.choice)) throw new GameError('Pick an answer');
-      s.picks[idx] = s.order[idx][a.choice];
-      if (both(s.picks)) {
-        s.picks.forEach((p, i) => { if (p === 'truth') s.scores[i] += 2; else s.scores[other(i)] += 1; });
-        s.results.push({ q: b.q, truth: b.a, fakes: s.fakes.slice(), picks: s.picks.slice() });
-        s.phase = 'reveal';
-      }
-      return;
-    }
-    if (a.type === 'next') {
-      if (s.phase !== 'reveal') throw new GameError('Not yet!');
-      return nextBoth(s, idx, () => { s.i++; if (s.i >= s.qs.length) { s.done = true; s.phase = 'done'; } else bluffRound(s); });
-    }
-    throw new GameError('Unknown move');
-  },
-  view(s, idx) {
-    const b = BLUFF_MAP[s.qs[Math.min(s.i, s.qs.length - 1)]];
-    const opts = s.order ? s.order[idx].map((k) => (k === 'truth' ? b.a : s.fakes[other(idx)])) : null;
-    return {
-      i: s.i, total: s.qs.length, phase: s.phase, done: s.done, scores: s.scores, q: b.q,
-      myFake: s.fakes[idx], partnerWrote: s.fakes[1 - idx] !== null,
-      options: s.phase === 'pick' || s.phase === 'reveal' ? opts : null,
-      myPick: s.picks[idx] === null ? null : s.order[idx].indexOf(s.picks[idx]), partnerPicked: s.picks[1 - idx] !== null,
-      reveal: s.phase === 'reveal' ? { truth: b.a, fakes: s.fakes, picks: s.picks, truthIndex: s.order[idx].indexOf('truth') } : null,
-      waitingNext: s.next[idx] && !s.next[1 - idx],
-    };
-  },
-  result: (s) => (s.done ? versus(s.scores, { results: s.results }) : null),
-};
-function bluffRound(s) { return Object.assign(s, { phase: 'write', fakes: [null, null], picks: [null, null], order: null }); }
-
-// ======================= Write & rate (Excuses, Pickup Lines, Caption This) =======================
-export function rateKit({ id, pool, writeMs = 75_000 }) {
-  const items = pool.map((p, i) => (typeof p === 'string' ? { id: i, text: p } : { id: i, ...p }));
-  const toRate = (s) => { s.phase = 'rate'; s.deadline = null; s.ratings = s.answers.map((ans, i) => (s.answers[other(i)] ? null : 0)); if (both(s.ratings)) finishRate(s); };
-  const finishRate = (s) => {
-    s.ratings.forEach((r, i) => { s.scores[other(i)] += r; });
-    s.results.push({ prompt: items[s.qs[s.i]], answers: s.answers.slice(), ratings: s.ratings.slice() });
-    s.phase = 'reveal';
-  };
-  const start = (s) => Object.assign(s, { phase: 'write', answers: [null, null], ratings: [null, null], deadline: Date.now() + writeMs });
-  return {
-    id, realtime: true,
-    sanitizeOptions: (o = {}) => ({ rounds: oneOf(o.rounds, [3, 5, 7], 5) }),
-    init: ({ options }) => start({ qs: sample(items, options.rounds).map((p) => p.id), i: 0, scores: [0, 0], results: [], next: [false, false], done: false }),
-    action(s, idx, a) {
-      if (s.done) throw new GameError('The game is over');
-      if (a.type === 'write') {
-        if (s.phase !== 'write') throw new GameError('Answers are locked in!');
-        if (s.answers[idx] !== null) throw new GameError('Already sent 🔒', 'duplicate');
-        const t = text(a.text, 160);
-        if (t.length < 3 || !hasLetters(t)) throw new GameError('Write something funny first ✍️');
-        s.answers[idx] = t;
-        if (both(s.answers)) toRate(s);
-        return;
-      }
-      if (a.type === 'rate') {
-        if (s.phase !== 'rate') throw new GameError('Not time to rate yet');
-        if (s.ratings[idx] !== null) throw new GameError('Already rated', 'duplicate');
-        if (![1, 2, 3].includes(a.n)) throw new GameError('Pick a rating');
-        s.ratings[idx] = a.n;
-        if (both(s.ratings)) finishRate(s);
-        return;
-      }
-      if (a.type === 'next') {
-        if (s.phase !== 'reveal') throw new GameError('Not yet!');
-        return nextBoth(s, idx, () => { s.i++; if (s.i >= s.qs.length) { s.done = true; s.phase = 'done'; s.deadline = null; } else start(s); });
-      }
-      throw new GameError('Unknown move');
-    },
-    nextTimer: (s) => (s.phase === 'write' ? s.deadline : null),
-    onTimer(s) { if (s.phase !== 'write') return; s.answers = s.answers.map((x) => x ?? ''); toRate(s); },
-    onResume(s) { if (s.phase === 'write') s.deadline = Date.now() + Math.min(writeMs, 45_000); },
-    view(s, idx) {
-      const p = items[s.qs[Math.min(s.i, s.qs.length - 1)]];
-      return {
-        i: s.i, total: s.qs.length, phase: s.phase, done: s.done, scores: s.scores, prompt: p, deadline: s.deadline, writeMs,
-        myAnswer: s.answers[idx], partnerWrote: s.answers[1 - idx] !== null,
-        partnerAnswer: s.phase === 'rate' || s.phase === 'reveal' ? s.answers[1 - idx] : null,
-        myRating: s.ratings[idx], partnerRated: s.ratings[1 - idx] !== null,
-        reveal: s.phase === 'reveal' ? { answers: s.answers, ratings: s.ratings } : null,
-        waitingNext: s.next[idx] && !s.next[1 - idx], results: s.done ? s.results : [],
-      };
-    },
-    result: (s) => (s.done ? versus(s.scores, { results: s.results }) : null),
-  };
-}
-
 // ======================= Copycat Zoo (two-player Simon) =======================
 const SHOW_STEP = 620, ADD_MS = 12_000, FAIL_MS = 3200;
 const showMs = (s) => 900 + s.seq.length * SHOW_STEP;
@@ -398,9 +288,5 @@ const copycat = {
 };
 
 export default [
-  loveLibs, mostLikely, balloonPop, hotPotato, tugOfWar, bluff,
-  rateKit({ id: 'silly-excuses', pool: EXCUSES }),
-  rateKit({ id: 'pickup-lines', pool: PICKUPS }),
-  rateKit({ id: 'caption-this', pool: CAPTIONS }),
-  copycat,
+  loveLibs, mostLikely, balloonPop, hotPotato, tugOfWar, copycat,
 ];

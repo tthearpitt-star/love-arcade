@@ -16,9 +16,10 @@ import chess from './chess.js';
 import brain from './brain.js';
 import realtime from './realtime.js';
 import funny from './funny.js';
+import notype from './notype.js';
 
 export const GAMES = Object.fromEntries(
-  [ticTacToe, rockPaperScissors, connectFour, wouldYouRather, truthOrDare, whoKnowsBetter, memoryMatch, emojiRiddles, wordScramble, reactionRace, ...social, ...boards, chess, ...brain, ...realtime, ...funny]
+  [ticTacToe, rockPaperScissors, connectFour, wouldYouRather, truthOrDare, whoKnowsBetter, memoryMatch, emojiRiddles, wordScramble, reactionRace, ...social, ...boards, chess, ...brain, ...realtime, ...funny, ...notype]
     .map((g) => [g.id, g]),
 );
 

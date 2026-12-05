@@ -161,10 +161,14 @@ test('emoji-riddles: fuzzy answers, hidden guesses, timed bonus', () => {
   assert.ok(!answerMatches('up', ['Toy Story']));
   const { g, s } = mk('emoji-riddles', 0, { timed: true, count: 5 });
   const answer = RIDDLE_MAP[s.ids[0]].answers[0];
-  g.action(s, 1, { type: 'guess', text: answer });
-  assert.equal(g.view(s, 0).reveal, null);
-  assert.equal(JSON.stringify(g.view(s, 0)).includes(answer), false, 'answer must not leak before reveal');
-  g.action(s, 0, { type: 'guess', text: 'nope' });
+  const v0 = g.view(s, 0);
+  assert.equal(v0.options.length, 4, 'four tap-to-answer options'); assert.ok(v0.options.includes(answer));
+  assert.equal(new Set(v0.options).size, 4, 'no duplicate options');
+  g.action(s, 1, { type: 'guess', choice: v0.options.indexOf(answer) });
+  const leak = g.view(s, 0);
+  assert.equal(leak.reveal, null); assert.equal(leak.correct, undefined, 'which option is right must not leak');
+  assert.equal(JSON.stringify(leak).includes('"choice"'), false, 'partner pick hidden');
+  g.action(s, 0, { type: 'guess', choice: (v0.options.indexOf(answer) + 1) % 4 });
   assert.equal(s.phase, 'reveal');
   assert.deepEqual(s.scores, [0, 15]);
   g.action(s, 0, { type: 'next' }); g.action(s, 1, { type: 'next' });

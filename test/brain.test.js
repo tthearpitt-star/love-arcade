@@ -40,23 +40,6 @@ test('hidden object & spot the difference: race to find, misses cool down', () =
   }
 });
 
-test('word association: no repeats, timeouts cost lives', () => {
-  const { g, s } = mk('word-association', 0, { target: 20 });
-  g.action(s, 0, { type: 'say', word: 'Waves' });
-  throws(() => g.action(s, 1, { type: 'say', word: 'wave' }), /Already used/);
-  throws(() => g.action(s, 1, { type: 'say', word: 'two words' }), /One word/);
-  g.onTimer(s); assert.equal(s.lives[1], 2); assert.equal(s.turn, 0);
-});
-
-test('secret word: taboo words blocked, guesser never sees the word, team scores', () => {
-  const { g, s } = mk('secret-word', 0);
-  assert.equal(g.view(s, 1).word, null);
-  throws(() => g.action(s, 0, { type: 'clue', text: `it is like ${s.word.taboo[0]}` }), /can't say/);
-  g.action(s, 0, { type: 'clue', text: 'think happy thoughts' });
-  g.action(s, 1, { type: 'guess', text: s.word.word });
-  assert.equal(s.team, 3); assert.equal(s.phase, 'reveal');
-});
-
 test('mystery box: contents hidden until opened; challenges need the partner', () => {
   const { g, s } = mk('mystery-box', 0);
   assert.ok(g.view(s, 1).boxes.every((b) => b === null));
@@ -67,14 +50,32 @@ test('mystery box: contents hidden until opened; challenges need the partner', (
   assert.equal(s.scores[0], 15); assert.equal(s.turn, 1);
 });
 
-test('build a story: alternate lines, twist words enforced; dream date plan', () => {
-  let { g, s } = mk('build-a-story', 0, { perPlayer: 4 });
-  g.action(s, 0, { type: 'add', text: 'They baked a huge cake.' });
-  g.action(s, 1, { type: 'add', text: 'Then the oven started singing.' });
-  assert.ok(s.twist);
-  throws(() => g.action(s, 0, { type: 'add', text: 'Nothing special happened.' }), /twist/);
-  g.action(s, 0, { type: 'add', text: `Suddenly a ${s.twist} appeared!` });
-  ({ g, s } = mk('dream-date', 0));
+test('dream date plan', () => {
+  const { g, s } = mk('dream-date', 0);
   for (let i = 0; i < 8; i++) { g.action(s, 0, { type: 'pick', choice: 0 }); g.action(s, 1, { type: 'pick', choice: i % 2 }); g.action(s, 0, { type: 'next' }); g.action(s, 1, { type: 'next' }); }
   assert.equal(g.view(s, 0).plan.length, 8); assert.equal(g.result(s).summary.syncPct, 50);
+});
+
+test('quiz kit: four distinct tap options with the real answer; picks score by index', () => {
+  for (const id of ['guess-the-movie', 'picture-quiz', 'number-puzzles']) {
+    const { g, s } = mk(id, 0, { count: 5 });
+    const v = g.view(s, 0);
+    assert.equal(v.options.length, 4, id); assert.equal(new Set(v.options).size, 4, `${id} distinct`);
+    assert.equal(v.correct, undefined);
+    g.action(s, 0, { type: 'guess', choice: s.correct }); g.action(s, 1, { type: 'guess', choice: (s.correct + 1) % 4 });
+    assert.equal(s.phase, 'reveal'); assert.ok(s.scores[0] > 0 && s.scores[1] === 0, id);
+    assert.deepEqual(s.results[0].picks, [s.results[0].correct, (s.results[0].correct + 1) % 4]);
+  }
+});
+
+test('draw and guess: the guesser taps from eight words, wrong taps cool down', () => {
+  const { g, s } = mk('draw-and-guess', 0);
+  g.action(s, 0, { type: 'choose', i: 0 });
+  const v = g.view(s, 1);
+  assert.equal(v.choices.length, 8); assert.ok(v.choices.includes(s.word)); assert.equal(g.view(s, 0).choices, null);
+  const wrong = v.choices.findIndex((w) => w !== s.word);
+  g.action(s, 1, { type: 'guess', choice: wrong });
+  assert.throws(() => g.action(s, 1, { type: 'guess', choice: v.choices.indexOf(s.word) }), /Wait/);
+  s.cool = 0; g.action(s, 1, { type: 'guess', choice: v.choices.indexOf(s.word) });
+  assert.equal(s.phase, 'reveal');
 });

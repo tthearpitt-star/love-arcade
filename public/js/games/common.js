@@ -67,3 +67,16 @@ export function nextButton(act, view) {
 }
 
 export { h, clear, put, avatarEl };
+
+// Tap-to-answer grid shared by the quiz games. `reveal` = { correct, picks: [p0, p1] }.
+export function optionGrid(ctx, { options, myPick = null, locked = false, reveal = null, onPick, cols = 2 }) {
+  return h('div.opt-grid.mc', { style: cols === 1 ? { gridTemplateColumns: '1fr' } : null }, options.map((o, i) => {
+    let cls = '';
+    if (reveal) cls = i === reveal.correct ? 'answer' : reveal.picks.includes(i) ? 'guess-wrong' : 'faded';
+    const who = reveal ? [0, 1].filter((p) => reveal.picks[p] === i).map((p) => avatarEl(ctx.players[p]?.avatar, 24)) : [];
+    return h('button', {
+      class: cls, 'aria-pressed': String(myPick === i && !reveal), disabled: !!reveal || locked || myPick !== null,
+      onclick: () => { ctx.sfx.tap(); ctx.haptic(10); onPick(i); },
+    }, h('span.opt-text', o), who.length ? h('span.who-mini', who) : null);
+  }));
+}

@@ -42,7 +42,7 @@ export async function library(ctx) {
       sectionTitle('✨ Featured'), h('div.scroller', GAMES.filter((g) => g.featured).map((g) => gameCard(g))),
       favs.length ? [sectionTitle('💗 Your favourites'), h('div.scroller', favs.map((g) => gameCard(g)))] : null,
       rec.length ? [sectionTitle('🕹️ Recently played'), h('div.scroller', rec.map((g) => gameCard(g)))] : null,
-      sectionTitle('🆕 New: Funny Zone 🤪'), h('div.scroller', GAMES.filter((g) => g.isNew).map((g) => gameCard(g))),
+      sectionTitle('🆕 New games'), h('div.scroller', GAMES.filter((g) => g.isNew).map((g) => gameCard(g))),
     ]);
   }
 

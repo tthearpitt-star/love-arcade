@@ -55,27 +55,8 @@ export function makeNumberPuzzle() {
   const a = randInt(40) + 20, b = randInt(19) + 6, c = randInt(9) + 2; return { prompt: `(${a} − ${b}) × ${c} = ?`, answer: (a - b) * c, category: 'Quick math' };
 }
 
-// Secret Word — the clue-giver can't say the word or its taboo words.
-export const SECRET_WORDS = [
-  ['Pizza', ['cheese', 'italian', 'slice']], ['Beach', ['sand', 'sea', 'sun']], ['Wedding', ['bride', 'marry', 'ring']], ['Coffee', ['drink', 'caffeine', 'morning']],
-  ['Rainbow', ['colours', 'rain', 'sky']], ['Birthday', ['cake', 'party', 'candles']], ['Penguin', ['bird', 'ice', 'black']], ['Movie', ['film', 'cinema', 'watch']],
-  ['Kiss', ['lips', 'love', 'mouth']], ['Guitar', ['strings', 'music', 'play']], ['Airport', ['plane', 'fly', 'flight']], ['Chocolate', ['sweet', 'cocoa', 'brown']],
-  ['Moon', ['night', 'sky', 'stars']], ['Umbrella', ['rain', 'wet', 'open']], ['Pillow', ['bed', 'sleep', 'head']], ['Ice cream', ['cold', 'cone', 'scoop']],
-  ['Dance', ['music', 'move', 'party']], ['Phone', ['call', 'mobile', 'text']], ['Picnic', ['basket', 'park', 'food']], ['Sunset', ['evening', 'sun', 'orange']],
-  ['Teddy bear', ['toy', 'soft', 'hug']], ['Snowman', ['snow', 'winter', 'carrot']], ['Fireworks', ['sky', 'bang', 'new year']], ['Honey', ['bee', 'sweet', 'yellow']],
-  ['Selfie', ['photo', 'camera', 'phone']], ['Popcorn', ['movie', 'corn', 'butter']], ['Train', ['track', 'station', 'travel']], ['Garden', ['flowers', 'plants', 'grow']],
-  ['Pyjamas', ['sleep', 'night', 'clothes']], ['Rose', ['flower', 'red', 'thorn']],
-].map(([word, taboo], i) => ({ id: `sw${i + 1}`, word, taboo }));
 
-export const ASSOCIATION_STARTERS = ['Love', 'Ocean', 'Coffee', 'Rain', 'Music', 'Holiday', 'Chocolate', 'Moon', 'Pizza', 'Dog', 'Winter', 'Garden', 'Movie', 'Dance', 'Sunshine', 'Dream', 'Party', 'Book', 'Train', 'Star'];
 
-export const STORY_STARTERS = [
-  'Once upon a time, two penguins opened a tiny bakery…', 'On the night of the full moon, our phones started talking…', 'We woke up and the whole city was made of candy…',
-  'The old map led us to a door hidden behind the fridge…', 'A tiny dragon knocked on our window asking for directions…', 'Our road trip took a wrong turn into the year 1890…',
-  'The cat finally spoke, and it had very strong opinions…', 'We won a mysterious holiday to a planet called Snuggle-9…', 'Every time we laughed, it started snowing indoors…',
-  'At the arcade, the claw machine grabbed us instead…', 'We found a remote that could pause the whole world…', 'Our first date was interrupted by a very polite alien…',
-];
-export const TWIST_WORDS = ['dragon', 'banana', 'secret', 'rocket', 'grandma', 'pirate', 'glitter', 'volcano', 'ninja', 'pancake', 'mermaid', 'thunder', 'robot', 'disco', 'castle', 'umbrella', 'unicorn', 'treasure', 'karaoke', 'jelly'];
 
 // Hidden Object scenes and Spot the Difference item pools.
 export const SCENES = {

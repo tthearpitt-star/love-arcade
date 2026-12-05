@@ -63,26 +63,11 @@ export const CHOICES = ids('gc', [
   ['Pick a cartoon life', ['🐻 Teddy bear', '🐧 Penguin', '🐰 Bunny', '🐱 Kitty']], ['Pick a love song mood', ['💃 Upbeat', '🌙 Slow', '😢 Heartbreak', '🤪 Silly']],
 ], ([text, options]) => ({ text, options }));
 
-export const SENTENCES = ids('cs', [
-  'The best thing about us is…', 'My favourite memory of you is…', 'If we won the lottery, we would…', 'You make me laugh when…',
-  'Our perfect lazy Sunday looks like…', 'One day I want us to…', 'The first thing I noticed about you was…', 'When I miss you, I…',
-  'Our couple superpower is…', 'If our love were a movie, the title would be…', 'I feel safest with you when…', 'The cutest thing you do is…',
-  'Our dream holiday would be…', 'You always know how to…', 'If we had a pet, it would be called…', 'My secret wish for us is…',
-  'The song that reminds me of us is…', 'If I could relive one day with you, it would be…', 'You are my favourite…', 'Our first argument was about…',
-  'In ten years, we will be…', 'The weirdest thing we both love is…', 'Our couple name should be…', 'If we were cartoon characters, we would be…',
-], (t) => ({ text: t }));
 
 export const MEMORY_IDEAS = ['Where did we first meet?', 'What did I wear on our first date?', 'What was our first meal together?', 'What was the first movie we watched together?',
   'Who texted first?', 'What was our first trip together?', 'What gift did I give you first?', 'What was the first song we both loved?',
   'Where was our first kiss?', 'What did we laugh about the most last month?', 'What was our first inside joke?', 'Which month did we start dating?'];
 
-export const EMOJI_SCENES = ids('es', [
-  'A rainy date at the beach', 'Cooking dinner and burning everything', 'Getting lost on a road trip', 'A surprise birthday party', 'Falling asleep during a movie',
-  'Missing the last train home', 'Adopting a puppy together', 'A picnic attacked by ants', 'Dancing in the kitchen at midnight', 'Building a snowman',
-  'A haunted house date', 'Proposing at a restaurant', 'Shopping for a sofa', 'Stargazing on a rooftop', 'A coffee shop first date',
-  'Running late for a flight', 'Ice skating and falling over', 'Cooking pancakes on Sunday', 'Getting caught in a thunderstorm', 'Winning a teddy bear at the fair',
-  'A spa day together', 'Watching fireworks', 'Planting a garden', 'Sharing one umbrella', 'A video call across time zones',
-], (t) => ({ text: t }));
 
 export const DECKS = {
   deep: { name: 'Deep', emoji: '🌊', cards: [

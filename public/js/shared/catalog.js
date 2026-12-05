@@ -34,9 +34,7 @@ export const GAMES = [
   }),
   G('love-compatibility', 'Love Compatibility Quiz', 'love', '💘', 'Answer the same questions and discover your compatibility score.', 10, { popularity: 80 }),
   G('guess-my-favourite', 'Guess My Favourite', 'love', '🍓', 'Guess your partner\'s favourite foods, films, places and more.', 8, { popularity: 72 }),
-  G('complete-my-sentence', 'Complete My Sentence', 'love', '✍️', 'Finish each other\'s sentences — literally.', 8, { popularity: 60 }),
   G('this-or-that', 'This or That', 'love', '⚖️', 'Rapid-fire choices to reveal your quirks.', 5, { popularity: 70 }),
-  G('memory-lane', 'Memory Lane Quiz', 'love', '📸', 'Quiz each other on your favourite shared memories.', 10, { popularity: 65 }),
 
   // ARCADE ZONE
   G('tic-tac-toe', 'Tic Tac Toe', 'arcade', '❌', 'The timeless 3×3 duel. Three in a row wins the round.', 3, {
@@ -67,33 +65,26 @@ export const GAMES = [
   }),
   G('word-scramble', 'Word Scramble', 'brain', '🔤', 'Unscramble the word first. Hints help, but cost points.', 6, {
     live: true, popularity: 84,
-    rules: ['Both players see the same scrambled word.', 'First correct answer wins the round\'s points.', 'Hints reveal letters but cost points.', '6 rounds, 60 seconds each.'],
+    rules: ['Both players see the same scrambled word.', 'Tap the letter tiles to spell it — first to solve wins the points.', 'Hints reveal letters but cost points.', '6 rounds, 60 seconds each.'],
   }),
   G('emoji-riddles', 'Emoji Riddles', 'brain', '🧩', 'Decode emoji combos into movies, phrases and foods.', 6, {
     live: true, featured: true, popularity: 89,
-    rules: ['Both players guess the same emoji riddle.', 'Guesses are hidden until the reveal.', 'Correct answers score 10 points.', 'Timed mode: 30s per riddle and a speed bonus.'],
+    rules: ['Both players see the same emoji riddle.', 'Tap one of four answers — no typing.', 'Picks stay hidden until the reveal. Correct = 10 points.', 'Timed mode: 30s per riddle and a speed bonus.'],
   }),
   G('number-puzzles', 'Number Puzzles', 'brain', '🔢', 'Race through sequences and quick-math puzzles.', 6, { popularity: 55 }),
   G('guess-the-movie', 'Guess the Movie', 'brain', '🎬', 'Name the film from clues and quotes.', 8, { popularity: 74 }),
   G('picture-quiz', 'Picture Quiz', 'brain', '🖼️', 'What\'s in the zoomed-in picture?', 6, { popularity: 58 }),
   G('spot-the-difference', 'Spot the Difference', 'brain', '🔍', 'Find the differences before your partner.', 6, { popularity: 62 }),
-  G('word-association', 'Word Association', 'brain', '🔗', 'Keep the chain going without hesitating.', 5, { popularity: 57 }),
 
   // CREATIVE ZONE
   G('draw-and-guess', 'Draw and Guess', 'creative', '🖍️', 'One draws, one guesses. Swap and repeat.', 10, { popularity: 86 }),
   G('finish-my-drawing', 'Finish My Drawing', 'creative', '✏️', 'Start a doodle and let your partner finish it.', 8, { popularity: 63 }),
-  G('emoji-story', 'Guess the Emoji Story', 'creative', '📖', 'Tell a story in emojis and guess each other\'s tales.', 8, { popularity: 61 }),
-  G('build-a-story', 'Build a Story Together', 'creative', '🪄', 'Write a story one sentence at a time.', 10, { popularity: 64 }),
-  G('describe-and-draw', 'Describe and Draw', 'creative', '🎨', 'Describe a secret picture while your partner draws it.', 10, { popularity: 59 }),
-  G('guess-the-song', 'Guess the Song', 'creative', '🎵', 'Hum, describe or emoji a song and guess it.', 8, { popularity: 67 }),
 
   // MYSTERY ZONE
   G('mystery-question', 'Mystery Question', 'mystery', '❓', 'Open a random question and answer honestly.', 6, { popularity: 60 }),
   G('guess-my-choice', 'Guess My Choice', 'mystery', '🎯', 'Predict which option your partner secretly picked.', 6, { popularity: 62 }),
-  G('secret-word', 'Secret Word', 'mystery', '🤫', 'Get your partner to say the secret word.', 8, { popularity: 58 }),
   G('hidden-object', 'Hidden Object', 'mystery', '🧸', 'Hide and seek inside a cozy illustrated room.', 8, { popularity: 56 }),
   G('mystery-box', 'Mystery Box', 'mystery', '🎁', 'Open boxes for surprises, rewards and challenges.', 5, { popularity: 70 }),
-  G('two-truths-and-a-lie', 'Two Truths and a Lie', 'mystery', '🤥', 'Spot the lie among three statements.', 8, { popularity: 76 }),
 
   // DATE NIGHT ZONE
   G('date-spinner', 'Virtual Date Spinner', 'date', '🎡', 'Spin the wheel for a surprise virtual date idea.', 5, { popularity: 78 }),
@@ -101,7 +92,6 @@ export const GAMES = [
   G('conversation-cards', 'Conversation Cards', 'date', '💬', 'Deep, funny and cozy prompts for long talks.', 15, { popularity: 73 }),
   G('dream-vacation', 'Dream Vacation Builder', 'date', '🏝️', 'Build your dream trip and compare picks.', 10, { popularity: 65 }),
   G('daily-couple-challenge', 'Daily Couple Challenge', 'date', '📅', 'A tiny challenge to do together every day.', 3, { popularity: 64 }),
-  G('compliment-challenge', 'Compliment Challenge', 'date', '🥰', 'Trade compliments — no repeats allowed!', 5, { popularity: 71 }),
 
   // BOARD GAME ZONE
   G('chess', 'Chess', 'board', '♟️', 'The classic game of kings and clever queens.', 25, { popularity: 77 }),
@@ -111,16 +101,24 @@ export const GAMES = [
   G('battleship', 'Battleship', 'board', '🚢', 'Hide your fleet and hunt your partner\'s ships.', 15, { popularity: 75 }),
   G('four-in-a-row', 'Four in a Row', 'board', '🟡', 'A bigger-board twist on connecting four.', 8, { popularity: 60 }),
 
+  // NO-TYPING BATCH (6)
+  G('whodunit', 'Whodunit: Murder Mystery', 'mystery', '🔍', 'A crime, five suspects and a trail of clues. Cross them out and accuse the culprit first!', 8, { isNew: true, featured: true, popularity: 96 }),
+  G('mystery-riddles', 'Mystery Riddles', 'mystery', '🕵️', 'Tiny detective puzzles: the alibi that can\'t be true, the weapon that vanished…', 6, { isNew: true, popularity: 90 }),
+  G('riddle-rush', 'Riddle Rush', 'brain', '🧩', 'Classic brain-teasers against the clock. Tap the answer before your partner!', 5, { isNew: true, popularity: 89 }),
+  G('fact-or-fake', 'Fact or Fake?', 'brain', '🤔', 'Do bulls really hate red? Weird facts vs famous myths — tap your verdict.', 4, { isNew: true, popularity: 87 }),
+  G('odd-one-out', 'Odd One Out', 'arcade', '👀', 'Spot the one emoji that\'s different — faster than your partner.', 3, { isNew: true, popularity: 86 }),
+  G('higher-lower', 'Higher or Lower', 'arcade', '🃏', 'Guess the next card, build your streak… bank it before it all goes wrong!', 5, { isNew: true, popularity: 84 }),
+  G('reversi', 'Reversi', 'board', '⚫', 'Flip your partner\'s pieces in this classic strategy game.', 12, { isNew: true, popularity: 82 }),
+  G('never-have-i-ever', 'Never Have I Ever', 'love', '🙈', 'Tap "I have" or "Never" — then find out each other\'s secrets.', 6, { isNew: true, popularity: 92 }),
+  G('hot-takes', 'Hot Takes', 'love', '🌶️', 'Rate pineapple pizza, horror films and Mondays from 1 to 10. How close are you?', 5, { isNew: true, popularity: 85 }),
+  G('love-dice', 'Love Dice', 'date', '🎲', 'Roll the dice for a cute dare with a silly twist. Together or long-distance.', 6, { isNew: true, popularity: 83 }),
+
   // FUNNY ZONE
   G('love-libs', 'Love Libs', 'funny', '📝', 'Fill in silly words blind — then read the ridiculous love story you wrote together.', 8, { isNew: true, featured: true, popularity: 90 }),
   G('most-likely-to', 'Who\'s Most Likely To…', 'funny', '👉', 'Point at who\'s more likely to trip over nothing. Do you agree?', 6, { isNew: true, popularity: 89 }),
   G('balloon-pop', 'Balloon Pop', 'funny', '🎈', 'Take turns pumping the balloon. Whoever pops it does a silly forfeit!', 4, { isNew: true, featured: true, popularity: 88 }),
   G('hot-potato', 'Hot Potato', 'funny', '🥔', 'Tap the right emoji to toss the potato before it explodes!', 3, { isNew: true, popularity: 87 }),
   G('tug-of-war', 'Tug of War', 'funny', '🪢', 'Tap like crazy to pull the rope over your line.', 2, { isNew: true, popularity: 84 }),
-  G('bluff-battle', 'Bluff Battle', 'funny', '🎭', 'Weird true facts with a blank. Write a fake answer that fools your partner.', 8, { isNew: true, popularity: 83 }),
-  G('silly-excuses', 'Silly Excuses', 'funny', '🙊', '"Why is there a goat in the living room?" Best excuse wins.', 6, { isNew: true, popularity: 82 }),
-  G('pickup-lines', 'Cheesy Pickup Lines', 'funny', '🧀', 'Write the cheesiest pickup line about a potato. Rate each other\'s.', 6, { isNew: true, popularity: 81 }),
-  G('caption-this', 'Caption This', 'funny', '💬', 'A penguin in a top hat sipping coffee… Write the funniest caption.', 6, { isNew: true, popularity: 80 }),
   G('copycat-zoo', 'Copycat Zoo', 'funny', '🐸', 'Repeat the growing chain of animal noises, then add one. Don\'t forget!', 5, { isNew: true, popularity: 79 }),
 ];
 
@@ -135,14 +133,8 @@ const KIT_GAMES = {
   'love-compatibility': { rules: ['Answer the same questions about life & love.', 'Answers stay hidden until you both lock in.', 'Matching answers raise your compatibility.', 'Get a compatibility score at the end.'], opts: [seg('count', 'Questions', [6, 10, 15])] },
   'guess-my-favourite': { rules: ['You take turns being the "subject".', 'The subject picks their real favourite.', 'The partner guesses it at the same time.', 'Each correct guess scores a point.'], opts: [seg('perPlayer', 'Questions each', [3, 5, 7])] },
   'guess-my-choice': { rules: ['One player secretly chooses an option.', 'The other predicts which one.', 'Roles swap every question.', 'Correct predictions score a point.'], opts: [seg('perPlayer', 'Questions each', [3, 5, 7])] },
-  'complete-my-sentence': { rules: ['The writer finishes a sentence starter their way.', 'The partner guesses how they finished it.', 'The writer judges: Nailed it +2, Close +1.', 'Swap roles every round.'], opts: [seg('perPlayer', 'Rounds each', [2, 3, 4])] },
-  'memory-lane': { rules: ['Write a question about a memory you share — and its answer.', 'Your partner answers from memory.', 'You judge: Nailed it +2, Close +1.', 'Swap roles every round.'], opts: [seg('perPlayer', 'Rounds each', [2, 3, 4])] },
-  'emoji-story': { rules: ['The storyteller gets a secret scene.', 'They describe it with emojis only — no letters!', 'The partner guesses the scene.', 'The storyteller judges how close it was.'], opts: [seg('perPlayer', 'Rounds each', [2, 3, 4])] },
-  'guess-the-song': { rules: ['Pick any song and keep the title secret.', 'Give a clue with emojis or hints — no title words.', 'Your partner guesses the song.', 'You judge the guess (the app spots exact matches).'], opts: [seg('perPlayer', 'Rounds each', [2, 3, 4])] },
-  'two-truths-and-a-lie': { rules: ['Write two true facts and one lie.', 'They get shuffled before your partner sees them.', 'Spot the lie to score — or the fibber scores.', 'Swap roles every round.'], opts: [seg('perPlayer', 'Rounds each', [2, 3, 4])] },
-  'conversation-cards': { rules: ['Take turns drawing from Deep, Funny, Cozy or Future decks.', 'Answer out loud or type it.', 'Your partner sends a 💗 when they love your answer.', '2 skips each.'], opts: [seg('turns', 'Cards', [8, 12, 16])] },
-  'mystery-question': { rules: ['Take turns opening a mystery card.', 'Answer honestly — out loud or typed.', 'Your partner reacts with a 💗.', '2 skips each.'], opts: [seg('turns', 'Cards', [8, 12, 16])] },
-  'compliment-challenge': { rules: ['Take turns sending compliments.', 'No repeats — even similar ones are caught!', '25 seconds per turn; running out costs a life.', 'Reach the target together — or outlast your partner.'], opts: [seg('target', 'Compliments each', [4, 6, 8])] },
+  'conversation-cards': { rules: ['Take turns drawing from Deep, Funny, Cozy or Future decks.', 'Say your answer out loud.', 'Your partner sends a 💗 when they love your answer.', '2 skips each.'], opts: [seg('turns', 'Cards', [8, 12, 16])] },
+  'mystery-question': { rules: ['Take turns opening a mystery card.', 'Answer honestly — out loud.', 'Your partner reacts with a 💗.', '2 skips each.'], opts: [seg('turns', 'Cards', [8, 12, 16])] },
   'daily-couple-challenge': { rules: ['Three new challenges every day: sweet, fun and bold.', 'Do them together (in person or on video).', 'Both tick a challenge to complete it.', 'One free swap per day.'] },
   'date-spinner': { rules: ['Spin the wheel for a date idea.', 'You both vote 👍 or 👎.', 'Ideas you both love get saved.', 'Find 3 dates you both want to go on!'], opts: [seg('tag', 'Vibe', ['any', 'cozy', 'romantic', 'fun', 'outdoor', 'home', 'virtual'], (v) => (v === 'any' ? 'Any' : v[0].toUpperCase() + v.slice(1)))] },
 };
@@ -163,15 +155,12 @@ LIVE_GAMES.splice(0, LIVE_GAMES.length, ...GAMES.filter((g) => g.live));
 
 // ---- Brain, Creative & Mystery (batch 3) ----
 for (const [id, extra] of Object.entries({
-  'guess-the-movie': { rules: ['Clues appear one at a time (every 12 seconds).', 'Guess early for more points — but you only get one guess.', 'Answers reveal together; typos are OK.', 'Faster correct answer earns a +5 bonus.'], opts: [seg('count', 'Movies', [5, 8, 10])] },
-  'picture-quiz': { rules: ['A picture starts super zoomed in.', 'It slowly zooms out — guess what it is!', 'Earlier correct guesses score more.', 'One guess each per picture.'], opts: [seg('count', 'Pictures', [5, 8, 10])] },
-  'number-puzzles': { rules: ['Solve sequences and quick-math puzzles.', 'Both answer at the same time (30 seconds).', 'Correct = 10 points; fastest correct gets +5.', 'Fresh puzzles are generated every game.'], opts: [seg('count', 'Puzzles', [5, 8, 10])] },
+  'guess-the-movie': { rules: ['Clues appear one at a time (every 12 seconds).', 'Tap the movie early for more points — one pick each.', 'Answers reveal together.', 'Faster correct answer earns a +5 bonus.'], opts: [seg('count', 'Movies', [5, 8, 10])] },
+  'picture-quiz': { rules: ['A picture starts super zoomed in.', 'It slowly zooms out — tap what it is!', 'Earlier correct picks score more.', 'One pick each per picture.'], opts: [seg('count', 'Pictures', [5, 8, 10])] },
+  'number-puzzles': { rules: ['Solve sequences and quick-math puzzles.', 'Both tap an answer at the same time (30 seconds).', 'Correct = 10 points; fastest correct gets +5.', 'Fresh puzzles are generated every game.'], opts: [seg('count', 'Puzzles', [5, 8, 10])] },
   'hidden-object': { rules: ['Six items are hidden in a busy scene.', 'Race to tap them before your partner.', 'Wrong taps freeze you for a second.', 'Most items found wins.'], opts: [seg('rounds', 'Rounds', [1, 2, 3])] },
   'spot-the-difference': { rules: ['Two pictures, five differences.', 'Tap the differences in the bottom picture.', 'First to tap a difference claims it.', 'Wrong taps freeze you for a second.'], opts: [seg('rounds', 'Rounds', [1, 2, 3])] },
-  'word-association': { rules: ['Take turns saying a word linked to the last one.', '10 seconds per turn — no repeats!', 'Running out of time costs a life (3 each).', 'Reach the target chain together to win as a team.'], opts: [seg('target', 'Chain target', [20, 30, 40])] },
-  'secret-word': { rules: ['The clue-giver sees a secret word and 3 taboo words.', 'Give clues without saying any of them.', 'Your partner guesses — faster guesses earn more ⭐.', 'Swap roles every round. You score as a team!'], opts: [seg('perPlayer', 'Rounds each', [2, 3, 4])] },
   'mystery-box': { rules: ['Take turns opening one of 12 mystery boxes.', 'Boxes hold points, doubles, swaps, bombs, steals, gifts and challenges.', 'Challenges earn +15 if your partner says you did it.', 'Highest score when all boxes are open wins.'] },
-  'build-a-story': { rules: ['Start from a fun story opener.', 'Take turns adding one sentence.', 'Every third line comes with a twist word you must use!', 'Send a 💗 to lines you love.'], opts: [seg('perPlayer', 'Lines each', [4, 6, 8])] },
   'dream-date': { rules: ['Plan your dream date step by step.', 'You both choose secretly at each step.', 'Matches are revealed together.', 'Get your full dream-date plan at the end!'] },
   'dream-vacation': { rules: ['Build your dream trip one choice at a time.', 'You both choose secretly at each step.', 'See where you match (and where you compromise!).', 'Get your full vacation plan at the end.'] },
 })) Object.assign(GAME_MAP[id], { live: true }, extra);
@@ -183,23 +172,33 @@ for (const [id, extra] of Object.entries({
   'snake-battle': { rules: ['Steer by swiping, arrow keys or the buttons.', 'Eat 🍓 to grow longer.', 'Crash into a wall or any snake and you lose the round.', 'Best of three rounds.'] },
   'whack-a-mole': { rules: ['Moles pop up in 9 holes for 40 seconds.', 'Tap first to claim: 🐹 +1, 🌟 +3.', 'Don\'t tap the 💣 — it costs 2 points!', 'It speeds up as time runs out.'] },
   'tap-challenge': { rules: ['Wait for green, then tap as fast as you can.', 'Each round lasts 7 seconds.', 'Most taps wins the round.', 'Best of three (taps are speed-checked by the server).'] },
-  'draw-and-guess': { rules: ['The artist picks one of three words and draws it.', 'Your partner guesses — the drawing appears live.', 'Faster guesses earn more ⭐ for your team.', 'A letter hint appears after 40 seconds.'], opts: [seg('perPlayer', 'Turns each', [1, 2, 3])] },
+  'draw-and-guess': { rules: ['The artist picks one of three words and draws it.', 'Your partner taps the word they think it is — the drawing appears live.', 'Faster guesses earn more ⭐ for your team.', 'A letter hint appears after 40 seconds.'], opts: [seg('perPlayer', 'Turns each', [1, 2, 3])] },
   'finish-my-drawing': { rules: ['One player starts a secret doodle (35 seconds).', 'The other finishes it — without knowing what it is!', 'Then the prompt is revealed and you both rate it.', 'Build a gallery of masterpieces together.'], opts: [seg('rounds', 'Drawings', [2, 4])] },
-  'describe-and-draw': { rules: ['The describer sees a secret picture of shapes.', 'They type instructions; the partner draws live.', 'Compare side by side when you\'re done.', 'The describer awards up to 3 ⭐ for your team.'], opts: [seg('perPlayer', 'Turns each', [1, 2, 3])] },
 })) Object.assign(GAME_MAP[id], { live: true }, extra);
 LIVE_GAMES.splice(0, LIVE_GAMES.length, ...GAMES.filter((g) => g.live));
 
 // ---- Funny Zone (batch 5) ----
 for (const [id, extra] of Object.entries({
-  'love-libs': { rules: ['You each get blanks to fill — a thing, an animal, a silly sound…', 'You can\'t see the story while you write!', 'Then the full story is revealed with your words in it.', 'Rate how hard you laughed — fill the giggle meter together.'], opts: [seg('stories', 'Stories', [2, 3, 4])] },
+  'love-libs': { rules: ['You each get blanks to fill — a thing, an animal, a silly sound…', 'Tap a silly word for each blank — you can\'t see the story yet!', 'Then the full story is revealed with your words in it.', 'Rate how hard you laughed — fill the giggle meter together.'], opts: [seg('stories', 'Stories', [2, 3, 4])] },
   'most-likely-to': { rules: ['A silly "who\'s most likely to…" pops up.', 'You both secretly point: me or my partner?', 'Answers reveal together — do you agree?', 'See who collects the most votes by the end!'], opts: [seg('count', 'Questions', [8, 12, 16])] },
   'balloon-pop': { rules: ['Take turns pumping the balloon 1, 2 or 3 times.', 'It pops at a secret moment — could be any pump!', 'Whoever pops it loses the round and does a silly forfeit.', 'First to the target wins.'], opts: [seg('target', 'First to', [2, 3, 4])] },
   'hot-potato': { rules: ['The potato has a secret fuse.', 'To toss it, tap the emoji you\'re shown.', 'Wrong tap? You fumble for a second!', 'Holding it when it explodes loses the round.'], opts: [seg('target', 'First to', [2, 3, 5])] },
   'tug-of-war': { rules: ['Wait for GO, then tap as fast as you can.', 'Pull the rope past your line to win the round.', 'If time runs out, whoever\'s side the rope is on wins.', 'Best of three (taps are speed-checked by the server).'] },
-  'bluff-battle': { rules: ['A weird TRUE fact appears with a blank.', 'Write a fake answer convincing enough to fool your partner.', 'Then pick: which one is the real answer?', 'Find the truth +2 · fool your partner +1.'], opts: [seg('count', 'Facts', [4, 6, 8])] },
-  'silly-excuses': { rules: ['You both get the same silly situation.', 'Write your best excuse (75 seconds).', 'Rate your partner\'s excuse: 😐 1 · 😂 2 · 🤣 3.', 'Most laughs wins!'], opts: [seg('rounds', 'Rounds', [3, 5, 7])] },
-  'pickup-lines': { rules: ['You both get the same ridiculous topic.', 'Write the cheesiest pickup line you can.', 'Rate your partner\'s line: 😐 1 · 😂 2 · 🤣 3.', 'Cheesiest total wins the 🧀 crown.'], opts: [seg('rounds', 'Rounds', [3, 5, 7])] },
-  'caption-this': { rules: ['A silly scene appears.', 'Write the funniest caption you can.', 'Rate your partner\'s caption: 😐 1 · 😂 2 · 🤣 3.', 'Most laughs wins!'], opts: [seg('rounds', 'Rounds', [3, 5, 7])] },
   'copycat-zoo': { rules: ['Watch the chain of animals (with their noises!).', 'Copy it in the same order, then add one more.', 'Your partner copies the longer chain — and so on.', 'A wrong tap (or too slow) loses the round. Best of three.'], opts: [seg('pads', 'Animals', [4, 6])] },
+})) Object.assign(GAME_MAP[id], { live: true }, extra);
+LIVE_GAMES.splice(0, LIVE_GAMES.length, ...GAMES.filter((g) => g.live));
+
+// ---- No-typing batch (6) ----
+for (const [id, extra] of Object.entries({
+  whodunit: { rules: ['Read the case and meet the five suspects.', 'A new clue appears every 20 seconds (or tap 🔎 for the next one).', 'Tap suspects to cross them out, then accuse the culprit.', 'Fewer clues used = more points. One accusation each!'], opts: [seg('cases', 'Cases', [1, 3, 5])] },
+  'mystery-riddles': { rules: ['Read a tiny detective puzzle.', 'Tap the answer you think solves it.', 'Answers reveal together — with the explanation.', 'Correct = 10 points; faster correct +5.'], opts: [seg('count', 'Mysteries', [3, 5, 8])] },
+  'riddle-rush': { rules: ['A classic riddle appears.', 'Tap one of four answers within 25 seconds.', 'Correct = 10 points; faster correct +5.', 'Answers reveal together.'], opts: [seg('count', 'Riddles', [5, 8, 12])] },
+  'fact-or-fake': { rules: ['A weird statement appears.', 'Tap ✅ Fact or ❌ Fake within 15 seconds.', 'See the real story behind it.', 'Correct = 10 points; faster correct +5.'], opts: [seg('count', 'Statements', [6, 10, 15])] },
+  'odd-one-out': { rules: ['A grid of emojis appears — one is different.', 'Tap it first to score!', 'Wrong taps freeze you for a moment.', 'The grid gets bigger and trickier. 10 rounds.'] },
+  'higher-lower': { rules: ['Will the next card be higher or lower?', 'Each right guess adds 1 to your pot.', 'Bank 💰 to keep it — a wrong guess loses the pot.', 'First to the target wins. Same card = free pass.'], opts: [seg('target', 'Target', [10, 15, 20])] },
+  reversi: { rules: ['Place a piece to trap your partner\'s pieces in a line.', 'Trapped pieces flip to your colour.', 'No legal move? Your turn is skipped.', 'Most pieces when the board fills up wins.'] },
+  'never-have-i-ever': { rules: ['A "Never have I ever…" appears.', 'Both secretly tap 🙋 I have or 🙅 Never.', 'Answers reveal together.', 'Laugh, ask questions, confess everything!'], opts: [seg('count', 'Questions', [8, 12, 16])] },
+  'hot-takes': { rules: ['Something to rate appears — pineapple pizza, Mondays…', 'You both tap a score from 1 to 10.', 'Same score +3 · 1 apart +2 · 2 apart +1.', 'Find out how in tune you are!'], opts: [seg('count', 'Takes', [6, 10, 14])] },
+  'love-dice': { rules: ['Take turns rolling the two love dice.', 'Do what they say — with the silly twist!', 'Your partner taps 💗 when you\'ve done it.', 'One re-roll per turn. Pick "Apart" for long-distance dates.'], opts: [seg('mode', 'Mode', ['together', 'apart'], (v) => (v === 'together' ? '🏠 Together' : '📱 Apart')), seg('turns', 'Rolls', [6, 10, 14])] },
 })) Object.assign(GAME_MAP[id], { live: true }, extra);
 LIVE_GAMES.splice(0, LIVE_GAMES.length, ...GAMES.filter((g) => g.live));

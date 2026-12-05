@@ -240,8 +240,13 @@ function sceneSvg(scene, colors) {
 // ======================= Draw and Guess =======================
 export const drawGuessUI = () => (ctx) => {
   const act = sender(ctx); const top = banner(); const timer = timerBar(ctx); const board = drawBoard(ctx); const head = h('div'); const after = h('div');
-  const input = h('input.input', { placeholder: 'Your guess…', maxlength: '40', autocomplete: 'off', 'aria-label': 'Your guess' });
-  const form = h('form.guess-form', { onsubmit: async (e) => { e.preventDefault(); if (!input.value.trim()) return; const ok = await act({ type: 'guess', text: input.value }); if (ok) input.value = ''; } }, input, h('button.btn.btn-dark', { type: 'submit' }, 'Guess'));
+  // The guesser taps one of eight words — no typing. A wrong tap costs a short cooldown.
+  const form = h('div.word-choices');
+  let choiceKey = '';
+  async function guess(i, btn) {
+    try { await ctx.act({ type: 'guess', choice: i }); ctx.haptic(10); }
+    catch (e) { if (e.code === 'cooldown') { ctx.toast(e.message, 'warn'); } else if (e.code !== 'duplicate') ctx.toast(e.message, 'warn'); btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); }
+  }
   const fresh = changed(); let wasReveal = false;
   return {
     el: h('div', top.el, timer.el, head, board.el, form, after),
@@ -250,7 +255,15 @@ export const drawGuessUI = () => (ctx) => {
       const v = m.view;
       timer.set(v.phase === 'draw' ? v.deadline : null, v.drawMs);
       board.setEnabled(v.canDraw);
-      form.hidden = v.youDraw || v.phase !== 'draw';
+      form.hidden = v.youDraw || v.phase !== 'draw' || !v.choices;
+      if (!form.hidden) {
+        const ck = JSON.stringify([v.choices, v.wrong]);
+        if (ck !== choiceKey) {
+          if (choiceKey && v.wrong.length) { ctx.sfx.wrong(); ctx.haptic(50); }
+          choiceKey = ck;
+          put(form, ...v.choices.map((w, i) => { const b = h('button.word-btn', { disabled: v.wrong.includes(w), onclick: () => guess(i, b) }, w); return b; }));
+        }
+      } else choiceKey = '';
       const key = JSON.stringify([v.round, v.phase, v.hint, v.log.length, v.waitingNext, v.done, v.strokes.length, v.strokes.reduce((n, s) => n + s.pts.length, 0)]);
       if (!fresh(key)) return;
       board.setStrokes(v.strokes);
@@ -296,38 +309,3 @@ export const finishUI = () => (ctx) => {
   };
 };
 
-// ======================= Describe and Draw =======================
-export const describeUI = () => (ctx) => {
-  const act = sender(ctx); const top = banner(); const timer = timerBar(ctx); const board = drawBoard(ctx); const head = h('div'); const after = h('div'); const fresh = changed();
-  const input = h('input.input', { placeholder: 'e.g. A big pink heart in the top left', maxlength: '140', autocomplete: 'off', 'aria-label': 'Instruction' });
-  const form = h('form.guess-form', { onsubmit: async (e) => { e.preventDefault(); if (!input.value.trim()) return; const ok = await act({ type: 'say', text: input.value }); if (ok) input.value = ''; } }, input, h('button.btn.btn-dark', { type: 'submit' }, 'Send'));
-  const boardWrap = h('div');
-  return {
-    el: h('div', top.el, timer.el, head, boardWrap, form, after),
-    stream: (ev) => board.stream(ev),
-    update(m) {
-      const v = m.view;
-      timer.set(v.phase === 'draw' ? v.deadline : null, v.drawMs);
-      board.setEnabled(v.canDraw);
-      form.hidden = !(v.youDescribe && v.phase === 'draw');
-      const key = JSON.stringify([v.round, v.phase, v.log.length, v.rating, v.waitingNext, v.done, v.strokes.length, v.strokes.reduce((n, s) => n + s.pts.length, 0)]);
-      if (!fresh(key)) return;
-      board.setStrokes(v.strokes);
-      top.set(v.done ? `Team score: ${v.stars} ⭐` : `Round ${v.round}/${v.rounds} · ${v.youDescribe ? 'You describe' : 'You draw'} · ⭐ ${v.stars}`, v.phase === 'draw' || (v.phase === 'rate' && v.youDescribe));
-      const log = h('div.reveal-box', { style: { maxWidth: '440px', margin: '0 auto 10px' } }, v.log.length ? v.log.slice(-5).map((t) => h('div.reveal-row', h('b', '💬'), h('span.grow', { style: { whiteSpace: 'normal' } }, t))) : h('p.center.muted', v.youDescribe ? 'Describe the picture — shapes, colours, positions!' : `${partnerName(ctx)} will describe a secret picture. Draw it!`));
-      if (v.phase === 'draw') {
-        put(head, v.youDescribe ? h('div', h('div.scene-wrap', sceneSvg(v.scene, v.colors)), log) : log);
-        put(boardWrap, v.youDescribe ? h('p.tiny.muted.center', { style: { fontWeight: 700 } }, `${partnerName(ctx)}'s drawing appears here live 👇`) : null, board.el);
-        put(after, h('div.center', { style: { marginTop: '10px' } }, h('button.btn.btn-sm', { onclick: () => act({ type: 'done' }) }, 'Finished — compare!')));
-      } else {
-        put(head, h('div.compare', h('div', h('b', 'The picture'), h('div.scene-wrap', sceneSvg(v.scene, v.colors))), h('div', h('b', 'The drawing'), board.el)));
-        put(boardWrap);
-        put(after, v.phase === 'rate' ? (v.youDescribe ? h('div.center', h('p', { style: { fontWeight: 800 } }, 'How close is it?'), h('div.row.wrap', { style: { justifyContent: 'center' } }, [0, 1, 2, 3].map((n) => h('button.btn', { onclick: () => act({ type: 'rate', stars: n }) }, n ? '⭐'.repeat(n) : 'Not really')))) : waiting(`${partnerName(ctx)} is rating your drawing`))
-          : v.phase === 'reveal' ? h('div', h('div.answer-banner', `${'⭐'.repeat(v.rating) || 'No stars'} this round`), nextButton(act, v)) : null);
-      }
-    },
-    destroy() { timer.destroy(); board.destroy(); },
-  };
-};
-
-export { avatarEl };

@@ -59,7 +59,7 @@ test('draw and guess: only the artist draws, the word stays hidden, strokes stre
   assert.ok(GAMES['draw-and-guess'].stream.includes('stroke'));
 });
 
-test('finish my drawing & describe and draw: hidden prompts, turn-taking, ratings', () => {
+test('finish my drawing: hidden prompt, turn-taking, ratings', () => {
   let { g, s } = mk('finish-my-drawing');
   assert.equal(g.view(s, 1).prompt, null); assert.ok(g.view(s, 0).prompt);
   throws(() => g.action(s, 1, { type: 'stroke', id: 'x', pts: [[1, 1]] }), /drawing/);
@@ -69,11 +69,4 @@ test('finish my drawing & describe and draw: hidden prompts, turn-taking, rating
   g.action(s, 1, { type: 'done' });
   g.action(s, 0, { type: 'rate', stars: 3 }); g.action(s, 1, { type: 'rate', stars: 2 });
   assert.equal(s.stars, 2.5);
-  ({ g, s } = mk('describe-and-draw'));
-  assert.equal(g.view(s, 1).scene, null); assert.ok(g.view(s, 0).scene.length >= 3);
-  g.action(s, 0, { type: 'say', text: 'A big pink heart top left' });
-  throws(() => g.action(s, 0, { type: 'stroke', id: 'z', pts: [[1, 1]] }), /drawing/);
-  g.action(s, 1, { type: 'done' });
-  assert.ok(g.view(s, 1).scene, 'scene revealed for comparison');
-  g.action(s, 0, { type: 'rate', stars: 2 }); assert.equal(s.stars, 2);
 });

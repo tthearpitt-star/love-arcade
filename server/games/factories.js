@@ -1,7 +1,7 @@
 // Reusable game "kits". Each kit returns a complete, independent game module
 // (same contract as ./shared.js) — a game is a kit + its own content + rules.
 import { GameError, other, requireTurn } from './shared.js';
-import { sample, pick, shuffle, clampStr, normalizeAnswer, levenshtein, answerMatches } from '../util.js';
+import { sample, pick, clampStr } from '../util.js';
 
 const both = (a) => a[0] !== null && a[1] !== null;
 const coopResult = (scores, summary = {}) => ({ winner: null, draw: false, coop: true, scores, summary, highlights: [{}, {}] });
@@ -107,121 +107,6 @@ export function predictKit({ id, pool, perPlayer = 5, choices = [3, 5, 7] }) {
   };
 }
 
-// ---------- 3. Author writes, partner guesses, author judges ----------
-// modes: sentence (server sentence starter) · memory (author writes Q + A) · emoji (secret scene → emoji clue) · song (secret title → emoji/hint clue)
-export function authorKit({ id, mode, prompts = [], perPlayer = 3 }) {
-  const newPrompt = (s) => { if (!prompts.length) return null; const fresh = prompts.filter((p) => !s.used.includes(p.id)); const p = pick(fresh.length ? fresh : prompts); s.used.push(p.id); return p.text; };
-  const startRound = (s) => { s.phase = 'write'; s.clue = null; s.secret = null; s.guess = null; s.verdict = null; s.prompt = mode === 'sentence' || mode === 'emoji' ? newPrompt(s) : null; s.rerolls = 2; };
-  return {
-    id,
-    sanitizeOptions: (o = {}) => ({ perPlayer: [2, 3, 4].includes(o.perPlayer) ? o.perPlayer : perPlayer }),
-    init({ first, options }) { const s = { author: first, r: 0, rounds: options.perPlayer * 2, scores: [0, 0], used: [], history: [], next: [false, false], done: false }; startRound(s); return s; },
-    action(s, idx, a) {
-      if (s.done) throw new GameError('The game is over');
-      const author = s.author, guesser = other(author);
-      switch (a.type) {
-        case 'reroll': {
-          if (idx !== author || s.phase !== 'write' || !s.prompt) throw new GameError('You can\'t swap this one');
-          if (s.rerolls <= 0) throw new GameError('No more swaps this round');
-          s.rerolls--; s.prompt = newPrompt(s); return;
-        }
-        case 'write': {
-          if (idx !== author) throw new GameError('Your partner is writing this round ✍️', 'not_your_turn');
-          if (s.phase !== 'write') throw new GameError('Already submitted');
-          const clue = text(a.clue, 160), secret = text(a.secret, 120);
-          if (mode === 'sentence') { if (secret.length < 2) throw new GameError('Finish the sentence first'); s.clue = s.prompt; s.secret = secret; }
-          if (mode === 'memory') { if (clue.length < 5 || secret.length < 1) throw new GameError('Write a question and its answer'); s.clue = clue; s.secret = secret; }
-          if (mode === 'emoji') { if (!clue || hasLetters(clue)) throw new GameError('Emojis only — no letters or numbers! 🙊'); s.clue = clue; s.secret = s.prompt; }
-          if (mode === 'song') {
-            if (secret.length < 2 || clue.length < 1) throw new GameError('Add the song title and a clue');
-            const words = normalizeAnswer(secret).split(' ').filter((w) => w.length >= 3);
-            if (words.some((w) => normalizeAnswer(clue).split(' ').includes(w))) throw new GameError('Your clue gives away the title! 🙈');
-            s.clue = clue; s.secret = secret;
-          }
-          s.phase = 'guess'; return;
-        }
-        case 'guess': {
-          if (idx !== guesser) throw new GameError('It\'s your partner\'s turn to guess', 'not_your_turn');
-          if (s.phase !== 'guess') throw new GameError('Not time to guess yet');
-          const g = text(a.text, 160);
-          if (!g) throw new GameError('Type your answer');
-          s.guess = g;
-          s.auto = mode === 'song' ? answerMatches(g, [s.secret]) : null;
-          s.phase = 'judge'; return;
-        }
-        case 'judge': {
-          if (idx !== author) throw new GameError('Your partner decides how close you were 💭', 'not_your_turn');
-          if (s.phase !== 'judge') throw new GameError('Nothing to judge yet');
-          if (![0, 1, 2].includes(a.score)) throw new GameError('Choose a verdict');
-          s.verdict = a.score; s.scores[guesser] += a.score;
-          s.history.push({ author, prompt: s.prompt, clue: s.clue, secret: s.secret, guess: s.guess, verdict: a.score });
-          s.phase = 'reveal'; return;
-        }
-        case 'next': {
-          if (s.phase !== 'reveal') throw new GameError('Not yet!');
-          return nextBoth(s, idx, () => { s.r++; s.author = other(s.author); if (s.r >= s.rounds) { s.done = true; s.phase = 'done'; } else startRound(s); });
-        }
-        default: throw new GameError('Unknown move');
-      }
-    },
-    view(s, idx) {
-      const isAuthor = idx === s.author;
-      const showSecret = isAuthor || s.phase === 'reveal' || s.done;
-      return {
-        mode, round: s.r + 1, rounds: s.rounds, phase: s.phase, done: s.done, scores: s.scores, author: s.author, youAreAuthor: isAuthor,
-        prompt: mode === 'emoji' && !showSecret ? null : s.prompt, rerolls: s.rerolls,
-        clue: s.phase === 'write' && !isAuthor ? null : s.clue, secret: showSecret ? s.secret : null,
-        guess: isAuthor || s.phase !== 'guess' ? s.guess : s.guess, verdict: s.verdict, auto: isAuthor ? s.auto : null,
-        waitingNext: s.next[idx] && !s.next[1 - idx], history: s.done ? s.history : [],
-      };
-    },
-    result: (s) => (s.done ? versus(s.scores, { rounds: s.history }) : null),
-  };
-}
-
-// ---------- 4. Two Truths and a Lie ----------
-export function twoTruthsKit({ id, perPlayer = 3 }) {
-  return {
-    id,
-    sanitizeOptions: (o = {}) => ({ perPlayer: [2, 3, 4].includes(o.perPlayer) ? o.perPlayer : perPlayer }),
-    init: ({ first, options }) => ({ author: first, r: 0, rounds: options.perPlayer * 2, phase: 'write', statements: null, lie: null, pick: null, scores: [0, 0], next: [false, false], history: [], done: false }),
-    action(s, idx, a) {
-      if (s.done) throw new GameError('The game is over');
-      const author = s.author, guesser = other(author);
-      if (a.type === 'write') {
-        if (idx !== author) throw new GameError('Your partner is writing ✍️', 'not_your_turn');
-        if (s.phase !== 'write') throw new GameError('Already submitted');
-        const st = Array.isArray(a.statements) ? a.statements.slice(0, 3).map((x) => text(x, 120)) : [];
-        if (st.length !== 3 || st.some((x) => x.length < 3)) throw new GameError('Write all three statements');
-        if (![0, 1, 2].includes(a.lie)) throw new GameError('Mark which one is the lie');
-        const order = shuffle([0, 1, 2]);
-        s.statements = order.map((k) => st[k]); s.lie = order.indexOf(a.lie); s.phase = 'guess';
-        return;
-      }
-      if (a.type === 'guess') {
-        if (idx !== guesser) throw new GameError('It\'s your partner\'s turn to guess', 'not_your_turn');
-        if (s.phase !== 'guess') throw new GameError('Not time to guess yet');
-        if (![0, 1, 2].includes(a.pick)) throw new GameError('Pick a statement');
-        s.pick = a.pick;
-        const correct = a.pick === s.lie;
-        s.scores[correct ? guesser : author]++;
-        s.history.push({ author, statements: s.statements, lie: s.lie, pick: a.pick, correct });
-        s.phase = 'reveal'; return;
-      }
-      if (a.type === 'next') {
-        if (s.phase !== 'reveal') throw new GameError('Not yet!');
-        return nextBoth(s, idx, () => { s.r++; s.author = other(s.author); s.phase = 'write'; s.statements = null; s.lie = null; s.pick = null; if (s.r >= s.rounds) { s.done = true; s.phase = 'done'; } });
-      }
-      throw new GameError('Unknown move');
-    },
-    view: (s, idx) => ({
-      round: s.r + 1, rounds: s.rounds, phase: s.phase, done: s.done, scores: s.scores, author: s.author, youAreAuthor: idx === s.author,
-      statements: s.statements, lie: idx === s.author || s.phase === 'reveal' ? s.lie : null, pick: s.pick, waitingNext: s.next[idx] && !s.next[1 - idx],
-    }),
-    result: (s) => (s.done ? versus(s.scores, { rounds: s.history }) : null),
-  };
-}
-
 // ---------- 5. Turn-based prompt cards (talk, then the partner sends a heart) ----------
 export function cardKit({ id, decks, turns = 12, mystery = false }) {
   const all = Object.entries(decks).flatMap(([deck, d]) => d.cards.map((t, i) => ({ id: `${deck}${i}`, deck, text: t })));
@@ -275,42 +160,6 @@ export function cardKit({ id, decks, turns = 12, mystery = false }) {
       history: s.history.slice(-4),
     }),
     result: (s) => (s.done ? coopResult(s.hearts, { cards: s.history.length }) : null),
-  };
-}
-
-// ---------- 6. Compliment Challenge: alternate compliments, no repeats ----------
-export function complimentKit({ id, turnMs = 25_000, lives = 3, target = 6 }) {
-  const similar = (a, b) => { const x = normalizeAnswer(a), y = normalizeAnswer(b); if (x === y) return true; const d = levenshtein(x, y); return d / Math.max(x.length, y.length) < 0.25; };
-  const pass = (s) => { s.turn = other(s.turn); s.deadline = Date.now() + turnMs; };
-  return {
-    id, realtime: true,
-    sanitizeOptions: (o = {}) => ({ target: [4, 6, 8].includes(o.target) ? o.target : target }),
-    init: ({ first, options }) => ({ turn: first, said: [], counts: [0, 0], lives: [lives, lives], target: options.target, deadline: Date.now() + turnMs, done: false }),
-    action(s, idx, a) {
-      if (s.done) throw new GameError('The game is over');
-      if (a.type !== 'say') throw new GameError('Unknown move');
-      requireTurn(s, idx);
-      const t = text(a.text, 160);
-      if (t.length < 6) throw new GameError('Make it a real compliment (6+ letters) 💗', 'wrong');
-      if (s.said.some((x) => x.text && similar(x.text, t))) throw new GameError('Already said! Try something new 💭', 'wrong');
-      s.said.push({ by: idx, text: t }); s.counts[idx]++;
-      if (s.counts[0] >= s.target && s.counts[1] >= s.target) { s.done = true; s.deadline = null; return; }
-      pass(s);
-    },
-    nextTimer: (s) => (s.done ? null : s.deadline),
-    onTimer(s) {
-      s.lives[s.turn]--; s.said.push({ by: s.turn, text: null, timeout: true });
-      if (s.lives[s.turn] <= 0) { s.done = true; s.deadline = null; s.loser = s.turn; return; }
-      pass(s);
-    },
-    onResume(s) { if (!s.done) s.deadline = Date.now() + turnMs; },
-    view: (s, idx) => ({ turn: s.turn, yourTurn: s.turn === idx, deadline: s.deadline, turnMs, said: s.said.slice(-12), counts: s.counts, lives: s.lives, target: s.target, done: s.done }),
-    result(s) {
-      if (!s.done) return null;
-      if (s.loser === undefined) return coopResult(s.counts, { said: s.said });
-      const scores = s.counts.slice();
-      return { winner: other(s.loser), draw: false, coop: false, scores, summary: { said: s.said }, highlights: [{}, {}] };
-    },
   };
 }
 

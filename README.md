@@ -40,20 +40,20 @@ A real-time multiplayer arcade for couples. One person creates a private room an
 
 ---
 
-## All 58 games are playable
+## 54 games, and none of them need typing
 
-Every game runs on the server. It enforces the rules, keeps hidden information hidden, and handles results, rematches, XP and reconnecting.
+Every move is a tap: answers are multiple choice, words are built from letter tiles, Love Libs offers word chips, and card games are answered out loud. Every game runs on the server, which enforces the rules, keeps hidden information hidden, and handles results, rematches, XP and reconnecting.
 
 | Zone | Games |
 |---|---|
-| ❤️ **Love** | Truth or Dare (romantic, 🌑 midnight and 🌶️ spicy-18+ decks; the last two need **both** players to opt in) · Would You Rather? · Who Knows Whom Better? · Love Compatibility Quiz · Guess My Favourite · Complete My Sentence · This or That · Memory Lane Quiz |
-| 🎮 **Arcade** | Tic Tac Toe · Rock Paper Scissors · Connect Four · Reaction Race · Pong (server physics at 30 Hz) · Whack-a-Mole · Snake Battle · Tap Challenge |
-| 🧠 **Brain** | Memory Match · Word Scramble · Emoji Riddles · Number Puzzles (generated) · Guess the Movie (clues revealed over time) · Picture Quiz (zooming picture) · Spot the Difference · Word Association |
-| 🎨 **Creative** | Draw and Guess · Finish My Drawing · Guess the Emoji Story · Build a Story Together · Describe and Draw · Guess the Song |
-| 🔮 **Mystery** | Mystery Question · Guess My Choice · Secret Word · Hidden Object · Mystery Box · Two Truths and a Lie |
-| 🌙 **Date Night** | Virtual Date Spinner · Plan Our Dream Date · Conversation Cards · Dream Vacation Builder · Daily Couple Challenge · Compliment Challenge |
-| 🎲 **Board** | Chess (full rules; move generator verified with perft) · Checkers · Ludo · Dots and Boxes · Battleship · Four in a Row |
-| 🤪 **Funny** *(new)* | Love Libs (fill blanks blind, read the silly love story) · Who's Most Likely To… · Balloon Pop (push your luck + silly forfeits) · Hot Potato (secret fuse) · Tug of War · Bluff Battle (weird true facts vs. your fake answers) · Silly Excuses · Cheesy Pickup Lines · Caption This · Copycat Zoo (two-player Simon with animal noises) |
+| ❤️ **Love** | Truth or Dare (romantic, 🌑 midnight and 🌶️ spicy-18+ decks; the last two need **both** players to opt in) · Would You Rather? · Who Knows Whom Better? · Love Compatibility Quiz · Guess My Favourite · This or That · Never Have I Ever · Hot Takes (rate things 1–10) |
+| 🎮 **Arcade** | Tic Tac Toe · Rock Paper Scissors · Connect Four · Reaction Race · Pong (server physics at 30 Hz) · Whack-a-Mole · Snake Battle · Tap Challenge · Odd One Out · Higher or Lower |
+| 🧠 **Brain** | Memory Match · Word Scramble (letter tiles) · Emoji Riddles · Number Puzzles · Guess the Movie (clues revealed over time) · Picture Quiz (zooming picture) · Spot the Difference · Riddle Rush · Fact or Fake? |
+| 🎨 **Creative** | Draw and Guess (tap the word) · Finish My Drawing |
+| 🔮 **Mystery** | 🔍 **Whodunit: Murder Mystery** (generated cases — every case is proven to have exactly one solution) · Mystery Riddles (detective puzzles) · Mystery Question · Guess My Choice · Hidden Object · Mystery Box |
+| 🌙 **Date Night** | Virtual Date Spinner · Plan Our Dream Date · Conversation Cards · Dream Vacation Builder · Daily Couple Challenge · Love Dice (together or long-distance) |
+| 🎲 **Board** | Chess (full rules; move generator verified with perft) · Checkers · Ludo · Dots and Boxes · Battleship · Four in a Row · Reversi |
+| 🤪 **Funny** | Love Libs · Who's Most Likely To… · Balloon Pop · Hot Potato · Tug of War · Copycat Zoo |
 
 ### Everything else
 - **Accounts:** sign up, log in, log out, forgot/reset password, profile with username, avatar and bio, change password, delete account.
@@ -106,7 +106,7 @@ Browser (vanilla ES modules, no build step)          Node 22 server (one process
 │ RoomSocket (auto-reconnect, action acks) │◀──────▶│ WebSocket hub: presence, chat, reactions   │
 └──────────────────────────────────────────┘   WSS  │ Game engine: WAITING→READY→STARTING→       │
                                                     │   PLAYING→COMPLETED→REMATCH                │
-                                                    │ 58 game modules (pure rules, no I/O)       │
+                                                    │ 54 game modules (pure rules, no I/O)       │
                                                     │ Progress: XP, coins, achievements          │
                                                     └──────────────┬────────────────────────────┘
                                                                    │ portable SQL
@@ -153,10 +153,10 @@ npm test                 # game rules + full two-player multiplayer + account fl
 DATABASE_URL=postgres://... npm test   # same suite against Postgres
 ```
 
-- `test/games.test.js`, `kits.test.js`, `boards.test.js`, `brain.test.js`, `realtime.test.js`, `funny.test.js`: rules for every game. They cover win/draw detection, hidden information never leaking, anti-cheat timing and tap-rate limits, consent-gated decks, chess perft, checkers multi-jumps, Battleship secrecy, Pong physics and drawing permissions.
+- `test/games.test.js`, `kits.test.js`, `boards.test.js`, `brain.test.js`, `realtime.test.js`, `funny.test.js`, `notype.test.js`: rules for every game (including 200 random Whodunit cases checked for a single possible culprit). They cover win/draw detection, hidden information never leaking, anti-cheat timing and tap-rate limits, consent-gated decks, chess perft, checkers multi-jumps, Battleship secrecy, Pong physics and drawing permissions.
 - `test/multiplayer.test.js`: the **complete acceptance scenario** over real HTTP and WebSocket. Covers register → create room → guest joins from the invite → chat and reactions → Tic Tac Toe → result → same scoreboard on both sides → rematch → reconnect mid-game → third player blocked → expired invite rejected → code brute force rate-limited → room-code collisions.
 - `test/account.test.js`: password reset, guest upgrade, shop (no overspending), favourites, spicy deck only with mutual consent, realtime pause/resume on disconnect, account deletion.
-- `test/browser/*.py`: Playwright runs with **two phones** in Chrome. `two_phones.py` walks through the whole journey, `pages.py` covers profile, shop and guest upgrade, and `smoke_games.py` starts **all 58 games** and plays their first move through the real UI (it checks, for example, that a drawing on one phone appears on the other's canvas). Every step checks for console errors and for any element poking past the screen edge, and `pwa.py` checks installability, the offline shell, the waking-up note and the update prompt.
+- `test/browser/*.py`: Playwright runs with **two phones** in Chrome. `two_phones.py` walks through the whole journey, `pages.py` covers profile, shop and guest upgrade, and `smoke_games.py` starts **all 54 games** and plays their first move through the real UI (it checks, for example, that a drawing on one phone appears on the other's canvas). Every step checks for console errors, for any element poking past the screen edge and for any text box inside a game, and `pwa.py` checks installability, the offline shell, the waking-up note and the update prompt.
 
 ---
 

@@ -47,7 +47,7 @@ export async function create(ctx) {
 }
 
 // Fast games use the whole screen: the floating chat buttons move to the header.
-const IMMERSIVE = new Set(['pong', 'snake-battle', 'whack-a-mole', 'tap-challenge', 'reaction-race', 'draw-and-guess', 'finish-my-drawing', 'describe-and-draw', 'hot-potato', 'tug-of-war', 'copycat-zoo']);
+const IMMERSIVE = new Set(['pong', 'snake-battle', 'whack-a-mole', 'tap-challenge', 'reaction-race', 'draw-and-guess', 'finish-my-drawing', 'hot-potato', 'tug-of-war', 'copycat-zoo']);
 
 // ======================= /room/:id =======================
 export default async function roomView(ctx) {

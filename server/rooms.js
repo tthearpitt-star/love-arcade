@@ -3,7 +3,7 @@
 import { db, json, isUniqueViolation } from './db/index.js';
 import { config } from './config.js';
 import { createEngine, lifecycleStatus } from './engine.js';
-import { GameError } from './games/index.js';
+import { GameError, GAMES } from './games/index.js';
 import { bumpStat, notify } from './progress.js';
 import { newId, now, randomToken, sha256, randInt, HttpError, clampStr } from './util.js';
 import { rateLimit } from './ratelimit.js';
@@ -63,6 +63,11 @@ class Hub {
       sockets: new Map(), presence: new Map(), aids: new Map(), timer: null, saveTimer: null,
     };
     room.lobby.consent ||= {};
+    // Games can be retired between deploys: drop references to ones that no longer exist.
+    if (room.lobby.gameId && !GAMES[room.lobby.gameId]) { room.lobby.gameId = null; room.lobby.options = {}; room.ready = {}; }
+    if (room.pendingMatch && !GAMES[room.pendingMatch.gameId]) { room.pendingMatch = null; room.phase = 'lobby'; }
+    if (room.match && !GAMES[room.match.gameId]) { room.match = null; room.phase = 'lobby'; }
+    for (const g of Object.keys(room.scoreboard)) if (!GAMES[g]) delete room.scoreboard[g];
     // After a restart nobody is connected yet: realtime games resume when both reconnect.
     if (room.phase === 'starting') { room.phase = 'lobby'; room.pendingMatch = null; }
     if (room.phase === 'playing' && room.match) room.match.paused = room.match.paused || false;

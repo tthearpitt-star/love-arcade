@@ -4,9 +4,6 @@ import { h, put, sender, banner, dots, nameOf, partnerName, waiting, nextButton,
 
 const BG = ['var(--pink-t)', 'var(--sky-t)', 'var(--mint-t)', 'var(--peach-t)'];
 const changed = () => { let last = ''; return (key) => { if (key === last) return false; last = key; return true; }; };
-const input = (attrs) => h('input.input', { autocomplete: 'off', ...attrs });
-const area = (attrs) => h('textarea.input', { rows: '2', ...attrs });
-const card = (...kids) => h('div.tod-card.truth', { style: { minHeight: '150px' } }, ...kids);
 
 // ---------- choice (This or That, Love Compatibility) ----------
 export const choiceUI = ({ title } = {}) => (ctx) => {
@@ -75,126 +72,6 @@ export const predictUI = ({ mine = 'Pick your real answer', guess = (n) => `What
   };
 };
 
-// ---------- author writes / partner guesses / author judges ----------
-const MEMORY_IDEAS = ['Where did we first meet?', 'What was our first meal together?', 'Who texted first?', 'What was the first movie we watched together?', 'What did I wear on our first date?', 'What was our first inside joke?'];
-const EMOJI_PAD = ['💑', '❤️', '🌧️', '☀️', '🏖️', '🍕', '☕', '🚗', '✈️', '🏠', '🐶', '🎂', '🎉', '😂', '😭', '😱', '🔥', '🌙', '⭐', '🎶', '💃', '🍳', '🛒', '🌹'];
-const COPY = {
-  sentence: { write: 'Finish this sentence your way', guess: (n) => `How did ${n} finish it?`, wait: (n) => `${n} is finishing a sentence…` },
-  memory: { write: 'Ask about a memory you share', guess: () => 'Answer the memory question', wait: (n) => `${n} is picking a memory…` },
-  emoji: { write: 'Tell this scene using ONLY emojis', guess: () => 'What story do these emojis tell?', wait: (n) => `${n} is writing an emoji story…` },
-  song: { write: 'Pick a song, then clue it with emojis or hints', guess: () => 'Which song is it?', wait: (n) => `${n} is choosing a song…` },
-};
-
-export const authorUI = (mode) => (ctx) => {
-  const act = sender(ctx); const top = banner(); const body = h('div'); const fresh = changed(); const c = COPY[mode];
-  function writeForm(v) {
-    const err = h('div.form-error', { hidden: true });
-    const fail = (e) => { err.textContent = e.message; err.hidden = false; ctx.sfx.wrong(); };
-    const submit = async (payload, btn) => { btn.disabled = true; const ok = await act({ type: 'write', ...payload }, { onWrong: fail, silent: false }); if (!ok) btn.disabled = false; };
-    const kids = [h('h3.center', c.write)];
-    if (mode === 'sentence' || mode === 'emoji') {
-      kids.push(card(h('div.kind', mode === 'emoji' ? '🎬 Secret scene' : '✍️ Sentence'), h('div.text', v.prompt)),
-        h('div.center', { style: { marginTop: '8px' } }, h('button.btn.btn-ghost.btn-sm', { disabled: v.rerolls <= 0, onclick: () => act({ type: 'reroll' }) }, `🔄 Another one (${v.rerolls})`)));
-    }
-    let fields;
-    if (mode === 'sentence') { const t = area({ placeholder: '…finish it here', maxlength: '120' }); fields = [t]; kids.push(t); const b = h('button.btn.btn-dark.btn-block', { onclick: () => submit({ secret: t.value }, b) }, 'Lock it in 🔒'); kids.push(b); }
-    if (mode === 'memory') {
-      const q = input({ placeholder: 'Your question, e.g. Where did we first meet?', maxlength: '160' }); const a = input({ placeholder: 'The answer (kept secret)', maxlength: '120' });
-      kids.push(h('div.chips', MEMORY_IDEAS.map((idea) => h('button.chip', { onclick: () => { q.value = idea; a.focus(); } }, idea))), h('div.stack', q, a));
-      const b = h('button.btn.btn-dark.btn-block', { style: { marginTop: '12px' }, onclick: () => submit({ clue: q.value, secret: a.value }, b) }, 'Ask it 💭'); kids.push(b);
-    }
-    if (mode === 'emoji') {
-      const t = input({ placeholder: '🌧️🏖️💑…', maxlength: '60', style: { fontSize: '1.6rem', textAlign: 'center' } });
-      kids.push(t, h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '4px', justifyContent: 'center', margin: '8px 0' } }, EMOJI_PAD.map((e) => h('button.chip', { style: { padding: '.35em .5em', fontSize: '1.2rem' }, onclick: () => { t.value += e; } }, e))));
-      const b = h('button.btn.btn-dark.btn-block', { onclick: () => submit({ clue: t.value }, b) }, 'Send emoji story ✨'); kids.push(b);
-    }
-    if (mode === 'song') {
-      const title = input({ placeholder: 'Song title (secret)', maxlength: '120' }); const clue = input({ placeholder: 'Clue: 🎤🌧️💔 or a hint (no title words)', maxlength: '160' });
-      kids.push(h('div.stack', title, clue)); const b = h('button.btn.btn-dark.btn-block', { style: { marginTop: '12px' }, onclick: () => submit({ secret: title.value, clue: clue.value }, b) }, 'Send clue 🎵'); kids.push(b);
-    }
-    kids.splice(1, 0, err);
-    return kids;
-  }
-  function guessForm(v) {
-    const t = input({ placeholder: 'Your answer…', maxlength: '160' });
-    const b = h('button.btn.btn-dark', { type: 'submit' }, 'Guess');
-    return [h('h3.center', c.guess(nameOf(ctx, v.author))), clueCard(v), h('form.guess-form', { onsubmit: (e) => { e.preventDefault(); if (t.value.trim()) { b.disabled = true; act({ type: 'guess', text: t.value }); } } }, t, b)];
-  }
-  function clueCard(v) {
-    if (mode === 'emoji') return h('div.riddle', h('div.emojis', v.clue));
-    return card(h('div.kind', mode === 'memory' ? '💭 Memory' : mode === 'song' ? '🎵 Clue' : '✍️ Sentence'), h('div.text', v.clue));
-  }
-  function revealBox(v) {
-    const label = ['Nope 🙈', 'Close! ✨', 'Nailed it! 💞'][v.verdict];
-    return [clueCard(v), h('div.reveal-box',
-      h('div.reveal-row.ok', h('b', mode === 'emoji' ? 'Scene' : mode === 'song' ? 'Song' : 'Answer'), h('span.grow', v.secret)),
-      h('div.reveal-row', { class: v.verdict ? 'ok' : 'no' }, h('b', 'Guess'), h('span.grow', v.guess), v.verdict !== null ? h('span', `+${v.verdict}`) : null)),
-    v.verdict !== null ? h('div.answer-banner', label) : null];
-  }
-  return {
-    el: h('div', top.el, body),
-    update(m) {
-      const v = m.view;
-      if (!fresh(JSON.stringify([v.round, v.phase, v.prompt, v.waitingNext, v.done]))) return;
-      const authorName = nameOf(ctx, v.author);
-      top.set(v.done ? 'Final scores!' : `Round ${v.round} of ${v.rounds} · ${v.youAreAuthor ? 'You write' : 'You guess'}`, (v.youAreAuthor && (v.phase === 'write' || v.phase === 'judge')) || (!v.youAreAuthor && v.phase === 'guess'));
-      if (v.done) return put(body, scoreLine(ctx, v.scores));
-      let kids;
-      if (v.phase === 'write') kids = v.youAreAuthor ? writeForm(v) : [h('div.tod-card', { style: { background: 'var(--cream)' } }, h('div', { style: { fontSize: '44px' } }, '✍️'), h('div.text', c.wait(authorName)))];
-      else if (v.phase === 'guess') kids = v.youAreAuthor ? [clueCard(v), waiting(`${partnerName(ctx)} is guessing`)] : guessForm(v);
-      else if (v.phase === 'judge') {
-        kids = v.youAreAuthor
-          ? [h('h3.center', 'How close were they?'), ...revealBox(v), v.auto ? h('p.center', { style: { fontWeight: 800, color: 'var(--success)' } }, '✓ That matches the title!') : null,
-            h('div', { style: { display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '12px' } },
-              h('button.btn', { onclick: () => act({ type: 'judge', score: 0 }) }, 'Nope'), h('button.btn.btn-peach', { onclick: () => act({ type: 'judge', score: 1 }) }, 'Close +1'), h('button.btn.btn-dark', { onclick: () => { ctx.sfx.win(); act({ type: 'judge', score: 2 }); } }, 'Nailed it +2'))]
-          : [clueCard(v), h('p.center', { style: { fontWeight: 800 } }, `Your guess: “${v.guess}”`), waiting(`${authorName} is judging`)];
-      } else kids = [...revealBox(v), nextButton(act, v)];
-      put(body, scoreLine(ctx, v.scores), ...kids);
-    },
-    destroy() {},
-  };
-};
-
-// ---------- Two Truths and a Lie ----------
-export const twoTruthsUI = () => (ctx) => {
-  const act = sender(ctx); const top = banner(); const body = h('div'); const fresh = changed();
-  return {
-    el: h('div', top.el, body),
-    update(m) {
-      const v = m.view;
-      if (!fresh(JSON.stringify([v.round, v.phase, v.waitingNext, v.done]))) return;
-      top.set(v.done ? 'Final scores!' : `Round ${v.round} of ${v.rounds} · ${v.youAreAuthor ? 'Fool your partner!' : 'Spot the lie!'}`, (v.youAreAuthor && v.phase === 'write') || (!v.youAreAuthor && v.phase === 'guess'));
-      if (v.done) return put(body, scoreLine(ctx, v.scores));
-      let kids;
-      if (v.phase === 'write') {
-        if (!v.youAreAuthor) kids = [h('div.tod-card', { style: { background: 'var(--cream)' } }, h('div', { style: { fontSize: '44px' } }, '🤥'), h('div.text', `${partnerName(ctx)} is writing two truths and a lie…`))];
-        else {
-          let lie = 2; const err = h('div.form-error', { hidden: true });
-          const fields = [0, 1, 2].map((i) => input({ placeholder: ['A true fact about you', 'Another true fact', 'A believable lie 😈'][i], maxlength: '120' }));
-          const radios = h('div.seg', { role: 'group', 'aria-label': 'Which one is the lie' });
-          const drawRadios = () => put(radios, [0, 1, 2].map((i) => h('button', { 'aria-pressed': String(lie === i), onclick: () => { lie = i; drawRadios(); } }, `#${i + 1} is the lie`)));
-          drawRadios();
-          const b = h('button.btn.btn-dark.btn-block', { onclick: async () => { b.disabled = true; const ok = await act({ type: 'write', statements: fields.map((f) => f.value), lie }, { onWrong: (e) => { err.textContent = e.message; err.hidden = false; } }); if (!ok) b.disabled = false; } }, 'Send them 🤫');
-          kids = [h('h3.center', 'Write two truths and one lie'), err, h('div.stack', fields.map((f, i) => h('div.row', h('b', `#${i + 1}`), f))), h('div.center', { style: { margin: '12px 0' } }, radios), h('p.tiny.muted.center', 'They\'ll be shuffled before your partner sees them.'), b];
-        }
-      } else {
-        const rows = v.statements.map((st, i) => {
-          const isLie = v.lie === i, picked = v.pick === i;
-          return h('button.choice', {
-            style: { background: v.phase === 'reveal' ? (isLie ? 'var(--pink-t)' : 'var(--mint-t)') : '#fff', textAlign: 'left', minHeight: '64px', fontSize: '1rem' },
-            'aria-pressed': String(picked), disabled: v.youAreAuthor || v.phase !== 'guess', onclick: () => { ctx.sfx.tap(); act({ type: 'guess', pick: i }); },
-          }, `${v.phase === 'reveal' || v.youAreAuthor ? (isLie ? '🤥 ' : '✅ ') : ''}${st}`, picked ? h('div.tiny', { style: { marginTop: '4px', fontWeight: 800 } }, '👆 Picked') : null);
-        });
-        const correct = v.pick === v.lie;
-        kids = [h('h3.center', v.youAreAuthor ? (v.phase === 'guess' ? `${partnerName(ctx)} is hunting for the lie…` : 'The verdict') : v.phase === 'guess' ? 'Which one is the lie?' : 'The verdict'), h('div.choice-grid', { style: { gridTemplateColumns: '1fr' } }, rows),
-          v.phase === 'reveal' ? h('div', h('div.answer-banner', correct ? `${v.youAreAuthor ? partnerName(ctx) : 'You'} spotted the lie! 🔍` : `${v.youAreAuthor ? 'You' : nameOf(ctx, v.author)} fooled ${v.youAreAuthor ? partnerName(ctx) : 'you'}! 😈`), nextButton(act, v)) : null];
-      }
-      put(body, scoreLine(ctx, v.scores), ...kids);
-    },
-    destroy() {},
-  };
-};
-
 // ---------- prompt cards (Conversation Cards, Mystery Question) ----------
 export const cardUI = () => (ctx) => {
   const act = sender(ctx); const top = banner(); const body = h('div'); const fresh = changed();
@@ -217,8 +94,7 @@ export const cardUI = () => (ctx) => {
         const cardEl = h('div.tod-card', { class: v.mystery ? 'pack-midnight' : 'truth' }, h('div.kind', `${deck.emoji} ${deck.name}`), h('div.text', v.card.text), h('div.tiny', { style: { fontWeight: 800, opacity: 0.8 } }, `for ${v.yourTurn ? 'you' : turnName}`));
         const ans = v.answer ? h('div.reveal-row.ok', { style: { maxWidth: '420px', margin: '12px auto 0' } }, h('b', v.yourTurn ? 'You:' : `${turnName}:`), h('span.grow', { style: { whiteSpace: 'normal' } }, v.answer)) : null;
         if (v.yourTurn) {
-          const t = input({ placeholder: 'Type your answer (or say it out loud!)', maxlength: '280' });
-          kids = [cardEl, ans, h('form.guess-form', { onsubmit: (e) => { e.preventDefault(); if (t.value.trim()) act({ type: 'answer', text: t.value }); } }, t, h('button.btn.btn-dark', { type: 'submit' }, 'Share')),
+          kids = [cardEl, ans, h('p.center', { style: { fontWeight: 900, fontSize: '1.1rem', margin: '14px 0 0' } }, '🗣️ Say your answer out loud!'),
             h('div.center', { style: { marginTop: '10px' } }, h('button.btn.btn-ghost.btn-sm', { disabled: v.skips[ctx.meIdx] <= 0, onclick: () => act({ type: 'skip' }) }, `⏭ Skip (${v.skips[ctx.meIdx]} left)`)),
             h('p.waiting-note', `${partnerName(ctx)} sends a 💗 when you've answered`)];
         } else {
@@ -229,33 +105,6 @@ export const cardUI = () => (ctx) => {
       put(body, hearts, ...kids, h('div.center', { style: { marginTop: '14px' } }, h('button.btn.btn-ghost.btn-sm', { onclick: () => act({ type: 'end' }) }, 'End game')));
     },
     destroy() {},
-  };
-};
-
-// ---------- Compliment Challenge ----------
-export const complimentUI = () => (ctx) => {
-  const act = sender(ctx); const top = banner(); const timer = timerBar(ctx); const body = h('div'); const fresh = changed();
-  const t = input({ placeholder: 'Type a compliment…', maxlength: '160' });
-  const form = h('form.guess-form', { onsubmit: async (e) => {
-    e.preventDefault(); if (!t.value.trim()) return;
-    const ok = await act({ type: 'say', text: t.value }, { onWrong: (err) => { ctx.toast(err.message, 'warn'); ctx.sfx.wrong(); form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake'); } });
-    if (ok) { t.value = ''; ctx.sfx.win(); }
-  } }, t, h('button.btn.btn-dark', { type: 'submit' }, 'Send 💗'));
-  return {
-    el: h('div', top.el, timer.el, body, form),
-    update(m) {
-      const v = m.view;
-      timer.set(v.done ? null : v.deadline, v.turnMs);
-      form.hidden = v.done || !v.yourTurn;
-      if (!fresh(JSON.stringify([v.turn, v.said.length, v.lives, v.done]))) return;
-      if (v.yourTurn && !v.done) { ctx.haptic(20); if (matchMedia('(min-width: 700px)').matches) setTimeout(() => t.focus(), 50); }
-      top.set(v.done ? 'Game over!' : v.yourTurn ? 'Your turn — compliment them! 💗' : `${partnerName(ctx)} is thinking…`, v.yourTurn && !v.done);
-      put(body,
-        h('div.row', { style: { justifyContent: 'center', gap: '16px', fontWeight: 800, marginBottom: '6px', flexWrap: 'wrap' } }, ...[0, 1].map((i) => h('span.row', { style: { gap: '6px' } }, avatarEl(ctx.players[i].avatar, 26), `${nameOf(ctx, i)}: ${v.counts[i]}/${v.target} · ${'❤️'.repeat(v.lives[i])}${'🤍'.repeat(Math.max(0, 3 - v.lives[i]))}`))),
-        h('p.tiny.muted.center', { style: { fontWeight: 700 } }, 'No repeats! Running out of time costs a life.'),
-        h('div.reveal-box', v.said.length ? v.said.slice().reverse().map((x) => h('div.reveal-row', { class: x.text ? 'ok' : 'no' }, h('b', nameOf(ctx, x.by)), h('span.grow', { style: { whiteSpace: 'normal' } }, x.text || '⏰ ran out of time'))) : h('p.center.muted', 'The first compliment is the hardest… 🥺')));
-    },
-    destroy() { timer.destroy(); },
   };
 };
 

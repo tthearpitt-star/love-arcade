@@ -1,8 +1,8 @@
 // Real-time & drawing games (batch 4): Pong, Snake Battle, Whack-a-Mole,
 // Tap Challenge, Draw and Guess, Finish My Drawing, Describe and Draw.
 // All physics/timing runs on the server; clients only send intents.
-import { GameError, other, requireTurn } from './shared.js';
-import { randInt, pick, sample, clampStr, answerMatches } from '../util.js';
+import { GameError, other } from './shared.js';
+import { randInt, pick, sample, shuffle, clampStr, answerMatches } from '../util.js';
 
 const versus = (scores, summary = {}, forced) => { const [a, b] = scores; const w = forced !== undefined ? forced : a === b ? null : a > b ? 0 : 1; return { winner: w, draw: w === null, coop: false, scores, summary, highlights: [{}, {}] }; };
 const coop = (scores, summary = {}) => ({ winner: null, draw: false, coop: true, scores, summary, highlights: [{}, {}] });
@@ -258,14 +258,23 @@ const drawGuess = drawing({
     if (a.type === 'choose') {
       if (idx !== s.drawer || s.phase !== 'choose') throw new GameError('Your partner is choosing a word');
       if (![0, 1, 2].includes(a.i)) throw new GameError('Pick a word');
-      s.word = s.options[a.i]; s.used.push(s.word); s.phase = 'draw'; s.start = Date.now(); s.deadline = s.start + DRAW_MS; return;
+      s.word = s.options[a.i]; s.used.push(s.word); s.phase = 'draw'; s.start = Date.now(); s.deadline = s.start + DRAW_MS;
+      // The guesser taps from 8 words: the real one, the two the artist passed on, and 5 random ones.
+      s.choices = shuffle([...new Set([...s.options, ...sample(DRAW_WORDS.filter((w) => !s.options.includes(w)), 5)])]); s.wrong = []; s.cool = 0;
+      return;
     }
     if (a.type === 'guess') {
       if (idx === s.drawer) throw new GameError('You\'re drawing — no peeking! 🙈', 'not_your_turn');
       if (s.phase !== 'draw') throw new GameError('Not guessing time');
-      const t = clampStr(a.text, 40).trim(); if (!t) throw new GameError('Type a guess');
+      let t;
+      if (Number.isInteger(a.choice)) {
+        t = s.choices?.[a.choice]; if (!t) throw new GameError('Tap one of the words');
+        if (Date.now() < (s.cool || 0)) throw new GameError('Wait a second after a wrong guess 🙈', 'cooldown');
+        if (s.wrong?.includes(t)) throw new GameError('Already guessed that one', 'duplicate');
+      } else { t = clampStr(a.text, 40).trim(); if (!t) throw new GameError('Pick a word'); }
       const ok = answerMatches(t, [s.word]);
       s.log.push({ text: t, ok });
+      if (!ok && Number.isInteger(a.choice)) { s.wrong.push(t); s.cool = Date.now() + 2500; }
       if (ok) { const left = s.deadline - Date.now(); this._end(s, left > 50_000 ? 3 : left > 25_000 ? 2 : 1); }
       return;
     }
@@ -283,6 +292,7 @@ const drawGuess = drawing({
       options: drawing_ && s.phase === 'choose' ? s.options : null, word: showWord ? s.word : null,
       hint: !showWord && s.word ? s.word.split('').map((ch, i) => (ch === ' ' ? ' ' : i === 0 && hintFirst ? ch : '_')).join('') : null,
       strokes: s.strokes, log: s.log.slice(-8), points: s.points, canDraw: drawing_ && s.phase === 'draw', waitingNext: s.next[idx] && !s.next[1 - idx],
+      choices: !drawing_ && s.phase === 'draw' ? s.choices || null : null, wrong: s.wrong || [],
     };
   },
   result: (s) => (s.done ? coop([s.team, s.team], { rounds: s.history }) : null),
@@ -332,49 +342,4 @@ const finishDrawing = drawing({
   result: (s) => (s.done ? coop([s.stars, s.stars], { gallery: s.gallery }) : null),
 });
 
-// ---------- Describe and Draw ----------
-const SHAPES = ['circle', 'square', 'triangle', 'star', 'heart'];
-const COLORS = { pink: '#F39BBE', blue: '#7DC1EF', green: '#7FD6BB', yellow: '#FFCB73', purple: '#AE98EE', red: '#E5484D' };
-function makeScene() {
-  const cells = sample([...Array(9).keys()], 3 + randInt(2));
-  return cells.map((c) => ({ type: pick(SHAPES), color: pick(Object.keys(COLORS)), x: c % 3, y: Math.floor(c / 3), size: randInt(2) ? 'big' : 'small' }));
-}
-const DESCRIBE_MS = 90_000;
-const describeDraw = drawing({
-  id: 'describe-and-draw', realtime: true,
-  sanitizeOptions: (o = {}) => ({ perPlayer: [1, 2, 3].includes(o.perPlayer) ? o.perPlayer : 2 }),
-  init({ first, options }) { const s = { describer: first, r: 0, rounds: options.perPlayer * 2, stars: 0, history: [], next: [false, false], drawPhase: 'draw', done: false }; this._begin(s); return s; },
-  _begin(s) { Object.assign(s, { scene: makeScene(), log: [], phase: 'draw', drawPhase: 'draw', deadline: Date.now() + DESCRIBE_MS, rating: null }); freshBoard(s, [other(s.describer)]); },
-  _rate(s) { s.phase = 'rate'; s.deadline = null; s.drawers = []; },
-  action(s, idx, a) {
-    if (s.done) throw new GameError('The game is over');
-    if (a.type === 'stroke') return stroke(s, idx, a);
-    if (boardAction(s, idx, a)) return;
-    if (a.type === 'say') {
-      if (idx !== s.describer || s.phase !== 'draw') throw new GameError('Only the describer can send instructions');
-      const t = clampStr(a.text, 140).trim(); if (!t) throw new GameError('Write an instruction');
-      s.log.push(t); return;
-    }
-    if (a.type === 'done') { if (s.phase !== 'draw') throw new GameError('Already done'); this._rate(s); return; }
-    if (a.type === 'rate') {
-      if (idx !== s.describer || s.phase !== 'rate') throw new GameError('The describer rates the drawing');
-      if (![0, 1, 2, 3].includes(a.stars)) throw new GameError('Give 0–3 stars');
-      s.rating = a.stars; s.stars += a.stars; s.history.push({ describer: s.describer, stars: a.stars }); s.phase = 'reveal'; return;
-    }
-    if (a.type === 'next') { if (s.phase !== 'reveal') throw new GameError('Not yet!'); return nextBoth(s, idx, () => { s.r++; s.describer = other(s.describer); if (s.r >= s.rounds) { s.done = true; s.phase = 'done'; } else this._begin(s); }); }
-    throw new GameError('Unknown move');
-  },
-  nextTimer: (s) => (s.phase === 'draw' ? s.deadline : null),
-  onTimer(s) { if (s.phase === 'draw') this._rate(s); },
-  onResume(s) { if (s.phase === 'draw') s.deadline = Date.now() + DESCRIBE_MS; },
-  view(s, idx) {
-    const desc = idx === s.describer;
-    return {
-      round: s.r + 1, rounds: s.rounds, describer: s.describer, youDescribe: desc, phase: s.phase, done: s.done, deadline: s.deadline, drawMs: DESCRIBE_MS, stars: s.stars,
-      scene: desc || s.phase !== 'draw' ? s.scene : null, colors: COLORS, log: s.log, strokes: s.strokes, canDraw: !desc && s.phase === 'draw', rating: s.rating, waitingNext: s.next[idx] && !s.next[1 - idx],
-    };
-  },
-  result: (s) => (s.done ? coop([s.stars, s.stars], { rounds: s.history }) : null),
-});
-
-export default [pong, snake, whack, tap, drawGuess, finishDrawing, describeDraw];
+export default [pong, snake, whack, tap, drawGuess, finishDrawing];

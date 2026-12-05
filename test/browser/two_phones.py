@@ -190,8 +190,8 @@ with sync_playwright() as p:
 
         # ---- Emoji Riddles (relaxed)
         start("Emoji Riddles")
-        A.get_by_role("textbox", name="Your guess").fill("lion king"); A.get_by_role("button", name="Guess").click()
-        B.get_by_role("button", name="Skip").click()
+        A.locator(".opt-grid.mc button").first.click()
+        B.get_by_role("button", name=re.compile("No idea")).click()
         expect(A.locator(".answer-banner")).to_contain_text("It was")
         shot(A, "23-emoji-reveal")
         lobby()
@@ -200,8 +200,8 @@ with sync_playwright() as p:
         start("Word Scramble")
         A.get_by_role("button", name=re.compile("Hint")).click()
         B.get_by_role("button", name=re.compile("Hint")).click(); B.get_by_role("button", name=re.compile("Hint")).click()
-        A.get_by_role("textbox", name="Your answer").fill("zzzz"); A.get_by_role("button", name="Guess").click()
-        A.wait_for_timeout(500)
+        for _ in range(A.locator(".tile-btn").count()): A.locator(".tile-btn:not([disabled])").first.click()
+        A.wait_for_timeout(300)
         shot(A, "24-word-scramble"); shot(B, "24b-word-scramble-hints")
         lobby()
 

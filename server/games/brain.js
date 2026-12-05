@@ -3,8 +3,8 @@
 // Dream Date / Dream Vacation.
 import { GameError, other, requireTurn } from './shared.js';
 import { choiceKit } from './factories.js';
-import { sample, shuffle, pick, randInt, clampStr, normalizeAnswer, answerMatches } from '../util.js';
-import { MOVIES, PICTURES, makeNumberPuzzle, SECRET_WORDS, ASSOCIATION_STARTERS, STORY_STARTERS, TWIST_WORDS, SCENES, makeBoxes, DREAM_DATE, DREAM_VACATION } from '../content/brain.js';
+import { sample, shuffle, pick, randInt, clampStr, answerMatches } from '../util.js';
+import { MOVIES, PICTURES, makeNumberPuzzle, SCENES, makeBoxes, DREAM_DATE, DREAM_VACATION } from '../content/brain.js';
 
 const text = (v, max) => clampStr(v, max).replace(/\s+/g, ' ').trim();
 const nextBoth = (s, idx, fn) => { s.next[idx] = true; if (s.next[0] && s.next[1]) { s.next = [false, false]; fn(); } };
@@ -12,9 +12,14 @@ const versus = (scores, summary = {}, forced) => { const [a, b] = scores; const 
 const coop = (scores, summary = {}) => ({ winner: null, draw: false, coop: true, scores, summary, highlights: [{}, {}] });
 
 // ======================= Quiz kit (progressive clues / zoom / numbers) =======================
-function quizKit({ id, makeItems, timeMs, stageMs = 0, stagesOf = (it) => it.stages?.length || 1, check = (it, g) => answerMatches(g, it.answers), reveal = (it) => it.answers[0] }) {
+// Answers are tapped from four options: the real one plus three decoys from `distract`.
+function quizKit({ id, makeItems, timeMs, stageMs = 0, stagesOf = (it) => it.stages?.length || 1, check = (it, g) => answerMatches(g, it.answers), reveal = (it) => it.answers[0], distract }) {
   const stageAt = (s, t = Date.now()) => (stageMs ? Math.min(stagesOf(s.items[s.i]) - 1, Math.floor((t - s.start) / stageMs)) : 0);
-  const begin = (s) => { s.start = Date.now(); s.deadline = s.start + timeMs; s.guesses = [null, null]; s.phase = 'guess'; s.next = [false, false]; };
+  const begin = (s) => {
+    const it = s.items[s.i]; const right = String(reveal(it));
+    s.options = shuffle([right, ...[...new Set(distract(it).map(String))].filter((d) => d !== right).slice(0, 3)]); s.correct = s.options.indexOf(right);
+    s.start = Date.now(); s.deadline = s.start + timeMs; s.guesses = [null, null]; s.phase = 'guess'; s.next = [false, false];
+  };
   const finish = (s) => {
     const g = s.guesses.map((x) => x || { text: '', correct: false, ms: null, stage: null });
     const pts = g.map((x) => (x.correct ? (stageMs ? Math.max(4, 16 - 4 * x.stage) : 10) : 0));
@@ -22,7 +27,7 @@ function quizKit({ id, makeItems, timeMs, stageMs = 0, stagesOf = (it) => it.sta
     if (correct.length === 1) pts[correct[0]] += 5;
     else if (correct.length === 2 && g[0].ms !== g[1].ms) pts[g[0].ms < g[1].ms ? 0 : 1] += 5;
     s.scores[0] += pts[0]; s.scores[1] += pts[1];
-    s.results.push({ answer: reveal(s.items[s.i]), guesses: g.map((x) => ({ text: x.text, correct: x.correct })), points: pts });
+    s.results.push({ answer: reveal(s.items[s.i]), guesses: g.map((x) => ({ text: x.text, correct: x.correct })), points: pts, options: s.options, correct: s.correct, picks: g.map((x) => x.choice ?? -1) });
     s.phase = 'reveal'; s.deadline = null;
   };
   return {
@@ -34,9 +39,14 @@ function quizKit({ id, makeItems, timeMs, stageMs = 0, stagesOf = (it) => it.sta
       if (a.type === 'guess' || a.type === 'pass') {
         if (s.phase !== 'guess') throw new GameError('Wait for the next one');
         if (s.guesses[idx]) throw new GameError('You already locked in 🔒', 'duplicate');
-        const t = a.type === 'pass' ? '' : text(a.text, 80);
-        if (a.type === 'guess' && !t) throw new GameError('Type a guess first');
-        s.guesses[idx] = { text: t, correct: !!t && check(s.items[s.i], t), ms: Date.now() - s.start, stage: stageAt(s) };
+        if (a.type === 'guess' && Number.isInteger(a.choice)) {
+          if (!s.options?.[a.choice]) throw new GameError('Tap one of the answers');
+          s.guesses[idx] = { text: s.options[a.choice], choice: a.choice, correct: a.choice === s.correct, ms: Date.now() - s.start, stage: stageAt(s) };
+        } else {
+          const t = a.type === 'pass' ? '' : text(a.text, 80);
+          if (a.type === 'guess' && !t) throw new GameError('Pick an answer first');
+          s.guesses[idx] = { text: t, choice: -1, correct: !!t && check(s.items[s.i], t), ms: Date.now() - s.start, stage: stageAt(s) };
+        }
         if (s.guesses[0] && s.guesses[1]) finish(s);
         return;
       }
@@ -61,6 +71,7 @@ function quizKit({ id, makeItems, timeMs, stageMs = 0, stagesOf = (it) => it.sta
         i: s.i, total: s.items.length, phase: s.phase, done: s.done, scores: s.scores, deadline: s.deadline, timeMs, stageMs,
         category: it.category, prompt: it.prompt || null, emoji: it.emoji || null, origin: it.origin || null,
         clues: it.stages ? it.stages.slice(0, st + 1) : null, stage: st, stages: stagesOf(it),
+        options: s.options || [], myPick: s.guesses?.[idx]?.choice ?? null,
         locked: !!s.guesses?.[idx], myGuess: s.guesses?.[idx]?.text ?? null, partnerLocked: !!s.guesses?.[1 - idx],
         reveal: s.phase === 'reveal' ? s.results[s.results.length - 1] : null, waitingNext: s.next?.[idx] && !s.next?.[1 - idx],
       };
@@ -69,15 +80,21 @@ function quizKit({ id, makeItems, timeMs, stageMs = 0, stagesOf = (it) => it.sta
   };
 }
 
-const movieQuiz = quizKit({ id: 'guess-the-movie', makeItems: (n) => sample(MOVIES, n), timeMs: 36_000, stageMs: 12_000 });
+const movieQuiz = quizKit({ id: 'guess-the-movie', makeItems: (n) => sample(MOVIES, n), timeMs: 36_000, stageMs: 12_000, distract: (it) => sample(MOVIES.filter((m) => m.id !== it.id), 4).map((m) => m.answers[0]) });
 const pictureQuiz = quizKit({
-  id: 'picture-quiz', timeMs: 30_000, stageMs: 7_000, stagesOf: () => 4,
+  id: 'picture-quiz', timeMs: 30_000, stageMs: 7_000, stagesOf: () => 4, distract: (it) => sample(PICTURES.filter((p) => p.id !== it.id), 4).map((p) => p.answers[0]),
   makeItems: (n) => sample(PICTURES, n).map((p) => ({ ...p, origin: [20 + randInt(60), 20 + randInt(60)] })),
 });
 const numberPuzzles = quizKit({
   id: 'number-puzzles', timeMs: 30_000,
   makeItems: (n) => Array.from({ length: n }, (_, i) => ({ id: `np${i}`, ...makeNumberPuzzle() })).map((p) => ({ ...p, answers: [String(p.answer)] })),
   check: (it, g) => Number(String(g).replace(/[^\d-]/g, '')) === it.answer && /\d/.test(g),
+  // Believable wrong numbers: close to the answer, and the classic off-by-one-step slip.
+  distract: (it) => {
+    const a = it.answer, step = Math.max(1, Math.round(Math.abs(a) * 0.08));
+    const pool = shuffle([a + step, a - step, a + 2 * step, a - 2 * step, a + 1, a - 1, a + 10, a - 10].filter((x) => x > 0 && x !== a));
+    return [...new Set(pool)].slice(0, 3);
+  },
 });
 
 // ======================= Find kit (Hidden Object, Spot the Difference) =======================
@@ -151,86 +168,6 @@ const spotDifference = findKit({
   },
 });
 
-// ======================= Word Association (chain) =======================
-const sameWord = (x, y) => { const a = normalizeAnswer(x), b = normalizeAnswer(y); return a === b || [a + 's', a + 'es'].includes(b) || [b + 's', b + 'es'].includes(a); };
-const wordAssociation = {
-  id: 'word-association', realtime: true,
-  sanitizeOptions: (o = {}) => ({ target: [20, 30, 40].includes(o.target) ? o.target : 30, turnMs: 10_000 }),
-  init: ({ first, options }) => ({ chain: [{ by: null, word: pick(ASSOCIATION_STARTERS) }], turn: first, lives: [3, 3], target: options.target, turnMs: options.turnMs, deadline: Date.now() + options.turnMs, done: false, loser: null }),
-  action(s, idx, a) {
-    if (s.done) throw new GameError('The game is over');
-    if (a.type !== 'say') throw new GameError('Unknown move');
-    requireTurn(s, idx);
-    const w = text(a.word, 24);
-    if (!/^[\p{L}][\p{L}'-]{1,23}$/u.test(w)) throw new GameError('One word, letters only', 'wrong');
-    if (s.chain.some((c) => c.word && sameWord(c.word, w))) throw new GameError('Already used! Think of another 💭', 'wrong');
-    s.chain.push({ by: idx, word: w });
-    if (s.chain.length - 1 >= s.target) { s.done = true; s.deadline = null; return; }
-    s.turn = other(idx); s.deadline = Date.now() + s.turnMs;
-  },
-  nextTimer: (s) => (s.done ? null : s.deadline),
-  onTimer(s) {
-    s.lives[s.turn]--; s.chain.push({ by: s.turn, word: null });
-    if (s.lives[s.turn] <= 0) { s.done = true; s.loser = s.turn; s.deadline = null; return; }
-    s.turn = other(s.turn); s.deadline = Date.now() + s.turnMs;
-  },
-  onResume(s) { if (!s.done) s.deadline = Date.now() + s.turnMs; },
-  view: (s, idx) => ({ chain: s.chain.slice(-14), length: s.chain.filter((c) => c.word && c.by !== null).length, last: [...s.chain].reverse().find((c) => c.word).word, turn: s.turn, yourTurn: s.turn === idx && !s.done, lives: s.lives, target: s.target, deadline: s.deadline, turnMs: s.turnMs, done: s.done }),
-  result(s) {
-    if (!s.done) return null;
-    const len = s.chain.filter((c) => c.word && c.by !== null).length;
-    return s.loser === null ? coop([len, len], { chain: s.chain }) : versus(s.lives, { chain: s.chain }, other(s.loser));
-  },
-};
-
-// ======================= Secret Word (cooperative) =======================
-const secretWord = {
-  id: 'secret-word', realtime: true,
-  sanitizeOptions: (o = {}) => ({ perPlayer: [2, 3, 4].includes(o.perPlayer) ? o.perPlayer : 3 }),
-  init({ first, options }) { const s = { giver: first, r: 0, rounds: options.perPlayer * 2, team: 0, used: [], history: [], next: [false, false], done: false }; this._begin(s); return s; },
-  _begin(s) { const fresh = SECRET_WORDS.filter((w) => !s.used.includes(w.id)); const w = pick(fresh.length ? fresh : SECRET_WORDS); s.used.push(w.id); Object.assign(s, { word: w, log: [], phase: 'play', start: Date.now(), deadline: Date.now() + 75_000, skips: 1, points: 0 }); },
-  action(s, idx, a) {
-    if (s.done) throw new GameError('The game is over');
-    const guesser = other(s.giver);
-    if (a.type === 'clue') {
-      if (idx !== s.giver) throw new GameError('You\'re the guesser this round 🔍', 'not_your_turn');
-      if (s.phase !== 'play') throw new GameError('Round over');
-      const t = text(a.text, 120); if (!t) throw new GameError('Write a clue');
-      const norm = ` ${normalizeAnswer(t)} `;
-      const banned = [s.word.word, ...s.word.taboo].map(normalizeAnswer);
-      const hit = banned.find((b) => norm.includes(` ${b} `) || norm.replace(/ /g, '').includes(b.replace(/ /g, '')));
-      if (hit) throw new GameError(`You can't say “${hit}”! 🤐`, 'wrong');
-      s.log.push({ by: idx, kind: 'clue', text: t }); return;
-    }
-    if (a.type === 'guess') {
-      if (idx !== guesser) throw new GameError('Give clues — your partner guesses!', 'not_your_turn');
-      if (s.phase !== 'play') throw new GameError('Round over');
-      const t = text(a.text, 60); if (!t) throw new GameError('Type a guess');
-      const ok = answerMatches(t, [s.word.word]);
-      s.log.push({ by: idx, kind: 'guess', text: t, ok });
-      if (ok) { const el = Date.now() - s.start; s.points = el < 25_000 ? 3 : el < 50_000 ? 2 : 1; s.team += s.points; this._end(s); }
-      return;
-    }
-    if (a.type === 'skip') {
-      if (idx !== s.giver || s.phase !== 'play') throw new GameError('Only the clue-giver can swap the word');
-      if (s.skips <= 0) throw new GameError('No swaps left this round');
-      const keep = s.skips - 1; this._begin(s); s.skips = keep; return;
-    }
-    if (a.type === 'next') { if (s.phase !== 'reveal') throw new GameError('Not yet!'); return nextBoth(s, idx, () => { s.r++; s.giver = other(s.giver); if (s.r >= s.rounds) { s.done = true; s.phase = 'done'; } else this._begin(s); }); }
-    throw new GameError('Unknown move');
-  },
-  _end(s) { s.phase = 'reveal'; s.deadline = null; s.history.push({ word: s.word.word, points: s.points, giver: s.giver }); },
-  nextTimer: (s) => (s.phase === 'play' ? s.deadline : null),
-  onTimer(s) { if (s.phase === 'play') { s.points = 0; this._end(s); } },
-  onResume(s) { if (s.phase === 'play') { s.start = Date.now(); s.deadline = s.start + 75_000; } },
-  view(s, idx) {
-    const giving = idx === s.giver;
-    return { round: s.r + 1, rounds: s.rounds, giver: s.giver, youGive: giving, phase: s.phase, done: s.done, team: s.team, deadline: s.deadline,
-      word: giving || s.phase !== 'play' ? s.word.word : null, taboo: giving || s.phase !== 'play' ? s.word.taboo : null, log: s.log.slice(-10), points: s.points, skips: s.skips, waitingNext: s.next[idx] && !s.next[1 - idx] };
-  },
-  result: (s) => (s.done ? coop([s.team, s.team], { rounds: s.history }) : null),
-};
-
 // ======================= Mystery Box =======================
 const mysteryBox = {
   id: 'mystery-box',
@@ -272,36 +209,10 @@ const mysteryBox = {
   result: (s) => (s.done ? versus(s.scores) : null),
 };
 
-// ======================= Build a Story Together =======================
-const buildStory = {
-  id: 'build-a-story',
-  sanitizeOptions: (o = {}) => ({ perPlayer: [4, 6, 8].includes(o.perPlayer) ? o.perPlayer : 6 }),
-  init: ({ first, options }) => ({ starter: pick(STORY_STARTERS), lines: [], turn: first, total: options.perPlayer * 2, twist: null, hearts: [0, 0], done: false }),
-  action(s, idx, a) {
-    if (s.done) throw new GameError('The story is finished');
-    if (a.type === 'heart') {
-      const last = s.lines[s.lines.length - 1];
-      if (!last || last.by === idx || last.hearted) throw new GameError('Nothing to heart yet');
-      last.hearted = true; s.hearts[last.by]++; return;
-    }
-    if (a.type !== 'add') throw new GameError('Unknown move');
-    requireTurn(s, idx);
-    const t = text(a.text, 180);
-    if (t.length < 3) throw new GameError('Add a sentence to the story ✍️', 'wrong');
-    if (s.twist && !normalizeAnswer(t).split(' ').some((w) => w.replace(/s$/, '') === s.twist)) throw new GameError(`Your line must include the twist word “${s.twist}”! 🌀`, 'wrong');
-    s.lines.push({ by: idx, text: t, twist: s.twist });
-    if (s.lines.length >= s.total) { s.done = true; return; }
-    s.turn = other(idx);
-    s.twist = s.lines.length % 3 === 2 ? pick(TWIST_WORDS) : null;
-  },
-  view: (s, idx) => ({ starter: s.starter, lines: s.lines, turn: s.turn, yourTurn: s.turn === idx && !s.done, total: s.total, twist: s.twist, hearts: s.hearts, done: s.done }),
-  result: (s) => (s.done ? coop(s.hearts, { story: [s.starter, ...s.lines.map((l) => l.text)] }) : null),
-};
-
 const PLAN_LABELS = [[85, 'Perfectly in sync 💞'], [60, 'Dream team 💘'], [35, 'Sweet compromise 🌷'], [0, 'Best of both worlds 🌈']];
 
 export default [
-  movieQuiz, pictureQuiz, numberPuzzles, hiddenObject, spotDifference, wordAssociation, secretWord, mysteryBox, buildStory,
+  movieQuiz, pictureQuiz, numberPuzzles, hiddenObject, spotDifference, mysteryBox,
   choiceKit({ id: 'dream-date', pool: DREAM_DATE, ordered: true, labels: PLAN_LABELS }),
   choiceKit({ id: 'dream-vacation', pool: DREAM_VACATION, ordered: true, labels: PLAN_LABELS }),
 ];
