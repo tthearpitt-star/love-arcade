@@ -6,6 +6,14 @@ BASE, OUT, IDS = sys.argv[1], sys.argv[2], sys.argv[3:]
 RUN = int(time.time()) % 100000
 errors, overflows = [], []
 OVERFLOW_JS = "() => ({ W: document.documentElement.clientWidth, S: document.documentElement.scrollWidth })"
+# Elements poking past the screen edge (even when a parent clips them) — catches hidden half-lists.
+EDGE_JS = """() => { const W = document.documentElement.clientWidth, bad = [];
+  for (const el of document.querySelectorAll('#app *')) {
+    const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || (r.right <= W + 1 && r.left >= -1)) continue;
+    let p = el.parentElement, skip = false;
+    while (p && p.id !== 'app') { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll') { skip = true; break; } p = p.parentElement; }
+    if (!skip && !el.closest('.skip-link')) bad.push((typeof el.className === 'string' && el.className ? '.' + el.className.split(' ')[0] : el.tagName) + '@' + Math.round(r.left) + '..' + Math.round(r.right));
+  } return bad.slice(0, 4); }"""
 
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
@@ -17,6 +25,8 @@ with sync_playwright() as p:
     def shot(pg, name):
         pg.wait_for_timeout(450); o = pg.evaluate(OVERFLOW_JS)
         if o["S"] > o["W"]: overflows.append(name)
+        edge = pg.evaluate(EDGE_JS)
+        if edge: overflows.append(f"{name}: {edge}")
         pg.screenshot(path=f"{OUT}/{name}.png")
     A.goto(BASE + "/signup"); A.locator("#username").fill(f"Kai{RUN}"); A.locator("#email").fill(f"kai{RUN}@ex.com"); A.locator("#password").fill("lovearcade1")
     A.get_by_role("button", name="Create my account").click(); A.wait_for_url("**/home")
@@ -167,6 +177,55 @@ with sync_playwright() as p:
                 inked = Q.evaluate("() => { const c = document.querySelector('.draw-canvas'); const d = c.getContext('2d').getImageData(0, 0, 1000, 1000).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 250 || d[i+1] < 250 || d[i+2] < 250) n++; return n; }")
                 assert inked > 500, f"partner canvas shows no strokes ({inked})"
                 shot(P, f"g-{gid}"); shot(Q, f"g-{gid}-partner")
+            elif gid == "love-libs":
+                for pg in (A, B): expect(pg.locator(".lib-fields")).to_be_visible()
+                shot(A, "g-love-libs-fill")
+                for pg in (A, B): pg.get_by_role("button", name=re.compile("Fill all randomly")).click(); pg.get_by_role("button", name=re.compile("Lock in my words")).click()
+                expect(A.locator(".lib-story")).to_be_visible(); A.wait_for_timeout(1500); shot(A, f"g-{gid}")
+                A.locator(".rate-btn").nth(2).click(); B.locator(".rate-btn").nth(1).click(); expect(A.locator(".lib-fields")).to_be_visible()
+            elif gid == "most-likely-to":
+                A.locator(".likely-btn").first.click(); B.locator(".likely-btn").nth(1).click()
+                expect(A.locator(".answer-banner")).to_contain_text("both said"); shot(B, f"g-{gid}")
+            elif gid == "balloon-pop":
+                shot(A, "g-balloon-start")
+                for _ in range(20):
+                    if A.locator(".forfeit").count(): break
+                    P, Q = who(".pump-btn:not([disabled])"); P.locator(".pump-btn").nth(2).click(); P.wait_for_timeout(1100)
+                expect(A.locator(".forfeit")).to_be_visible(); expect(B.locator(".forfeit")).to_be_visible(); A.wait_for_timeout(600); shot(A, f"g-{gid}")
+            elif gid == "hot-potato":
+                P, Q = who(".potato-btn")
+                shot(P, "g-hot-potato-hold"); target = P.locator(".potato-ask .big").inner_text()
+                P.locator(".potato-btn", has_text=target).dispatch_event("pointerdown")
+                expect(Q.locator(".potato-btn").first).to_be_visible(timeout=4000); Q.wait_for_timeout(500); shot(Q, f"g-{gid}")
+            elif gid == "tug-of-war":
+                A.wait_for_selector(".tug-pad.go", timeout=6000)
+                for k in range(30):
+                    A.locator(".tug-pad").dispatch_event("pointerdown")
+                    if k % 5 == 0: B.locator(".tug-pad").dispatch_event("pointerdown")
+                    A.wait_for_timeout(45)
+                A.wait_for_timeout(400); expect(A.locator(".tug-rope[data-lean='me']")).to_be_visible(); shot(A, f"g-{gid}"); shot(B, f"g-{gid}-b")
+            elif gid == "bluff-battle":
+                A.get_by_placeholder("A believable fake answer…").fill("a sparkly noodle"); A.get_by_role("button", name=re.compile("Bluff")).click()
+                shot(B, "g-bluff-write")
+                B.get_by_placeholder("A believable fake answer…").fill("a sneaky llama"); B.get_by_role("button", name=re.compile("Bluff")).click()
+                expect(A.locator(".bluff-opts button")).to_have_count(2); shot(A, "g-bluff-pick")
+                A.locator(".bluff-opts button").first.click(); B.locator(".bluff-opts button").first.click()
+                expect(A.locator(".answer-banner")).to_be_visible(); shot(A, f"g-{gid}")
+            elif gid in ("silly-excuses", "pickup-lines", "caption-this"):
+                shot(A, f"g-{gid}-write")
+                A.locator(".stage textarea").fill("A raccoon stole my shoes and I had to negotiate"); A.locator(".stage .btn-dark").click()
+                B.locator(".stage textarea").fill("I was busy being fabulous, obviously"); B.locator(".stage .btn-dark").click()
+                expect(A.locator(".rate-btn")).to_have_count(3); shot(A, f"g-{gid}-rate")
+                A.locator(".rate-btn").nth(2).click(); B.locator(".rate-btn").nth(1).click()
+                expect(A.locator(".bubble-card .faces")).to_have_count(2); shot(B, f"g-{gid}")
+            elif gid == "copycat-zoo":
+                P, Q = who(".status-line.you >> text=You start")
+                P.locator(".zoo-pad").first.dispatch_event("pointerdown")
+                expect(Q.locator(".status-line.you", has_text="copy the chain")).to_be_visible(timeout=5000)
+                Q.locator(".zoo-pad").first.dispatch_event("pointerdown")
+                expect(Q.locator(".status-line.you", has_text="add ONE more")).to_be_visible(timeout=3000)
+                Q.locator(".zoo-pad").nth(2).dispatch_event("pointerdown")
+                expect(P.locator(".status-line.you", has_text="Watch")).to_be_visible(timeout=3000); P.wait_for_timeout(500); shot(P, f"g-{gid}"); shot(Q, f"g-{gid}-b")
             print("ok", gid, flush=True)
         except Exception as e:
             A.screenshot(path=f"{OUT}/FAIL-{gid}-A.png"); B.screenshot(path=f"{OUT}/FAIL-{gid}-B.png")

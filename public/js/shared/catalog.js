@@ -11,6 +11,7 @@ export const CATEGORIES = [
   { id: 'mystery', name: 'Mystery Zone', emoji: '🔮', color: '#D7B8F0', tint: '#F4EAFB', blurb: 'Secrets, surprises and sneaky guesses.' },
   { id: 'date', name: 'Date Night Zone', emoji: '🌙', color: '#B9C4F5', tint: '#E9ECFD', blurb: 'Cozy activities for your next virtual date.' },
   { id: 'board', name: 'Board Game Zone', emoji: '🎲', color: '#AEE7D5', tint: '#E3F7F0', blurb: 'Timeless board games, reimagined for two.' },
+  { id: 'funny', name: 'Funny Zone', emoji: '🤪', color: '#FFC3A1', tint: '#FFECE0', blurb: 'Silly, chaotic party games — giggles guaranteed.' },
 ];
 
 const G = (id, name, category, emoji, description, duration, extra = {}) => ({
@@ -31,7 +32,7 @@ export const GAMES = [
     live: true, featured: true, popularity: 93,
     rules: ['Rounds alternate between "about you" and "about your partner".', 'The subject answers honestly; the partner predicts.', 'Correct predictions score a point.', 'Most points after 10 questions wins.'],
   }),
-  G('love-compatibility', 'Love Compatibility Quiz', 'love', '💘', 'Answer the same questions and discover your compatibility score.', 10, { isNew: true, popularity: 80 }),
+  G('love-compatibility', 'Love Compatibility Quiz', 'love', '💘', 'Answer the same questions and discover your compatibility score.', 10, { popularity: 80 }),
   G('guess-my-favourite', 'Guess My Favourite', 'love', '🍓', 'Guess your partner\'s favourite foods, films, places and more.', 8, { popularity: 72 }),
   G('complete-my-sentence', 'Complete My Sentence', 'love', '✍️', 'Finish each other\'s sentences — literally.', 8, { popularity: 60 }),
   G('this-or-that', 'This or That', 'love', '⚖️', 'Rapid-fire choices to reveal your quirks.', 5, { popularity: 70 }),
@@ -79,7 +80,7 @@ export const GAMES = [
   G('word-association', 'Word Association', 'brain', '🔗', 'Keep the chain going without hesitating.', 5, { popularity: 57 }),
 
   // CREATIVE ZONE
-  G('draw-and-guess', 'Draw and Guess', 'creative', '🖍️', 'One draws, one guesses. Swap and repeat.', 10, { isNew: true, popularity: 86 }),
+  G('draw-and-guess', 'Draw and Guess', 'creative', '🖍️', 'One draws, one guesses. Swap and repeat.', 10, { popularity: 86 }),
   G('finish-my-drawing', 'Finish My Drawing', 'creative', '✏️', 'Start a doodle and let your partner finish it.', 8, { popularity: 63 }),
   G('emoji-story', 'Guess the Emoji Story', 'creative', '📖', 'Tell a story in emojis and guess each other\'s tales.', 8, { popularity: 61 }),
   G('build-a-story', 'Build a Story Together', 'creative', '🪄', 'Write a story one sentence at a time.', 10, { popularity: 64 }),
@@ -91,11 +92,11 @@ export const GAMES = [
   G('guess-my-choice', 'Guess My Choice', 'mystery', '🎯', 'Predict which option your partner secretly picked.', 6, { popularity: 62 }),
   G('secret-word', 'Secret Word', 'mystery', '🤫', 'Get your partner to say the secret word.', 8, { popularity: 58 }),
   G('hidden-object', 'Hidden Object', 'mystery', '🧸', 'Hide and seek inside a cozy illustrated room.', 8, { popularity: 56 }),
-  G('mystery-box', 'Mystery Box', 'mystery', '🎁', 'Open boxes for surprises, rewards and challenges.', 5, { isNew: true, popularity: 70 }),
+  G('mystery-box', 'Mystery Box', 'mystery', '🎁', 'Open boxes for surprises, rewards and challenges.', 5, { popularity: 70 }),
   G('two-truths-and-a-lie', 'Two Truths and a Lie', 'mystery', '🤥', 'Spot the lie among three statements.', 8, { popularity: 76 }),
 
   // DATE NIGHT ZONE
-  G('date-spinner', 'Virtual Date Spinner', 'date', '🎡', 'Spin the wheel for a surprise virtual date idea.', 5, { isNew: true, popularity: 78 }),
+  G('date-spinner', 'Virtual Date Spinner', 'date', '🎡', 'Spin the wheel for a surprise virtual date idea.', 5, { popularity: 78 }),
   G('dream-date', 'Plan Our Dream Date', 'date', '🌹', 'Design your perfect date together, step by step.', 10, { popularity: 69 }),
   G('conversation-cards', 'Conversation Cards', 'date', '💬', 'Deep, funny and cozy prompts for long talks.', 15, { popularity: 73 }),
   G('dream-vacation', 'Dream Vacation Builder', 'date', '🏝️', 'Build your dream trip and compare picks.', 10, { popularity: 65 }),
@@ -109,6 +110,18 @@ export const GAMES = [
   G('dots-and-boxes', 'Dots and Boxes', 'board', '⬜', 'Draw lines, close boxes, claim the board.', 8, { popularity: 63 }),
   G('battleship', 'Battleship', 'board', '🚢', 'Hide your fleet and hunt your partner\'s ships.', 15, { popularity: 75 }),
   G('four-in-a-row', 'Four in a Row', 'board', '🟡', 'A bigger-board twist on connecting four.', 8, { popularity: 60 }),
+
+  // FUNNY ZONE
+  G('love-libs', 'Love Libs', 'funny', '📝', 'Fill in silly words blind — then read the ridiculous love story you wrote together.', 8, { isNew: true, featured: true, popularity: 90 }),
+  G('most-likely-to', 'Who\'s Most Likely To…', 'funny', '👉', 'Point at who\'s more likely to trip over nothing. Do you agree?', 6, { isNew: true, popularity: 89 }),
+  G('balloon-pop', 'Balloon Pop', 'funny', '🎈', 'Take turns pumping the balloon. Whoever pops it does a silly forfeit!', 4, { isNew: true, featured: true, popularity: 88 }),
+  G('hot-potato', 'Hot Potato', 'funny', '🥔', 'Tap the right emoji to toss the potato before it explodes!', 3, { isNew: true, popularity: 87 }),
+  G('tug-of-war', 'Tug of War', 'funny', '🪢', 'Tap like crazy to pull the rope over your line.', 2, { isNew: true, popularity: 84 }),
+  G('bluff-battle', 'Bluff Battle', 'funny', '🎭', 'Weird true facts with a blank. Write a fake answer that fools your partner.', 8, { isNew: true, popularity: 83 }),
+  G('silly-excuses', 'Silly Excuses', 'funny', '🙊', '"Why is there a goat in the living room?" Best excuse wins.', 6, { isNew: true, popularity: 82 }),
+  G('pickup-lines', 'Cheesy Pickup Lines', 'funny', '🧀', 'Write the cheesiest pickup line about a potato. Rate each other\'s.', 6, { isNew: true, popularity: 81 }),
+  G('caption-this', 'Caption This', 'funny', '💬', 'A penguin in a top hat sipping coffee… Write the funniest caption.', 6, { isNew: true, popularity: 80 }),
+  G('copycat-zoo', 'Copycat Zoo', 'funny', '🐸', 'Repeat the growing chain of animal noises, then add one. Don\'t forget!', 5, { isNew: true, popularity: 79 }),
 ];
 
 export const GAME_MAP = Object.fromEntries(GAMES.map((g) => [g.id, g]));
@@ -173,5 +186,20 @@ for (const [id, extra] of Object.entries({
   'draw-and-guess': { rules: ['The artist picks one of three words and draws it.', 'Your partner guesses — the drawing appears live.', 'Faster guesses earn more ⭐ for your team.', 'A letter hint appears after 40 seconds.'], opts: [seg('perPlayer', 'Turns each', [1, 2, 3])] },
   'finish-my-drawing': { rules: ['One player starts a secret doodle (35 seconds).', 'The other finishes it — without knowing what it is!', 'Then the prompt is revealed and you both rate it.', 'Build a gallery of masterpieces together.'], opts: [seg('rounds', 'Drawings', [2, 4])] },
   'describe-and-draw': { rules: ['The describer sees a secret picture of shapes.', 'They type instructions; the partner draws live.', 'Compare side by side when you\'re done.', 'The describer awards up to 3 ⭐ for your team.'], opts: [seg('perPlayer', 'Turns each', [1, 2, 3])] },
+})) Object.assign(GAME_MAP[id], { live: true }, extra);
+LIVE_GAMES.splice(0, LIVE_GAMES.length, ...GAMES.filter((g) => g.live));
+
+// ---- Funny Zone (batch 5) ----
+for (const [id, extra] of Object.entries({
+  'love-libs': { rules: ['You each get blanks to fill — a thing, an animal, a silly sound…', 'You can\'t see the story while you write!', 'Then the full story is revealed with your words in it.', 'Rate how hard you laughed — fill the giggle meter together.'], opts: [seg('stories', 'Stories', [2, 3, 4])] },
+  'most-likely-to': { rules: ['A silly "who\'s most likely to…" pops up.', 'You both secretly point: me or my partner?', 'Answers reveal together — do you agree?', 'See who collects the most votes by the end!'], opts: [seg('count', 'Questions', [8, 12, 16])] },
+  'balloon-pop': { rules: ['Take turns pumping the balloon 1, 2 or 3 times.', 'It pops at a secret moment — could be any pump!', 'Whoever pops it loses the round and does a silly forfeit.', 'First to the target wins.'], opts: [seg('target', 'First to', [2, 3, 4])] },
+  'hot-potato': { rules: ['The potato has a secret fuse.', 'To toss it, tap the emoji you\'re shown.', 'Wrong tap? You fumble for a second!', 'Holding it when it explodes loses the round.'], opts: [seg('target', 'First to', [2, 3, 5])] },
+  'tug-of-war': { rules: ['Wait for GO, then tap as fast as you can.', 'Pull the rope past your line to win the round.', 'If time runs out, whoever\'s side the rope is on wins.', 'Best of three (taps are speed-checked by the server).'] },
+  'bluff-battle': { rules: ['A weird TRUE fact appears with a blank.', 'Write a fake answer convincing enough to fool your partner.', 'Then pick: which one is the real answer?', 'Find the truth +2 · fool your partner +1.'], opts: [seg('count', 'Facts', [4, 6, 8])] },
+  'silly-excuses': { rules: ['You both get the same silly situation.', 'Write your best excuse (75 seconds).', 'Rate your partner\'s excuse: 😐 1 · 😂 2 · 🤣 3.', 'Most laughs wins!'], opts: [seg('rounds', 'Rounds', [3, 5, 7])] },
+  'pickup-lines': { rules: ['You both get the same ridiculous topic.', 'Write the cheesiest pickup line you can.', 'Rate your partner\'s line: 😐 1 · 😂 2 · 🤣 3.', 'Cheesiest total wins the 🧀 crown.'], opts: [seg('rounds', 'Rounds', [3, 5, 7])] },
+  'caption-this': { rules: ['A silly scene appears.', 'Write the funniest caption you can.', 'Rate your partner\'s caption: 😐 1 · 😂 2 · 🤣 3.', 'Most laughs wins!'], opts: [seg('rounds', 'Rounds', [3, 5, 7])] },
+  'copycat-zoo': { rules: ['Watch the chain of animals (with their noises!).', 'Copy it in the same order, then add one more.', 'Your partner copies the longer chain — and so on.', 'A wrong tap (or too slow) loses the round. Best of three.'], opts: [seg('pads', 'Animals', [4, 6])] },
 })) Object.assign(GAME_MAP[id], { live: true }, extra);
 LIVE_GAMES.splice(0, LIVE_GAMES.length, ...GAMES.filter((g) => g.live));

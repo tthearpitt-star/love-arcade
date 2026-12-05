@@ -14,6 +14,7 @@ import { pongUI, snakeUI, whackUI, tapUI, drawGuessUI, finishUI, describeUI } fr
 import { quizUI, findUI, chainUI, secretWordUI, mysteryBoxUI, storyUI } from './brain.js';
 import { chessUI, checkersUI, dotsUI, battleshipUI, ludoUI } from './boards.js';
 import { choiceUI, predictUI, authorUI, twoTruthsUI, cardUI, complimentUI, dailyUI, spinnerUI } from './kits.js';
+import { loveLibsUI, mostLikelyUI, balloonUI, hotPotatoUI, tugUI, bluffUI, rateUI, copycatUI } from './funny.js';
 
 export const RENDERERS = {
   'tic-tac-toe': ticTacToe,
@@ -64,4 +65,14 @@ export const RENDERERS = {
   'draw-and-guess': drawGuessUI(),
   'finish-my-drawing': finishUI(),
   'describe-and-draw': describeUI(),
+  'love-libs': loveLibsUI(),
+  'most-likely-to': mostLikelyUI(),
+  'balloon-pop': balloonUI(),
+  'hot-potato': hotPotatoUI(),
+  'tug-of-war': tugUI(),
+  'bluff-battle': bluffUI(),
+  'silly-excuses': rateUI('excuse'),
+  'pickup-lines': rateUI('pickup'),
+  'caption-this': rateUI('caption'),
+  'copycat-zoo': copycatUI(),
 };

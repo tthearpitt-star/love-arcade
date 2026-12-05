@@ -135,6 +135,7 @@ export async function awardMatch(userId, { gameId, outcome, highlights = {} }) {
     'creative-duo': (stats.customCards || 0) >= 3,
     'game-master': LAUNCH_GAMES.every((id) => played(id)),
     'love-birds': (stats.categories.love || 0) >= 5,
+    'giggle-twins': (stats.categories.funny || 0) >= 5,
     'soulmates': (highlights.syncPct || 0) >= 80,
     'mind-reader': !!highlights.predictorPerfect,
     'lightning': highlights.reactionMs > 0 && highlights.reactionMs < 250,

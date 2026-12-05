@@ -4,6 +4,7 @@ import { store } from '../lib/store.js';
 import { avatarEl, empty, errorState } from '../lib/ui.js';
 import { GAMES, GAME_MAP, CATEGORIES } from '../shared/catalog.js';
 import { gameCard, sectionTitle, progressBar } from './components.js';
+import { installCard } from '../lib/pwa.js';
 
 export default async function home(ctx) {
   const root = h('div.page');
@@ -38,6 +39,12 @@ function render(d) {
         h('div.stat', h('b', `Lv ${p.level}`), h('span', 'Level')),
         h('div.stat', h('b', `🪙 ${p.coins}`), h('span', 'Coins')),
         h('div.stat', h('b', `🔥 ${p.streakDays}`), h('span', 'Day streak')))),
+
+    installCard(),
+    h('a.promo-card', { href: '/games?category=funny' },
+      h('span.promo-em', { 'aria-hidden': 'true' }, '🤪'),
+      h('div.grow', h('span.new-tag', 'NEW'), h('b', ' Funny Zone is open!'), h('div.tiny', 'Love Libs, Balloon Pop, Hot Potato, Tug of War + 6 more silly games.')),
+      h('span.promo-go', { 'aria-hidden': 'true' }, '→')),
 
     h('div.action-grid', { style: { marginTop: '16px' } },
       action('/room/create', '💌', 'CREATE PRIVATE ROOM', 'Invite your person', 'var(--pink-t)'),

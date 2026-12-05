@@ -39,6 +39,7 @@ export const ACHIEVEMENTS = [
   { id: 'creative-duo', name: 'Creative Duo', icon: '🎨', description: 'Write 3 custom Truth or Dare cards.', xp: 80, coins: 30 },
   { id: 'game-master', name: 'Game Master', icon: '🏆', description: 'Play all 10 launch games.', xp: 250, coins: 100 },
   { id: 'love-birds', name: 'Love Birds', icon: '🕊️', description: 'Finish 5 Love Zone games.', xp: 100, coins: 40 },
+  { id: 'giggle-twins', name: 'Giggle Twins', icon: '🤪', description: 'Finish 5 Funny Zone games.', xp: 100, coins: 40 },
   { id: 'soulmates', name: 'Soulmates', icon: '💞', description: 'Score 80%+ sync in Would You Rather.', xp: 80, coins: 30 },
   { id: 'mind-reader', name: 'Mind Reader', icon: '🔮', description: 'Predict all 5 answers in Who Knows Whom Better.', xp: 80, coins: 30 },
   { id: 'lightning', name: 'Lightning Fingers', icon: '⚡', description: 'React in under 250ms in Reaction Race.', xp: 60, coins: 25 },

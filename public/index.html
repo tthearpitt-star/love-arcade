@@ -2,20 +2,32 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>LOVE ARCADE — Two Players. Endless Fun. One Little Universe.</title>
   <meta name="description" content="A cozy multiplayer arcade for two. Create a private room, invite your favourite person and play Truth or Dare, Connect Four, Memory Match and more — in real time." />
-  <meta name="theme-color" content="#FDE6EF" />
+  <meta name="theme-color" content="#FFF4E8" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Love Arcade" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="format-detection" content="telephone=no" />
   <meta property="og:title" content="LOVE ARCADE 💗" />
   <meta property="og:description" content="Two Players. Endless Fun. One Little Universe." />
   <meta property="og:image" content="/img/og.svg" />
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/img/icon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/app.css" />
   <script type="module" src="/js/main.js"></script>
+  <link rel="modulepreload" href="/js/lib/dom.js" />
+  <link rel="modulepreload" href="/js/lib/store.js" />
+  <link rel="modulepreload" href="/js/lib/api.js" />
+  <link rel="modulepreload" href="/js/lib/ui.js" />
+  <link rel="modulepreload" href="/js/lib/pwa.js" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>

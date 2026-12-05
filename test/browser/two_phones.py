@@ -17,7 +17,7 @@ def attach(page, name):
 
 OVERFLOW_JS = """() => { const W = document.documentElement.clientWidth; const out = [];
   for (const el of document.querySelectorAll('body *')) { const r = el.getBoundingClientRect();
-    if (r.width && (r.right > W + 1 || r.left < -1) && !el.closest('.scroller, .chips, .quick-reacts, .tabs, .fx-layer, .toasts, .chat-panel:not(.open)')) out.push(el.tagName + '.' + el.className + ' ' + Math.round(r.left) + '..' + Math.round(r.right)); }
+    if (r.width && (r.right > W + 1 || r.left < -1) && !el.closest('.skip-link, .scroller, .chips, .quick-reacts, .tabs, .fx-layer, .toasts, .chat-panel:not(.open)')) out.push(el.tagName + '.' + el.className + ' ' + Math.round(r.left) + '..' + Math.round(r.right)); }
   return { W, scrollW: document.documentElement.scrollWidth, out: out.slice(0, 5) }; }"""
 overflows = []
 

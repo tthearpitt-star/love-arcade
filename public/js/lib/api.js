@@ -2,7 +2,26 @@ export class ApiError extends Error {
   constructor(message, status, code) { super(message); this.status = status; this.code = code; }
 }
 
+// The free server naps when idle; if a request is slow, say so instead of looking frozen.
+let pending = 0, slowTimer = 0;
+function wakeBanner(show) {
+  let el = document.getElementById('wake');
+  if (!show) { if (el) { el.classList.add('out'); setTimeout(() => el.remove(), 300); } return; }
+  if (el) return;
+  el = document.createElement('div');
+  el.id = 'wake'; el.className = 'wake-banner'; el.setAttribute('role', 'status');
+  el.innerHTML = '<span class="wake-cup">☕</span><span><b>Waking up the arcade…</b><br><small>Our little server naps when nobody\'s playing. Up to a minute!</small></span>';
+  document.body.append(el);
+}
+const slowStart = () => { if (++pending === 1) slowTimer = setTimeout(() => wakeBanner(true), 2500); };
+const slowEnd = () => { if (--pending <= 0) { pending = 0; clearTimeout(slowTimer); wakeBanner(false); } };
+
 export async function api(path, { method = 'GET', body } = {}) {
+  slowStart();
+  try { return await request(path, method, body); } finally { slowEnd(); }
+}
+
+async function request(path, method, body) {
   let res;
   try {
     res = await fetch(path, {

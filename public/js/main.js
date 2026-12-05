@@ -5,6 +5,7 @@ import { post, get } from './lib/api.js';
 import { toast, avatarEl, modal } from './lib/ui.js';
 import { logoMark } from './lib/art.js';
 import { timeAgo } from './lib/dom.js';
+import { registerServiceWorker } from './lib/pwa.js';
 
 const VIEWS = {
   landing: () => import('./views/landing.js'),
@@ -204,5 +205,6 @@ function notFound() {
 
 // ---------------- boot ----------------
 store.subscribe(() => {});
+registerServiceWorker();
 await store.refresh();
 render();

@@ -30,6 +30,7 @@ export async function library(ctx) {
     put(chips, 
       h('button.chip', { 'aria-pressed': String(state.cat === 'all'), onclick: () => { state.cat = 'all'; update(); } }, '🌈 All'),
       ...CATEGORIES.map((c) => h('button.chip', { 'aria-pressed': String(state.cat === c.id), onclick: () => { state.cat = c.id; update(); } }, `${c.emoji} ${c.name}`)));
+    requestAnimationFrame(() => { const on = chips.querySelector('[aria-pressed="true"]'); if (on) chips.scrollTo({ left: chips.scrollLeft + on.getBoundingClientRect().left - chips.getBoundingClientRect().left - (chips.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' }); });
   }
 
   function renderSections() {
@@ -41,7 +42,7 @@ export async function library(ctx) {
       sectionTitle('✨ Featured'), h('div.scroller', GAMES.filter((g) => g.featured).map((g) => gameCard(g))),
       favs.length ? [sectionTitle('💗 Your favourites'), h('div.scroller', favs.map((g) => gameCard(g)))] : null,
       rec.length ? [sectionTitle('🕹️ Recently played'), h('div.scroller', rec.map((g) => gameCard(g)))] : null,
-      sectionTitle('🆕 New & upcoming'), h('div.scroller', GAMES.filter((g) => g.isNew).map((g) => gameCard(g))),
+      sectionTitle('🆕 New: Funny Zone 🤪'), h('div.scroller', GAMES.filter((g) => g.isNew).map((g) => gameCard(g))),
     ]);
   }
 
@@ -77,7 +78,7 @@ export async function library(ctx) {
   sort.addEventListener('change', () => { state.sort = sort.value; renderResults(); });
 
   page.append(
-    h('div.page-head', h('h1', 'Game library'), h('p.muted', GAMES.every((g) => g.live) ? `${GAMES.length} games across 7 zones — every one playable with your person 💗` : `${GAMES.filter((g) => g.live).length} games ready to play · ${GAMES.length} in the arcade`)),
+    h('div.page-head', h('h1', 'Game library'), h('p.muted', GAMES.every((g) => g.live) ? `${GAMES.length} games across ${CATEGORIES.length} zones — every one playable with your person 💗` : `${GAMES.filter((g) => g.live).length} games ready to play · ${GAMES.length} in the arcade`)),
     h('div.toolbar', h('div.search', icon('search'), search), sort),
     chips, sections, results);
   update();

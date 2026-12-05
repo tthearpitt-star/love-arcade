@@ -34,10 +34,10 @@ with sync_playwright() as p:
     expect(A.locator(".players")).to_contain_text("Robin")
     B.goto(BASE + "/home"); expect(B).to_have_url(re.compile("/room/"))  # guests are kept in their room
     B.get_by_label("Room menu").click(); B.get_by_role("button", name=re.compile("Save my progress")).click()
-    B.locator(".modal input[type=email]").fill(CREDS["email"].replace("alex", "robin")); B.locator(".modal input[type=password]").fill("robinpass1")
+    B.locator(".modal input[type=email]").fill(f"robin{CREDS['run']}@example.com"); B.locator(".modal input[type=password]").fill("robinpass1")
     B.wait_for_timeout(300); B.screenshot(path=f"{OUT}/46-guest-upgrade.png")
     B.locator(".modal").get_by_role("button", name="Create account").click()
-    expect(B.locator(".toast")).to_contain_text("Account created", timeout=5000)
+    expect(B.locator(".toast.success").last).to_contain_text("Account created", timeout=5000)
     B.goto(BASE + "/home"); expect(B.get_by_role("heading", name=re.compile("Welcome back, Robin"))).to_be_visible()
     B.wait_for_timeout(400); B.screenshot(path=f"{OUT}/47-upgraded-home.png")
     print(json.dumps({"errors": errors}))

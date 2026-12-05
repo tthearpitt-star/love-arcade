@@ -40,7 +40,7 @@ A real-time multiplayer arcade for couples. One person creates a private room an
 
 ---
 
-## All 48 games are playable
+## All 58 games are playable
 
 Every game runs on the server. It enforces the rules, keeps hidden information hidden, and handles results, rematches, XP and reconnecting.
 
@@ -53,15 +53,17 @@ Every game runs on the server. It enforces the rules, keeps hidden information h
 | 🔮 **Mystery** | Mystery Question · Guess My Choice · Secret Word · Hidden Object · Mystery Box · Two Truths and a Lie |
 | 🌙 **Date Night** | Virtual Date Spinner · Plan Our Dream Date · Conversation Cards · Dream Vacation Builder · Daily Couple Challenge · Compliment Challenge |
 | 🎲 **Board** | Chess (full rules; move generator verified with perft) · Checkers · Ludo · Dots and Boxes · Battleship · Four in a Row |
+| 🤪 **Funny** *(new)* | Love Libs (fill blanks blind, read the silly love story) · Who's Most Likely To… · Balloon Pop (push your luck + silly forfeits) · Hot Potato (secret fuse) · Tug of War · Bluff Battle (weird true facts vs. your fake answers) · Silly Excuses · Cheesy Pickup Lines · Caption This · Copycat Zoo (two-player Simon with animal noises) |
 
 ### Everything else
 - **Accounts:** sign up, log in, log out, forgot/reset password, profile with username, avatar and bio, change password, delete account.
 - **Guests:** join from a link or a code with a nickname and avatar. A guest's session is scoped to **one room**, and a guest can turn into a full account with one tap ("Save my progress"), keeping their XP.
 - **Rooms:** codes like `LA-7KQ2`, secure invite tokens (hashed in the DB), expiry, link regeneration, exactly two players, host can remove a guest, reconnect without losing the seat, and a "partner disconnected / is back" status.
 - **Chat:** live messages, tap-to-react emoji, floating quick reactions on both screens, typing indicator, 300-character limit, flood and duplicate protection, report and block.
-- **Progression:** XP and levels, coins, 12 achievements, a daily challenge, day streaks, notifications and match history. The **cosmetics shop** sells accessories, frames and themes only, so nothing is pay-to-win.
-- **Library:** search, category filters, sorting, featured, new, recently played and favourites. The in-room game picker has zone tabs.
-- **Feel:** a pastel design system, hand-drawn SVG art for every game, a tiny synthesised sound kit, haptics, confetti, `prefers-reduced-motion` support, keyboard focus styles and mobile-first layouts (bottom nav on phones, sidebar and docked chat on desktop).
+- **Progression:** XP and levels, coins, 13 achievements, a daily challenge, day streaks, notifications and match history. The **cosmetics shop** sells accessories, frames and themes only, so nothing is pay-to-win.
+- **Library:** search, category filters, sorting, featured, new, recently played and favourites. The in-room game picker has zone tabs, a ✨ New tab and a 🎲 Surprise me button.
+- **Feel:** a pastel design system, hand-drawn SVG art for every game, a tiny synthesised sound kit (pops, booms, boings and six animal noises — no audio files), haptics, confetti, `prefers-reduced-motion` support, keyboard focus styles and mobile-first layouts (bottom nav on phones, sidebar and docked chat on desktop).
+- **Phone-first:** installable app (manifest, PNG + maskable icons, iOS home-screen support, "Install" card), a service worker that precaches the whole app as one versioned snapshot so it opens instantly even while the free server wakes up (with a friendly "waking up" note and an "update ready" prompt after deploys), the screen stays awake during games, chat and reactions move into the header in-game so nothing covers the board, a Ready/Start dock in the lobby, a keyboard-safe chat sheet, no double-tap zoom delay and no pull-to-refresh mid-game.
 
 ---
 
@@ -104,7 +106,7 @@ Browser (vanilla ES modules, no build step)          Node 22 server (one process
 │ RoomSocket (auto-reconnect, action acks) │◀──────▶│ WebSocket hub: presence, chat, reactions   │
 └──────────────────────────────────────────┘   WSS  │ Game engine: WAITING→READY→STARTING→       │
                                                     │   PLAYING→COMPLETED→REMATCH                │
-                                                    │ 10 game modules (pure rules, no I/O)       │
+                                                    │ 58 game modules (pure rules, no I/O)       │
                                                     │ Progress: XP, coins, achievements          │
                                                     └──────────────┬────────────────────────────┘
                                                                    │ portable SQL
@@ -151,10 +153,10 @@ npm test                 # game rules + full two-player multiplayer + account fl
 DATABASE_URL=postgres://... npm test   # same suite against Postgres
 ```
 
-- `test/games.test.js`, `kits.test.js`, `boards.test.js`, `brain.test.js`, `realtime.test.js`: rules for every game. They cover win/draw detection, hidden information never leaking, anti-cheat timing and tap-rate limits, consent-gated decks, chess perft, checkers multi-jumps, Battleship secrecy, Pong physics and drawing permissions.
+- `test/games.test.js`, `kits.test.js`, `boards.test.js`, `brain.test.js`, `realtime.test.js`, `funny.test.js`: rules for every game. They cover win/draw detection, hidden information never leaking, anti-cheat timing and tap-rate limits, consent-gated decks, chess perft, checkers multi-jumps, Battleship secrecy, Pong physics and drawing permissions.
 - `test/multiplayer.test.js`: the **complete acceptance scenario** over real HTTP and WebSocket. Covers register → create room → guest joins from the invite → chat and reactions → Tic Tac Toe → result → same scoreboard on both sides → rematch → reconnect mid-game → third player blocked → expired invite rejected → code brute force rate-limited → room-code collisions.
 - `test/account.test.js`: password reset, guest upgrade, shop (no overspending), favourites, spicy deck only with mutual consent, realtime pause/resume on disconnect, account deletion.
-- `test/browser/*.py`: Playwright runs with **two phones** in Chrome. `two_phones.py` walks through the whole journey, `pages.py` covers profile, shop and guest upgrade, and `smoke_games.py` starts **all 48 games** and plays their first move through the real UI (it checks, for example, that a drawing on one phone appears on the other's canvas). Every step checks for console errors and horizontal overflow.
+- `test/browser/*.py`: Playwright runs with **two phones** in Chrome. `two_phones.py` walks through the whole journey, `pages.py` covers profile, shop and guest upgrade, and `smoke_games.py` starts **all 58 games** and plays their first move through the real UI (it checks, for example, that a drawing on one phone appears on the other's canvas). Every step checks for console errors and for any element poking past the screen edge, and `pwa.py` checks installability, the offline shell, the waking-up note and the update prompt.
 
 ---
 

@@ -10,14 +10,19 @@ import { RENDERERS } from '../games/index.js';
 let pickerCat = null;
 function gamePicker(selected, onPick) {
   const wrap = h('div');
+  const tabs = [{ id: 'new', emoji: '✨', name: 'New' }, { id: 'all', emoji: '🌈', name: 'All' }, ...CATEGORIES];
+  const listFor = (cat) => (cat === 'all' ? LIVE_GAMES : cat === 'new' ? LIVE_GAMES.filter((g) => g.isNew) : LIVE_GAMES.filter((g) => g.category === cat));
   const draw = () => {
-    const cat = pickerCat || (selected ? GAME_MAP[selected].category : 'love');
-    const list = cat === 'all' ? LIVE_GAMES : LIVE_GAMES.filter((g) => g.category === cat);
+    const cat = pickerCat || (selected ? GAME_MAP[selected].category : 'new');
+    const list = listFor(cat);
+    const surprise = h('button.chip.surprise', { onclick: () => { const pool = list.filter((g) => g.id !== selected); const g = pool[Math.floor(Math.random() * pool.length)]; if (g) { haptic(12); onPick(g.id); } } }, '🎲 Surprise me');
     put(wrap,
       h('div.chips', { role: 'tablist', 'aria-label': 'Game zones' },
-        [{ id: 'all', emoji: '🌈', name: 'All' }, ...CATEGORIES].map((c) => h('button.chip', { role: 'tab', 'aria-selected': String(cat === c.id), 'aria-pressed': String(cat === c.id), onclick: () => { pickerCat = c.id; draw(); } }, `${c.emoji} ${c.name.replace(' Zone', '')}`))),
+        tabs.map((c) => h('button.chip', { role: 'tab', 'aria-selected': String(cat === c.id), 'aria-pressed': String(cat === c.id), onclick: () => { pickerCat = c.id; draw(); wrap.querySelector('.chip[aria-pressed="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } }, `${c.emoji} ${c.name.replace(' Zone', '')}`))),
+      h('div.picker-meta', h('span.muted.tiny', `${list.length} game${list.length === 1 ? '' : 's'}`), surprise),
       h('div.lobby-games', list.map((g) => h('button.lobby-game', { 'aria-pressed': String(selected === g.id), onclick: () => onPick(g.id) },
-        h('span.em', { style: { background: CATEGORY_MAP[g.category].tint } }, g.emoji), h('span', h('b', g.name), h('small', `${g.duration} min`))))));
+        h('span.em', { style: { background: CATEGORY_MAP[g.category].tint } }, g.emoji),
+        h('span.nm', h('b', g.name), h('small', `${g.duration} min`, g.isNew ? h('i.new-tag', 'NEW') : null))))));
   };
   draw();
   return wrap;
@@ -42,7 +47,7 @@ export async function create(ctx) {
 }
 
 // Fast games use the whole screen: the floating chat buttons move to the header.
-const IMMERSIVE = new Set(['pong', 'snake-battle', 'whack-a-mole', 'tap-challenge', 'reaction-race', 'draw-and-guess', 'finish-my-drawing', 'describe-and-draw']);
+const IMMERSIVE = new Set(['pong', 'snake-battle', 'whack-a-mole', 'tap-challenge', 'reaction-race', 'draw-and-guess', 'finish-my-drawing', 'describe-and-draw', 'hot-potato', 'tug-of-war', 'copycat-zoo']);
 
 // ======================= /room/:id =======================
 export default async function roomView(ctx) {
@@ -66,6 +71,7 @@ export default async function roomView(ctx) {
     h('a.icon-btn', { href: store.isRegistered ? '/home' : '#', 'aria-label': 'Back to home', onclick: (e) => { if (!store.isRegistered) { e.preventDefault(); toast('Use the menu to leave or save your progress 💗'); } } }, icon('back')),
     codeBtn,
     h('button.icon-btn.share-btn', { 'aria-label': 'Share invitation', onclick: shareInvite }, icon('share')),
+    h('button.icon-btn.top-heart', { 'aria-label': 'Send a quick reaction ❤️', onclick: () => sendBurst('❤️') }, '❤️'),
     h('button.icon-btn.top-chat', { 'aria-label': 'Open chat', onclick: () => toggleChat(true) }, icon('chat')),
     h('div', { style: { marginLeft: 'auto', display: 'flex', gap: '8px', alignItems: 'center' } }, connPill, menuWrap));
   const players = h('section.players', { 'aria-label': 'Players' });
@@ -81,6 +87,7 @@ export default async function roomView(ctx) {
     onStatus: (s) => {
       connPill.className = `pill ${s === 'open' ? 'pill-mint' : 'pill-peach'}`;
       connPill.textContent = s === 'open' ? '● Live' : s === 'reconnecting' ? '◌ Reconnecting…' : s === 'closed' ? '○ Offline' : '◌ Connecting…';
+      connPill.title = connPill.textContent.slice(2);
       if (S.game) S.game.setOnline?.(s === 'open');
     },
     onDenied: (m) => { if (!S.ended) renderGone(m.code === 4410 ? '🌙' : '🔒', m.code === 4410 ? 'Room closed' : 'Can\'t open this room', m.message || 'This room is no longer available.'); },
@@ -160,7 +167,8 @@ export default async function roomView(ctx) {
   function setMatch(match, fromSnapshot = false) {
     const prev = S.match;
     S.match = match;
-    if (!match) { root.classList.remove('immersive'); S.chromeKey = null; destroyGame(); renderStage(); renderPlayers(); return; }
+    root.classList.toggle('inlobby', !match);
+    if (!match) { root.classList.remove('immersive', 'ingame'); wakeLock(false); S.chromeKey = null; destroyGame(); renderStage(); renderPlayers(); return; }
     if (match.status === 'STARTING') { destroyGame(); S.offset = match.serverNow - Date.now(); renderStage(); renderPlayers(); return; }
     S.offset = match.serverNow - Date.now();
     if (!S.game || S.game.matchId !== match.id) { renderStage(); }
@@ -171,6 +179,8 @@ export default async function roomView(ctx) {
     if (match.status === 'COMPLETED' && prev?.status === 'PLAYING' && !fromSnapshot) celebrate(match);
     // Fast games stream ~30 updates/s: only touch the chrome when something visible changed.
     root.classList.toggle('immersive', IMMERSIVE.has(match.gameId) && match.status === 'PLAYING');
+    root.classList.toggle('ingame', ['PLAYING', 'COMPLETED', 'REMATCH'].includes(match.status));
+    wakeLock(match.status === 'PLAYING');
     const chromeKey = JSON.stringify([match.id, match.status, match.paused, v?.turn, v?.done, match.rematch]);
     if (chromeKey !== S.chromeKey) { S.chromeKey = chromeKey; renderPlayers(); updateResult(); }
   }
@@ -524,9 +534,33 @@ export default async function roomView(ctx) {
   }
 
   function drawBadge() {
-    fab.querySelector('.badge-dot')?.remove();
-    if (S.unread) fab.append(h('span.badge-dot', String(Math.min(S.unread, 9))));
+    for (const b of [fab, top.querySelector('.top-chat')]) {
+      b.querySelector('.badge-dot')?.remove();
+      if (S.unread) b.append(h('span.badge-dot', String(Math.min(S.unread, 9))));
+    }
   }
+
+  // Keep the screen awake while a match is running (phones dim mid-game otherwise).
+  let lock = null, wantLock = false;
+  async function wakeLock(on) {
+    wantLock = on;
+    try {
+      if (on && !lock && 'wakeLock' in navigator && document.visibilityState === 'visible') { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); }
+      else if (!on && lock) { const l = lock; lock = null; await l.release(); }
+    } catch { lock = null; }
+  }
+  const onVis = () => { if (document.visibilityState === 'visible' && wantLock) wakeLock(true); };
+  document.addEventListener('visibilitychange', onVis);
+
+  // Keep the chat sheet above the on-screen keyboard (iOS doesn't resize the page).
+  const vv = window.visualViewport;
+  const onViewport = () => {
+    if (!vv) return;
+    const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    chat.panel.style.setProperty('--kb', `${kb > 80 ? kb : 0}px`);
+  };
+  vv?.addEventListener('resize', onViewport); vv?.addEventListener('scroll', onViewport);
+  document.documentElement.classList.add('in-room');
 
   function toggleChat(open) {
     S.chatOpen = open;
@@ -547,6 +581,10 @@ export default async function roomView(ctx) {
 
   return {
     title: 'Room',
-    destroy() { S.ended = true; sock.stop(); destroyGame(); clearTimeout(S.typingTimer); },
+    destroy() {
+      S.ended = true; sock.stop(); destroyGame(); clearTimeout(S.typingTimer); wakeLock(false);
+      document.removeEventListener('visibilitychange', onVis); vv?.removeEventListener('resize', onViewport); vv?.removeEventListener('scroll', onViewport);
+      document.documentElement.classList.remove('in-room');
+    },
   };
 }

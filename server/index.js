@@ -9,6 +9,7 @@ import { getSession } from './auth.js';
 import { hub } from './rooms.js';
 import { router } from './api.js';
 import { send, readJson, serveStatic, clientIp, originAllowed, SECURITY_HEADERS } from './http.js';
+import { serviceWorkerScript } from './sw.js';
 import { HttpError } from './util.js';
 import { rateLimit } from './ratelimit.js';
 
@@ -38,6 +39,11 @@ export async function createServer() {
         return;
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, 'Method not allowed');
+      if (pathname === '/sw.js') {
+        res.writeHead(200, { ...SECURITY_HEADERS, 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/' });
+        res.end(req.method === 'HEAD' ? undefined : serviceWorkerScript(PUBLIC));
+        return;
+      }
       if (serveStatic(req, res, PUBLIC, pathname)) return;
       if (path.extname(pathname)) throw new HttpError(404, 'Not found');
       // SPA fallback: client-side router handles the page.

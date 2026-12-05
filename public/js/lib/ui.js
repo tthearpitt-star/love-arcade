@@ -112,7 +112,51 @@ function tone(freq, dur = 0.09, type = 'sine', gain = 0.06, delay = 0) {
     o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
   } catch {}
 }
+// Pitch slide (animal noises, pumps) and filtered noise (pops, booms).
+function slide(f1, f2, dur = 0.15, type = 'square', gain = 0.05, delay = 0) {
+  if (!prefs.get('sound', true)) return;
+  try {
+    ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+    const t = ctx.currentTime + delay;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+  } catch {}
+}
+function noise(dur = 0.3, gain = 0.2, freq = 1400, delay = 0) {
+  if (!prefs.get('sound', true)) return;
+  try {
+    ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+    const t = ctx.currentTime + delay, len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2;
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = buf; f.type = 'lowpass'; f.frequency.setValueAtTime(freq, t); g.gain.setValueAtTime(gain, t);
+    src.connect(f).connect(g).connect(ctx.destination); src.start(t);
+  } catch {}
+}
+// Wake the audio engine on the first touch (iOS keeps it muted until a gesture).
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, function unlock() {
+  try { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch {}
+  removeEventListener(ev, unlock, true);
+}, true);
+const NOISES = [
+  () => { slide(220, 140, 0.07, 'square', 0.05); slide(240, 150, 0.09, 'square', 0.05, 0.1); }, // frog: rib-bit
+  () => { slide(820, 560, 0.09, 'square', 0.035); slide(950, 620, 0.12, 'square', 0.035, 0.11); }, // chicken: bawk-bawk
+  () => slide(330, 190, 0.22, 'sawtooth', 0.05), // pig: oink
+  () => slide(240, 150, 0.6, 'sawtooth', 0.045), // cow: moooo
+  () => { slide(560, 380, 0.12, 'square', 0.04); slide(560, 380, 0.12, 'square', 0.04, 0.16); }, // duck: quack quack
+  () => { slide(380, 160, 0.11, 'sawtooth', 0.06); noise(0.06, 0.05, 900); }, // dog: woof
+];
 export const sfx = {
+  pump: (level = 0) => slide(300 + level * 40, 520 + level * 50, 0.16, 'triangle', 0.05),
+  pop: () => { noise(0.35, 0.35, 2600); slide(900, 120, 0.2, 'square', 0.04); },
+  boom: () => { noise(0.9, 0.45, 700); slide(160, 40, 0.7, 'sawtooth', 0.07); },
+  boing: () => slide(180, 720, 0.25, 'sine', 0.07),
+  whoosh: () => noise(0.25, 0.08, 3200),
+  giggle: () => [880, 1046, 932, 1175, 1046].forEach((f, i) => tone(f, 0.07, 'sine', 0.04, i * 0.07)),
+  animal: (i) => NOISES[i % NOISES.length](),
   tap: () => tone(660, 0.06, 'triangle', 0.05),
   move: () => tone(520, 0.08, 'sine', 0.06),
   turn: () => { tone(740, 0.08, 'sine', 0.05); tone(990, 0.1, 'sine', 0.05, 0.08); },
@@ -123,7 +167,7 @@ export const sfx = {
   go: () => tone(1046, 0.12, 'square', 0.05),
   tick: () => tone(1200, 0.03, 'square', 0.02),
 };
-export function haptic(ms = 12) { if (prefs.get('haptics', true)) try { navigator.vibrate?.(ms); } catch {} }
+export function haptic(ms = 12) { if (prefs.get('haptics', true)) try { navigator.vibrate?.(ms); } catch {} } // ms or a pattern array
 
 // ---------- share / copy ----------
 export async function copyText(text, label = 'Copied!') {
