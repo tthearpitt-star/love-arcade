@@ -23,7 +23,7 @@ export const quizUI = (kind) => (ctx) => {
         v.phase === 'guess' && v.stage < v.stages - 1 ? h('p.tiny.muted', { style: { fontWeight: 800, marginTop: '8px' } }, 'Answer early for more points — another clue is coming…') : null);
       if (kind === 'picture') {
         const scale = [9, 5, 2.6, 1][v.stage] ?? 1;
-        put(stage, h('div', { 'data-clip': '', style: { width: 'min(100%, 260px)', aspectRatio: '1', margin: '6px auto', borderRadius: '28px', overflow: 'hidden', background: 'var(--cream)', display: 'grid', placeItems: 'center', boxShadow: 'var(--shadow)' } },
+        put(stage, h('div', { 'data-clip': '', style: { width: 'min(100%, 260px, 26dvh)', aspectRatio: '1', margin: '6px auto', borderRadius: '28px', overflow: 'hidden', background: 'var(--cream)', display: 'grid', placeItems: 'center', boxShadow: 'var(--shadow)' } },
           h('div', { role: 'img', 'aria-label': 'Zoomed-in mystery picture', style: { fontSize: '130px', lineHeight: 1, transform: `scale(${scale})`, transformOrigin: `${v.origin[0]}% ${v.origin[1]}%`, transition: 'transform .8s var(--ease)' } }, v.emoji)),
           h('p.tiny.muted', { style: { fontWeight: 800 } }, v.phase === 'guess' ? 'Zooming out… answer early for more points!' : ''));
       }
@@ -63,13 +63,13 @@ export const findUI = (kind) => (ctx) => {
       if (lastFound >= 0 && nf > lastFound && !Object.values(v.found).slice(-1).includes(ctx.meIdx)) ctx.sfx.move();
       lastFound = nf;
       top.set(v.done ? 'Final scores!' : v.phase === 'play' ? `Round ${v.round}/${v.rounds} · ${v.theme} · ${nf}/${v.total} found` : 'Round over!', v.phase === 'play');
-      const grid = (cells, interactive) => h('div.find-grid', { style: { gridTemplateColumns: `repeat(${v.cols}, 1fr)` } }, cells.map((c, i) => cellEl(c, i, { interactive: interactive && v.phase === 'play', found: interactive ? v.found[i] : undefined, missed: interactive && v.missed.includes(i) })));
+      const grid = (cells, interactive) => h('div.find-grid', { style: { gridTemplateColumns: `repeat(${v.cols}, 1fr)`, '--ratio': String(v.cols / Math.ceil(cells.length / v.cols)) } }, cells.map((c, i) => cellEl(c, i, { interactive: interactive && v.phase === 'play', found: interactive ? v.found[i] : undefined, missed: interactive && v.missed.includes(i) })));
       const kids = [scoreLine(ctx, v.scores, 'found')];
       if (kind === 'hidden') {
         kids.push(h('div.row.wrap', { style: { justifyContent: 'center', gap: '6px', marginBottom: '10px' } }, v.wanted.map((w) => h('span.pill', { style: { fontSize: '1.3rem', background: w.by === null ? '#fff' : w.by === ctx.meIdx ? 'var(--mint-t)' : 'var(--pink-t)', textDecoration: w.by !== null ? 'line-through' : 'none' } }, w.emoji))),
           h('p.tiny.muted.center', { style: { fontWeight: 700, marginTop: '-4px' } }, 'Find these hidden items first! Wrong taps freeze you for a second.'), grid(v.cells, true));
       } else {
-        kids.push(h('p.tiny.muted.center', { style: { fontWeight: 700 } }, 'Spot the 5 differences in the bottom picture!'), h('div', { class: 'find-ref' }, grid(v.left, false)), h('div', { style: { height: '8px' } }), grid(v.cells, true));
+        kids.push(h('p.tiny.muted.center', { style: { fontWeight: 700 } }, 'Spot the 5 differences in the bottom picture!'), h('div.find-pair', h('div', { class: 'find-ref' }, grid(v.left, false)), h('div', { style: { height: '8px' } }), grid(v.cells, true)));
       }
       if (v.phase === 'reveal') kids.push(h('div.answer-banner', v.missed.length ? `${v.missed.length} left unfound (dashed)` : 'All found! ✨'), nextButton(act, v));
       put(body, ...kids);

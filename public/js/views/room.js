@@ -2,7 +2,7 @@ import { h, icon, clear, clock, put, append } from '../lib/dom.js';
 import { get, post } from '../lib/api.js';
 import { store, prefs } from '../lib/store.js';
 import { RoomSocket } from '../lib/socket.js';
-import { toast, modal, confirmDialog, avatarEl, burst, confetti, sfx, haptic, copyText, shareLink, busy, empty } from '../lib/ui.js';
+import { toast, modal, confirmDialog, avatarEl, burst, confetti, sfx, haptic, copyText, shareLink, busy, empty, isLite, applyLite } from '../lib/ui.js';
 import { LIVE_GAMES, GAME_MAP, CATEGORY_MAP, CATEGORIES } from '../shared/catalog.js';
 import { RENDERERS } from '../games/index.js';
 
@@ -22,7 +22,7 @@ function gamePicker(selected, onPick) {
       h('div.picker-meta', h('span.muted.tiny', `${list.length} game${list.length === 1 ? '' : 's'}`), surprise),
       h('div.lobby-games', list.map((g) => h('button.lobby-game', { 'aria-pressed': String(selected === g.id), onclick: () => onPick(g.id) },
         h('span.em', { style: { background: CATEGORY_MAP[g.category].tint } }, g.emoji),
-        h('span.nm', h('b', g.name), h('small', `${g.duration} min`, g.isNew ? h('i.new-tag', 'NEW') : null))))));
+        h('span.nm', h('b', g.name), h('small', `${g.duration} min`, g.adult ? h('i.new-tag.adult-tag', '18+') : g.isNew ? h('i.new-tag', 'NEW') : null))))));
   };
   draw();
   return wrap;
@@ -258,6 +258,9 @@ export default async function roomView(ctx) {
             h('div.side', avatarEl(mem?.avatar, 44), h('span.num', String(res.scores[i])), h('span.tiny', names[i]))];
         })),
       board ? h('div.series', `Series: ${names[0]} ${board.wins[m.players[0]] || 0} · ${names[1]} ${board.wins[m.players[1]] || 0}${board.draws ? ` · ${board.draws} draws` : ''}`) : null,
+      res.forfeit ? h('div.forfeit-card', { class: res.forfeit.wild ? 'wild' : '' },
+        h('div.kind', res.forfeit.together ? (res.forfeit.wild ? '🔥 Celebrate together' : '🎉 Celebrate together') : res.forfeit.loserId === myId ? (res.forfeit.wild ? '😈 Your forfeit' : '🤡 Your forfeit') : `${res.forfeit.wild ? '😈' : '🤡'} ${names[m.players.indexOf(res.forfeit.loserId)]}'s forfeit`),
+        h('div.ff-text', res.forfeit.text)) : null,
       S.game.rewardEl || null,
       h('div.result-actions', rematchBtn, lobbyBtn),
       theyRequested && !iRequested ? h('p.tiny.muted', { style: { marginTop: '8px', fontWeight: 800 } }, `${partner()?.username} wants a rematch!`) : null));
@@ -303,10 +306,11 @@ export default async function roomView(ctx) {
       gamePicker(sel, (id) => { if (sel !== id) { send({ t: 'select', gameId: id }); sfx.tap(); } })));
     if (sel) parts.push(optionsPanel(sel));
     const ready = !!mine?.ready;
-    const canStart = r.status === 'READY';
+    const adultBlocked = sel && GAME_MAP[sel].adult && !(r.lobby.consent.wild?.me && r.lobby.consent.wild?.partner);
+    const canStart = r.status === 'READY' && !adultBlocked;
     parts.push(h('div.ready-bar',
       h('button.btn', { class: ready ? 'btn-mint' : 'btn-primary', disabled: !sel, onclick: () => { send({ t: 'ready', ready: !ready }); sfx.tap(); haptic(); } }, ready ? '✓ I\'m ready' : 'Ready up'),
-      h('button.btn.btn-dark', { disabled: !canStart, onclick: () => send({ t: 'start' }) }, canStart ? '▶ Start game' : !both ? 'Waiting for partner' : !sel ? 'Pick a game' : 'Both must be ready')));
+      h('button.btn.btn-dark', { disabled: !canStart, onclick: () => send({ t: 'start' }) }, canStart ? '▶ Start game' : !both ? 'Waiting for partner' : !sel ? 'Pick a game' : adultBlocked ? '🔞 Both opt in first' : 'Both must be ready')));
     put(stage, ...parts);
   }
 
@@ -323,24 +327,31 @@ export default async function roomView(ctx) {
     if (gameId === 'memory-match') rows.push(seg('Pairs', 'pairs', [8, 10, 12], o.pairs));
     if (gameId === 'word-scramble') rows.push(seg('Words', 'count', [4, 6, 8], o.count));
     if (gameId === 'emoji-riddles') rows.push(seg('Riddles', 'count', [5, 8, 10], o.count), seg('Mode', 'timed', [false, true], o.timed, (v) => (v ? '⏱ Timed' : 'Relaxed')));
+    const AGE_TEXT = {
+      spicy: ['🌶️ Spicy 18+ cards', 'These flirty cards are for consenting adults only. They appear only if you BOTH turn them on, and you can always skip or pass. Are you 18 or older and happy to include them?'],
+      wild: ['🔥 After Dark (18+)', 'After Dark is steamy, adults-only content for couples. It only unlocks when you BOTH confirm, and anything can be skipped at any time. Are you 18 or older and happy to play?'],
+    };
+    const pack = (key, title, desc, adult) => {
+      const input = h('input', { type: 'checkbox', checked: c[key]?.me });
+      input.addEventListener('change', async () => {
+        if (input.checked && adult) {
+          const [t, text] = AGE_TEXT[key];
+          const ok = await confirmDialog({ title: t, text, confirm: 'Yes, I\'m 18+', cancel: 'Not now' });
+          if (!ok) { input.checked = false; return; }
+        }
+        send({ t: 'consent', pack: key, on: input.checked });
+      });
+      const both = c[key]?.me && c[key]?.partner;
+      return h('label.switch', { class: key === 'wild' ? 'adult-switch' : '' }, h('span', h('b', title), h('div.tiny.muted', desc),
+        h('div.tiny', { style: { fontWeight: 800, color: both ? 'var(--success)' : 'var(--ink-3)' } },
+          both ? '✓ On for both of you' : c[key]?.partner ? `${partner()?.username} turned this on — switch it on to include it` : c[key]?.me ? 'Waiting for your partner to opt in' : 'Off')), input);
+    };
+    if (GAME_MAP[gameId].adult) rows.push(pack('wild', '🔥 After Dark — 18+ only', 'Both of you confirm you\'re 18+ and want steamy content. Skip anything, any time.', true));
     if (gameId === 'truth-or-dare') {
       rows.push(seg('Rounds each', 'rounds', [5, 10, 15], o.rounds));
-      const pack = (key, title, desc, adult) => {
-        const input = h('input', { type: 'checkbox', checked: c[key]?.me });
-        input.addEventListener('change', async () => {
-          if (input.checked && adult) {
-            const ok = await confirmDialog({ title: '🌶️ Spicy 18+ cards', text: 'These flirty cards are for consenting adults only. They appear only if you BOTH turn them on, and you can always skip or pass. Are you 18 or older and happy to include them?', confirm: 'Yes, I\'m 18+', cancel: 'Not now' });
-            if (!ok) { input.checked = false; return; }
-          }
-          send({ t: 'consent', pack: key, on: input.checked });
-        });
-        const both = c[key]?.me && c[key]?.partner;
-        return h('label.switch', h('span', h('b', title), h('div.tiny.muted', desc),
-          h('div.tiny', { style: { fontWeight: 800, color: both ? 'var(--success)' : 'var(--ink-3)' } },
-            both ? '✓ On for both of you' : c[key]?.partner ? `${partner()?.username} turned this on — switch it on to include it` : c[key]?.me ? 'Waiting for your partner to opt in' : 'Off')), input);
-      };
       rows.push(pack('midnight', '🌑 Midnight deck', 'Dark-romance mood: deep, intense, mysterious.', false));
       rows.push(pack('spicy', '🌶️ Spicy 18+ deck', 'Flirty adults-only cards. Both players must opt in.', true));
+      rows.push(pack('wild', '🔥 Wild 18+ deck', 'The boldest After Dark cards. Both players must opt in.', true));
       const custom = S.room.custom;
       rows.push(h('div.opt-row', h('span', h('b', '✍️ Custom cards'), h('div.tiny.muted', `${custom.length} in this room`)),
         h('div.row', seg('', 'useCustom', [true, false], o.useCustom !== false, (v) => (v ? 'Use' : 'Skip')), h('button.btn.btn-sm', { onclick: addCustomCard }, '+ Add'))));
@@ -390,6 +401,7 @@ export default async function roomView(ctx) {
       isHost() ? h('button', { onclick: regenerate }, icon('refresh'), 'New invite link') : null,
       S.match && (S.match.status === 'PLAYING' || S.match.status === 'STARTING') ? h('button', { onclick: endToLobby }, icon('home'), 'End game & return to lobby') : null,
       h('button', { onclick: soundToggle }, prefs.get('sound', true) ? '🔊' : '🔇', prefs.get('sound', true) ? 'Sound on' : 'Sound off'),
+      h('button', { onclick: () => { const on = !isLite(); prefs.set('lite', on ? 'on' : 'off'); applyLite(); toast(on ? 'Lite mode on ⚡ smoother on older phones' : 'Lite mode off ✨'); } }, '⚡', isLite() ? 'Lite mode: on' : 'Lite mode: off'),
       store.isGuest ? h('button', { onclick: upgradeGuest }, icon('star'), 'Save my progress (free account)') : null,
       p ? h('button', { onclick: () => send({ t: 'block', blocked: !S.room.blockedPartner }) }, icon('ban'), S.room.blockedPartner ? `Unblock ${p.username}'s chat` : `Block ${p.username}'s chat`) : null,
       p ? h('button', { onclick: () => report() }, icon('flag'), 'Report a problem') : null,

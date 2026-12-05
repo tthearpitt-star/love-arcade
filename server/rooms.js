@@ -3,7 +3,7 @@
 import { db, json, isUniqueViolation } from './db/index.js';
 import { config } from './config.js';
 import { createEngine, lifecycleStatus } from './engine.js';
-import { GameError, GAMES } from './games/index.js';
+import { GameError, GAMES, CONSENT_PACKS } from './games/index.js';
 import { bumpStat, notify } from './progress.js';
 import { newId, now, randomToken, sha256, randInt, HttpError, clampStr } from './util.js';
 import { rateLimit } from './ratelimit.js';
@@ -275,7 +275,7 @@ class Hub {
       })),
       lobby: {
         gameId: room.lobby.gameId, options: room.lobby.options, selectedBy: room.lobby.selectedBy,
-        consent: Object.fromEntries(['midnight', 'spicy'].map((p) => [p, {
+        consent: Object.fromEntries(CONSENT_PACKS.map((p) => [p, {
           me: !!room.lobby.consent[p]?.[userId], partner: !!(partner && room.lobby.consent[p]?.[partner.userId]),
         }])),
       },

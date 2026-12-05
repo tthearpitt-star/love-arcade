@@ -42,7 +42,7 @@ A real-time multiplayer arcade for couples. One person creates a private room an
 
 ## 54 games, and none of them need typing
 
-Every move is a tap: answers are multiple choice, words are built from letter tiles, Love Libs offers word chips, and card games are answered out loud. Every game runs on the server, which enforces the rules, keeps hidden information hidden, and handles results, rematches, XP and reconnecting.
+Every move is a tap: answers are multiple choice, words are built from letter tiles, Love Libs offers word chips, and card games are answered out loud. After every match the loser gets a playful forfeit (a steamy one if you've both opted in to After Dark). Every game runs on the server, which enforces the rules, keeps hidden information hidden, and handles results, rematches, XP and reconnecting.
 
 | Zone | Games |
 |---|---|
@@ -52,8 +52,8 @@ Every move is a tap: answers are multiple choice, words are built from letter ti
 | 🎨 **Creative** | Draw and Guess (tap the word) · Finish My Drawing |
 | 🔮 **Mystery** | 🔍 **Whodunit: Murder Mystery** (generated cases — every case is proven to have exactly one solution) · Mystery Riddles (detective puzzles) · Mystery Question · Guess My Choice · Hidden Object · Mystery Box |
 | 🌙 **Date Night** | Virtual Date Spinner · Plan Our Dream Date · Conversation Cards · Dream Vacation Builder · Daily Couple Challenge · Love Dice (together or long-distance) |
-| 🎲 **Board** | Chess (full rules; move generator verified with perft) · Checkers · Ludo · Dots and Boxes · Battleship · Four in a Row · Reversi |
 | 🤪 **Funny** | Love Libs · Who's Most Likely To… · Balloon Pop · Hot Potato · Tug of War · Copycat Zoo |
+| 🔥 **After Dark (18+)** | Truth or Dare: After Dark (spicy / wild / both) · Fantasy Match (swipe yes/maybe/no — only mutual answers are revealed) · Strip Spinner · Spicy Dice · Never Have I Ever: After Dark · Would You Rather: After Dark · Most Likely To: After Dark. **Locked until both players confirm they're 18+ and opt in** — the server refuses to start these games otherwise. Bold and steamy, never graphic; everything can be skipped. |
 
 ### Everything else
 - **Accounts:** sign up, log in, log out, forgot/reset password, profile with username, avatar and bio, change password, delete account.
@@ -63,6 +63,7 @@ Every move is a tap: answers are multiple choice, words are built from letter ti
 - **Progression:** XP and levels, coins, 13 achievements, a daily challenge, day streaks, notifications and match history. The **cosmetics shop** sells accessories, frames and themes only, so nothing is pay-to-win.
 - **Library:** search, category filters, sorting, featured, new, recently played and favourites. The in-room game picker has zone tabs, a ✨ New tab and a 🎲 Surprise me button.
 - **Feel:** a pastel design system, hand-drawn SVG art for every game, a tiny synthesised sound kit (pops, booms, boings and six animal noises — no audio files), haptics, confetti, `prefers-reduced-motion` support, keyboard focus styles and mobile-first layouts (bottom nav on phones, sidebar and docked chat on desktop).
+- **Small phones & low-end devices:** in a game the header shrinks to a slim bar and play areas are sized by screen *height* too, so every game fits a 360×640 phone; **Lite mode** (auto-enabled on low-memory / ≤4-core / data-saver devices, or switch it in Settings or the room menu) drops blur effects, heavy shadows and decorative animations, uses fewer confetti pieces and renders canvases at a lower resolution.
 - **Phone-first:** installable app (manifest, PNG + maskable icons, iOS home-screen support, "Install" card), a service worker that precaches the whole app as one versioned snapshot so it opens instantly even while the free server wakes up (with a friendly "waking up" note and an "update ready" prompt after deploys), the screen stays awake during games, chat and reactions move into the header in-game so nothing covers the board, a Ready/Start dock in the lobby, a keyboard-safe chat sheet, no double-tap zoom delay and no pull-to-refresh mid-game.
 
 ---
@@ -153,10 +154,10 @@ npm test                 # game rules + full two-player multiplayer + account fl
 DATABASE_URL=postgres://... npm test   # same suite against Postgres
 ```
 
-- `test/games.test.js`, `kits.test.js`, `boards.test.js`, `brain.test.js`, `realtime.test.js`, `funny.test.js`, `notype.test.js`: rules for every game (including 200 random Whodunit cases checked for a single possible culprit). They cover win/draw detection, hidden information never leaking, anti-cheat timing and tap-rate limits, consent-gated decks, chess perft, checkers multi-jumps, Battleship secrecy, Pong physics and drawing permissions.
+- `test/games.test.js`, `kits.test.js`, `boards.test.js`, `brain.test.js`, `realtime.test.js`, `funny.test.js`, `notype.test.js`: rules for every game (including 200 random Whodunit cases checked for a single possible culprit), plus `afterdark.test.js` for the 18+ gate. They cover win/draw detection, hidden information never leaking, anti-cheat timing and tap-rate limits, consent-gated decks, chess perft, checkers multi-jumps, Battleship secrecy, Pong physics and drawing permissions.
 - `test/multiplayer.test.js`: the **complete acceptance scenario** over real HTTP and WebSocket. Covers register → create room → guest joins from the invite → chat and reactions → Tic Tac Toe → result → same scoreboard on both sides → rematch → reconnect mid-game → third player blocked → expired invite rejected → code brute force rate-limited → room-code collisions.
 - `test/account.test.js`: password reset, guest upgrade, shop (no overspending), favourites, spicy deck only with mutual consent, realtime pause/resume on disconnect, account deletion.
-- `test/browser/*.py`: Playwright runs with **two phones** in Chrome. `two_phones.py` walks through the whole journey, `pages.py` covers profile, shop and guest upgrade, and `smoke_games.py` starts **all 54 games** and plays their first move through the real UI (it checks, for example, that a drawing on one phone appears on the other's canvas). Every step checks for console errors, for any element poking past the screen edge and for any text box inside a game, and `pwa.py` checks installability, the offline shell, the waking-up note and the update prompt.
+- `test/browser/*.py`: Playwright runs with **two phones** in Chrome. `two_phones.py` walks through the whole journey, `pages.py` covers profile, shop and guest upgrade, and `smoke_games.py` starts **all 54 games** (set `VIEWPORT=360x640 LITE=1` to run it as a small low-end phone; it reports how far each screen scrolls) and plays their first move through the real UI (it checks, for example, that a drawing on one phone appears on the other's canvas). Every step checks for console errors, for any element poking past the screen edge and for any text box inside a game, and `pwa.py` checks installability, the offline shell, the waking-up note and the update prompt.
 
 ---
 

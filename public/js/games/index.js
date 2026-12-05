@@ -12,10 +12,10 @@ import wordScramble from './word-scramble.js';
 import reactionRace from './reaction-race.js';
 import { pongUI, snakeUI, whackUI, tapUI, drawGuessUI, finishUI } from './realtime.js';
 import { quizUI, findUI, mysteryBoxUI } from './brain.js';
-import { chessUI, checkersUI, dotsUI, battleshipUI, ludoUI } from './boards.js';
 import { choiceUI, predictUI, cardUI, dailyUI, spinnerUI } from './kits.js';
 import { loveLibsUI, mostLikelyUI, balloonUI, hotPotatoUI, tugUI, copycatUI } from './funny.js';
-import { mcQuizUI, whodunitUI, hotTakesUI, loveDiceUI, oddOneOutUI, reversiUI, higherLowerUI } from './notype.js';
+import { mcQuizUI, whodunitUI, hotTakesUI, loveDiceUI, oddOneOutUI, higherLowerUI } from './notype.js';
+import { fantasyUI, spicyDiceUI, spinnerWheelUI } from './afterdark.js';
 
 export const RENDERERS = {
   'tic-tac-toe': ticTacToe,
@@ -36,12 +36,6 @@ export const RENDERERS = {
   'mystery-question': cardUI(),
   'daily-couple-challenge': dailyUI(),
   'date-spinner': spinnerUI(),
-  chess: chessUI(),
-  checkers: checkersUI(),
-  'dots-and-boxes': dotsUI(),
-  battleship: battleshipUI(),
-  ludo: ludoUI(),
-  'four-in-a-row': connectFour,
   'guess-the-movie': quizUI('movie'),
   'picture-quiz': quizUI('picture'),
   'number-puzzles': quizUI('number'),
@@ -70,6 +64,12 @@ export const RENDERERS = {
   'hot-takes': hotTakesUI(),
   'love-dice': loveDiceUI(),
   'odd-one-out': oddOneOutUI(),
-  reversi: reversiUI(),
   'higher-lower': higherLowerUI(),
+  'tod-after-dark': truthOrDare,
+  'fantasy-match': fantasyUI(),
+  'spicy-dice': spicyDiceUI(),
+  'strip-spinner': spinnerWheelUI(),
+  'never-have-i-ever-ad': choiceUI(),
+  'would-you-rather-ad': choiceUI(),
+  'most-likely-ad': mostLikelyUI(),
 };

@@ -73,10 +73,10 @@ function libRound(s) {
 }
 
 // ======================= Who's More Likely To =======================
-const mostLikely = {
-  id: 'most-likely-to',
+export const likelyKit = ({ id, pool, adult = false }) => ({
+  id, adult,
   sanitizeOptions: (o = {}) => ({ count: oneOf(o.count, [8, 12, 16], 12) }),
-  init: ({ options }) => ({ qs: sample(LIKELY, options.count), i: 0, picks: [null, null], phase: 'pick', next: [false, false], tally: [0, 0], agree: 0, results: [], done: false }),
+  init: ({ options }) => ({ qs: sample(pool, Math.min(options.count, pool.length)), i: 0, picks: [null, null], phase: 'pick', next: [false, false], tally: [0, 0], agree: 0, results: [], done: false }),
   action(s, idx, a) {
     if (s.done) throw new GameError('The game is over');
     if (a.type === 'pick') {
@@ -110,7 +110,8 @@ const mostLikely = {
     const pct = Math.round((s.agree / Math.max(1, s.results.length)) * 100);
     return coop([s.agree, s.agree], { syncPct: pct, tally: s.tally, results: s.results }, [{ syncPct: pct }, { syncPct: pct }]);
   },
-};
+});
+const mostLikely = likelyKit({ id: 'most-likely-to', pool: LIKELY });
 
 // ======================= Balloon Pop =======================
 const newBalloon = (s) => Object.assign(s, { pumps: 0, popAt: 5 + randInt(13), phase: 'play', last: null, loser: null, forfeit: null, turn: s.starter, next: [false, false] });

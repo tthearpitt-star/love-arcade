@@ -16,15 +16,19 @@ function draw(s, kind) {
   return { id: card.id, kind: card.kind, pack: card.pack, text: card.text, author: card.author || null };
 }
 
-export default {
-  id: 'truth-or-dare',
-  // Pack consent is resolved by the engine: `spicy`/`midnight` are only true
-  // when BOTH players opted in. Custom cards come from the room.
-  sanitizeOptions: (o = {}) => ({ rounds: [5, 10, 15].includes(o.rounds) ? o.rounds : 10, useCustom: o.useCustom !== false }),
+// Pack consent is resolved by the engine: `midnight`/`spicy`/`wild` are only
+// true when BOTH players opted in. Custom cards come from the room.
+const classicPacks = (options, extra) => ['romantic', ...['midnight', 'spicy', 'wild'].filter((p) => extra.consent?.[p])];
+const HEAT = { spicy: ['spicy'], wild: ['wild'], mix: ['spicy', 'wild'] };
+
+export function makeTruthOrDare({ id, packsFor = classicPacks, heat = false, adult = false }) { return {
+  id, adult,
+  sanitizeOptions: (o = {}) => ({
+    rounds: [5, 10, 15].includes(o.rounds) ? o.rounds : 10, useCustom: heat ? false : o.useCustom !== false,
+    ...(heat ? { heat: HEAT[o.heat] ? o.heat : 'mix' } : {}),
+  }),
   init({ first, options, extra }) {
-    const packs = ['romantic'];
-    if (extra.consent?.midnight) packs.push('midnight');
-    if (extra.consent?.spicy) packs.push('spicy');
+    const packs = packsFor(options, extra);
     return {
       turn: first, phase: 'choose', turnsLeft: options.rounds * 2, turnNo: 1, card: null,
       hearts: [0, 0], skips: [SKIPS, SKIPS], used: [], packs, custom: options.useCustom ? (extra.custom || []) : [],
@@ -86,4 +90,8 @@ export default {
       highlights: [{}, {}],
     };
   },
-};
+}; }
+
+export default makeTruthOrDare({ id: 'truth-or-dare' });
+// 🔥 After Dark edition: only the 18+ decks (the room's 18+ gate is enforced by the engine).
+export const truthOrDareAfterDark = makeTruthOrDare({ id: 'tod-after-dark', heat: true, adult: true, packsFor: (o) => HEAT[o.heat] || HEAT.mix });

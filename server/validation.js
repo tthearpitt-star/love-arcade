@@ -64,7 +64,7 @@ export const wsSchemas = {
   typing: z.object({ t: z.literal('typing') }),
   select: z.object({ t: z.literal('select'), gameId: z.string().max(40), options: z.record(z.any()).optional() }),
   options: z.object({ t: z.literal('options'), options: z.record(z.any()) }),
-  consent: z.object({ t: z.literal('consent'), pack: z.enum(['midnight', 'spicy']), on: z.boolean() }),
+  consent: z.object({ t: z.literal('consent'), pack: z.enum(['midnight', 'spicy', 'wild']), on: z.boolean() }),
   ready: z.object({ t: z.literal('ready'), ready: z.boolean() }),
   start: z.object({ t: z.literal('start') }),
   action: z.object({ t: z.literal('action'), aid, action: z.object({ type: z.string().max(30) }).passthrough() }),

@@ -14,7 +14,7 @@ export const pongUI = () => (ctx) => {
   const g = canvas.getContext('2d');
   let v = null, raf = 0, target = 50, sentTarget = null, myX = 50, oppX = 50, lastSend = 0, lastFrame = performance.now(), sized = false;
   const flip = ctx.meIdx === 1;
-  function size() { const r = canvas.getBoundingClientRect(); if (!r.width) return; const dpr = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr); sized = true; }
+  function size() { const r = canvas.getBoundingClientRect(); if (!r.width) return; const dpr = Math.min(document.documentElement.classList.contains('lite') ? 1.5 : 2, devicePixelRatio || 1); canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr); sized = true; }
   const toX = (clientX) => { const r = canvas.getBoundingClientRect(); return ((clientX - r.left) / r.width) * (v?.w || 100); };
   canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); target = toX(e.clientX); });
   canvas.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'mouse') target = toX(e.clientX); });
@@ -80,7 +80,7 @@ export const snakeUI = () => (ctx) => {
   addEventListener('keydown', onKey);
   const status = h('p.center', { style: { fontWeight: 800, minHeight: '1.5em', margin: '8px 0 0' } });
   function draw(v) {
-    const r = canvas.getBoundingClientRect(); const dpr = Math.min(2, devicePixelRatio || 1);
+    const r = canvas.getBoundingClientRect(); const dpr = Math.min(document.documentElement.classList.contains('lite') ? 1.5 : 2, devicePixelRatio || 1);
     if (canvas.width !== Math.round(r.width * dpr)) { canvas.width = Math.round(r.width * dpr); canvas.height = canvas.width; }
     const W = canvas.width, c = W / v.n;
     g.fillStyle = '#FFF8F1'; g.fillRect(0, 0, W, W);

@@ -45,7 +45,7 @@ export function gameCard(game) {
     !game.live ? h('span.pill.pill-soon.soon-ribbon', '⏳ Coming soon') : game.isNew ? h('span.pill.pill-peach.soon-ribbon', '✨ New') : null,
     h('a.art', { href: `/games/${game.id}`, tabindex: '-1', 'aria-hidden': 'true' }, gameArt(game)),
     h('div.body',
-      h('div.meta', h('span.pill', { style: { background: cat.tint } }, `${cat.emoji} ${cat.name}`), h('span.pill.pill-sky', '👥 2'), h('span.pill.pill-mint', `⏱ ${game.duration} min`)),
+      h('div.meta', h('span.pill', { style: { background: cat.tint } }, `${cat.emoji} ${cat.name}`), game.adult ? h('span.pill.pill-adult', '🔞 18+') : h('span.pill.pill-sky', '👥 2'), h('span.pill.pill-mint', `⏱ ${game.duration} min`)),
       h('h3', h('a', { href: `/games/${game.id}` }, game.name)),
       h('p', game.description),
       h('div.foot', playBtn, h('a.btn.btn-ghost.btn-sm', { href: `/games/${game.id}`, 'aria-label': `${game.name} details` }, 'Details'))));

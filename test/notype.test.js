@@ -3,11 +3,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GAMES } from '../server/games/index.js';
 import { GAME_MAP, LIVE_GAMES } from '../public/js/shared/catalog.js';
-import { reversiMoves } from '../server/games/notype.js';
 
 const mk = (id, first = 0, options = {}) => { const g = GAMES[id]; return { g, s: g.init({ first, options: g.sanitizeOptions(options), now: Date.now(), extra: {} }) }; };
 const throws = (fn, re) => assert.throws(fn, (e) => !re || re.test(e.message));
-const NEW = ['whodunit', 'mystery-riddles', 'riddle-rush', 'fact-or-fake', 'odd-one-out', 'higher-lower', 'reversi', 'never-have-i-ever', 'hot-takes', 'love-dice'];
+const NEW = ['whodunit', 'mystery-riddles', 'riddle-rush', 'fact-or-fake', 'odd-one-out', 'higher-lower', 'never-have-i-ever', 'hot-takes', 'love-dice'];
 
 test('no-typing batch: registered, live, with rules', () => {
   for (const id of NEW) { assert.ok(GAMES[id], id); assert.ok(GAME_MAP[id]?.live, id); assert.ok(GAME_MAP[id].rules.length >= 3, id); }
@@ -101,14 +100,6 @@ test('odd one out: first correct tap scores, wrong taps freeze', () => {
   throws(() => g.action(s, 0, { type: 'tap', cell: s.at }), /Frozen/);
   g.action(s, 1, { type: 'tap', cell: s.at }); assert.deepEqual(s.scores, [0, 1]); assert.equal(s.phase, 'found');
   g.onTimer(s); assert.equal(s.round, 2); assert.equal(s.phase, 'hunt');
-});
-
-test('reversi: legal moves flip lines, illegal moves rejected', () => {
-  const { g, s } = mk('reversi', 0);
-  assert.deepEqual(reversiMoves(s.board, 0).sort((a, b) => a - b), [19, 26, 37, 44]);
-  throws(() => g.action(s, 0, { type: 'place', cell: 0 }), /flip/);
-  g.action(s, 0, { type: 'place', cell: 19 });
-  assert.equal(s.board[27], 0, 'd4 flipped'); assert.deepEqual(g.view(s, 0).counts, [4, 1]); assert.equal(s.turn, 1);
 });
 
 test('higher or lower: right guesses grow the pot, wrong loses it, bank scores', () => {

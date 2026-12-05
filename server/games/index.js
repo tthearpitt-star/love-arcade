@@ -11,16 +11,16 @@ import emojiRiddles from './emoji-riddles.js';
 import wordScramble from './word-scramble.js';
 import reactionRace from './reaction-race.js';
 import social from './social.js';
-import boards from './boards.js';
-import chess from './chess.js';
 import brain from './brain.js';
 import realtime from './realtime.js';
 import funny from './funny.js';
 import notype from './notype.js';
+import afterdark from './afterdark.js';
 
 export const GAMES = Object.fromEntries(
-  [ticTacToe, rockPaperScissors, connectFour, wouldYouRather, truthOrDare, whoKnowsBetter, memoryMatch, emojiRiddles, wordScramble, reactionRace, ...social, ...boards, chess, ...brain, ...realtime, ...funny, ...notype]
+  [ticTacToe, rockPaperScissors, connectFour, wouldYouRather, truthOrDare, whoKnowsBetter, memoryMatch, emojiRiddles, wordScramble, reactionRace, ...social, ...brain, ...realtime, ...funny, ...notype, ...afterdark]
     .map((g) => [g.id, g]),
 );
 
 export { GameError } from './shared.js';
+export const CONSENT_PACKS = ['midnight', 'spicy', 'wild']; // 18+ / mood decks both players must opt into

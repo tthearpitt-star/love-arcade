@@ -117,7 +117,7 @@ with sync_playwright() as p:
             expect(A.locator(".lobby-games")).to_be_visible(); expect(B.locator(".lobby-games")).to_be_visible()
 
         def start(name):
-            A.locator(".stage .chip", has_text="All").first.click(); A.locator(".lobby-game", has_text=name).click()
+            A.locator(".stage .chip", has_text="All").first.click(); A.locator(".lobby-game", has_text=name).first.click()
             expect(B.locator(".lobby-game[aria-pressed='true']")).to_contain_text(name)
             A.get_by_role("button", name="Ready up").click(); B.get_by_role("button", name="Ready up").click()
             A.get_by_role("button", name=re.compile("Start game")).click()
@@ -160,7 +160,7 @@ with sync_playwright() as p:
         lobby()
 
         # ---- Truth or Dare with consent toggles
-        A.locator(".stage .chip", has_text="All").first.click(); A.locator(".lobby-game", has_text="Truth or Dare").click()
+        A.locator(".stage .chip", has_text="All").first.click(); A.locator(".lobby-game", has_text="Truth or Dare").first.click()
         expect(B.locator(".options")).to_be_visible()
         shot(A, "19-tod-options")
         start("Truth or Dare")

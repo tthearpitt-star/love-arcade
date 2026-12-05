@@ -1,6 +1,6 @@
 import { h, put, sender, banner, nameOf, partnerName, avatarEl } from './common.js';
 
-const PACK = { romantic: '💗 Romantic', midnight: '🌑 Midnight', spicy: '🌶️ Spicy', custom: '✍️ Custom' };
+const PACK = { romantic: '💗 Romantic', midnight: '🌑 Midnight', spicy: '🌶️ Spicy', wild: '🔥 Wild', custom: '✍️ Custom' };
 
 export default function truthOrDare(ctx) {
   const act = sender(ctx);

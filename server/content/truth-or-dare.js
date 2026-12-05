@@ -2,7 +2,10 @@
 //  romantic — sweet and playful (always on)
 //  midnight — "dark romance" mood: intense, deep, mysterious (opt-in, both players)
 //  spicy    — flirty 18+ (opt-in, BOTH players must consent; suggestive, not explicit)
+//  wild     — 🔥 After Dark 18+ (opt-in, BOTH players; bold and steamy, never graphic)
 // Every card assumes two consenting adults; partners can always skip or pass.
+
+import { WILD_TRUTHS, WILD_DARES } from './afterdark.js';
 
 const deck = (pack, kind, list) => list.map((text, i) => ({ id: `${pack}-${kind[0]}${i + 1}`, pack, kind, text }));
 
@@ -143,10 +146,12 @@ export const TOD_CARDS = [
   ...deck('romantic', 'truth', romanticTruths), ...deck('romantic', 'dare', romanticDares),
   ...deck('midnight', 'truth', midnightTruths), ...deck('midnight', 'dare', midnightDares),
   ...deck('spicy', 'truth', spicyTruths), ...deck('spicy', 'dare', spicyDares),
+  ...deck('wild', 'truth', WILD_TRUTHS), ...deck('wild', 'dare', WILD_DARES),
 ];
 
 export const TOD_PACKS = {
   romantic: { name: 'Romantic', emoji: '💗', description: 'Sweet, cozy and playful.' },
   midnight: { name: 'Midnight', emoji: '🌑', description: 'Dark-romance mood: deep, intense and mysterious.' },
   spicy: { name: 'Spicy 18+', emoji: '🌶️', description: 'Flirty adults-only cards. Needs both players to opt in.' },
+  wild: { name: 'Wild 18+', emoji: '🔥', description: 'After Dark: the boldest cards. Needs both players to opt in.' },
 };

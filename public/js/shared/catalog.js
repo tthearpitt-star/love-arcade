@@ -10,8 +10,8 @@ export const CATEGORIES = [
   { id: 'creative', name: 'Creative Zone', emoji: '🎨', color: '#FFE0A8', tint: '#FFF4DE', blurb: 'Draw, imagine and build stories together.' },
   { id: 'mystery', name: 'Mystery Zone', emoji: '🔮', color: '#D7B8F0', tint: '#F4EAFB', blurb: 'Secrets, surprises and sneaky guesses.' },
   { id: 'date', name: 'Date Night Zone', emoji: '🌙', color: '#B9C4F5', tint: '#E9ECFD', blurb: 'Cozy activities for your next virtual date.' },
-  { id: 'board', name: 'Board Game Zone', emoji: '🎲', color: '#AEE7D5', tint: '#E3F7F0', blurb: 'Timeless board games, reimagined for two.' },
   { id: 'funny', name: 'Funny Zone', emoji: '🤪', color: '#FFC3A1', tint: '#FFECE0', blurb: 'Silly, chaotic party games — giggles guaranteed.' },
+  { id: 'adult', name: 'After Dark', emoji: '🔥', color: '#F59AB4', tint: '#FDE4EC', blurb: '18+ only. Steamy games for two — both of you must opt in.', adult: true },
 ];
 
 const G = (id, name, category, emoji, description, duration, extra = {}) => ({
@@ -93,13 +93,6 @@ export const GAMES = [
   G('dream-vacation', 'Dream Vacation Builder', 'date', '🏝️', 'Build your dream trip and compare picks.', 10, { popularity: 65 }),
   G('daily-couple-challenge', 'Daily Couple Challenge', 'date', '📅', 'A tiny challenge to do together every day.', 3, { popularity: 64 }),
 
-  // BOARD GAME ZONE
-  G('chess', 'Chess', 'board', '♟️', 'The classic game of kings and clever queens.', 25, { popularity: 77 }),
-  G('checkers', 'Checkers', 'board', '⚫', 'Jump, crown and conquer.', 15, { popularity: 66 }),
-  G('ludo', 'Ludo', 'board', '🎲', 'Race your tokens home.', 20, { popularity: 72 }),
-  G('dots-and-boxes', 'Dots and Boxes', 'board', '⬜', 'Draw lines, close boxes, claim the board.', 8, { popularity: 63 }),
-  G('battleship', 'Battleship', 'board', '🚢', 'Hide your fleet and hunt your partner\'s ships.', 15, { popularity: 75 }),
-  G('four-in-a-row', 'Four in a Row', 'board', '🟡', 'A bigger-board twist on connecting four.', 8, { popularity: 60 }),
 
   // NO-TYPING BATCH (6)
   G('whodunit', 'Whodunit: Murder Mystery', 'mystery', '🔍', 'A crime, five suspects and a trail of clues. Cross them out and accuse the culprit first!', 8, { isNew: true, featured: true, popularity: 96 }),
@@ -108,18 +101,26 @@ export const GAMES = [
   G('fact-or-fake', 'Fact or Fake?', 'brain', '🤔', 'Do bulls really hate red? Weird facts vs famous myths — tap your verdict.', 4, { isNew: true, popularity: 87 }),
   G('odd-one-out', 'Odd One Out', 'arcade', '👀', 'Spot the one emoji that\'s different — faster than your partner.', 3, { isNew: true, popularity: 86 }),
   G('higher-lower', 'Higher or Lower', 'arcade', '🃏', 'Guess the next card, build your streak… bank it before it all goes wrong!', 5, { isNew: true, popularity: 84 }),
-  G('reversi', 'Reversi', 'board', '⚫', 'Flip your partner\'s pieces in this classic strategy game.', 12, { isNew: true, popularity: 82 }),
   G('never-have-i-ever', 'Never Have I Ever', 'love', '🙈', 'Tap "I have" or "Never" — then find out each other\'s secrets.', 6, { isNew: true, popularity: 92 }),
   G('hot-takes', 'Hot Takes', 'love', '🌶️', 'Rate pineapple pizza, horror films and Mondays from 1 to 10. How close are you?', 5, { isNew: true, popularity: 85 }),
   G('love-dice', 'Love Dice', 'date', '🎲', 'Roll the dice for a cute dare with a silly twist. Together or long-distance.', 6, { isNew: true, popularity: 83 }),
 
+  // AFTER DARK (18+, both players opt in)
+  G('tod-after-dark', 'Truth or Dare: After Dark', 'adult', '😈', 'The wildest truths and boldest dares. 18+, no chickening out… unless you skip.', 10, { isNew: true, adult: true, popularity: 99 }),
+  G('fantasy-match', 'Fantasy Match', 'adult', '💞', 'Secretly swipe yes, maybe or no. Only the things you BOTH want get revealed.', 6, { isNew: true, adult: true, popularity: 98 }),
+  G('strip-spinner', 'Strip Spinner', 'adult', '🎡', 'Spin the wheel: wild truth, dare, kiss… or lose a piece of clothing.', 8, { isNew: true, adult: true, popularity: 97 }),
+  G('spicy-dice', 'Spicy Dice', 'adult', '🎲', 'Roll for an action, a place and a time. Then do it.', 6, { isNew: true, adult: true, popularity: 96 }),
+  G('never-have-i-ever-ad', 'Never Have I Ever: After Dark', 'adult', '🙊', 'The naughty edition. Confess everything.', 6, { isNew: true, adult: true, popularity: 95 }),
+  G('would-you-rather-ad', 'Would You Rather: After Dark', 'adult', '🔥', 'Lights on or off? Blindfold or be blindfolded? Choose…', 6, { isNew: true, adult: true, popularity: 94 }),
+  G('most-likely-ad', 'Most Likely To: After Dark', 'adult', '👉', 'Who\'s more likely to make the first move tonight?', 6, { isNew: true, adult: true, popularity: 93 }),
+
   // FUNNY ZONE
-  G('love-libs', 'Love Libs', 'funny', '📝', 'Fill in silly words blind — then read the ridiculous love story you wrote together.', 8, { isNew: true, featured: true, popularity: 90 }),
-  G('most-likely-to', 'Who\'s Most Likely To…', 'funny', '👉', 'Point at who\'s more likely to trip over nothing. Do you agree?', 6, { isNew: true, popularity: 89 }),
-  G('balloon-pop', 'Balloon Pop', 'funny', '🎈', 'Take turns pumping the balloon. Whoever pops it does a silly forfeit!', 4, { isNew: true, featured: true, popularity: 88 }),
-  G('hot-potato', 'Hot Potato', 'funny', '🥔', 'Tap the right emoji to toss the potato before it explodes!', 3, { isNew: true, popularity: 87 }),
-  G('tug-of-war', 'Tug of War', 'funny', '🪢', 'Tap like crazy to pull the rope over your line.', 2, { isNew: true, popularity: 84 }),
-  G('copycat-zoo', 'Copycat Zoo', 'funny', '🐸', 'Repeat the growing chain of animal noises, then add one. Don\'t forget!', 5, { isNew: true, popularity: 79 }),
+  G('love-libs', 'Love Libs', 'funny', '📝', 'Fill in silly words blind — then read the ridiculous love story you wrote together.', 8, { featured: true, popularity: 90 }),
+  G('most-likely-to', 'Who\'s Most Likely To…', 'funny', '👉', 'Point at who\'s more likely to trip over nothing. Do you agree?', 6, { popularity: 89 }),
+  G('balloon-pop', 'Balloon Pop', 'funny', '🎈', 'Take turns pumping the balloon. Whoever pops it does a silly forfeit!', 4, { featured: true, popularity: 88 }),
+  G('hot-potato', 'Hot Potato', 'funny', '🥔', 'Tap the right emoji to toss the potato before it explodes!', 3, { popularity: 87 }),
+  G('tug-of-war', 'Tug of War', 'funny', '🪢', 'Tap like crazy to pull the rope over your line.', 2, { popularity: 84 }),
+  G('copycat-zoo', 'Copycat Zoo', 'funny', '🐸', 'Repeat the growing chain of animal noises, then add one. Don\'t forget!', 5, { popularity: 79 }),
 ];
 
 export const GAME_MAP = Object.fromEntries(GAMES.map((g) => [g.id, g]));
@@ -144,12 +145,6 @@ LIVE_GAMES.splice(0, LIVE_GAMES.length, ...GAMES.filter((g) => g.live));
 // ---- Board games (batch 2) ----
 
 for (const [id, extra] of Object.entries({
-  chess: { rules: ['Full chess rules: castling, en passant and promotion.', 'Tap a piece to see its legal moves.', 'Checkmate wins. Stalemate, repetition and the 50-move rule are draws.', 'You can offer a draw or resign at any time.'] },
-  checkers: { rules: ['Move diagonally forward on dark squares.', 'Captures are mandatory — and multi-jumps continue.', 'Reach the far row to become a 👑 king (moves both ways).', 'Take all your partner\'s pieces or block them to win.'] },
-  'dots-and-boxes': { rules: ['Take turns drawing a line between two dots.', 'Close the fourth side of a box to claim it.', 'Claiming a box gives you another turn.', 'Most boxes wins.'], opts: [seg('size', 'Board', [3, 4, 5], (v) => `${v}×${v}`)] },
-  battleship: { rules: ['Your fleet of 5 ships is placed for you — shuffle until you like it.', 'Take turns firing at your partner\'s waters.', 'Ships are revealed only when sunk.', 'Sink the whole fleet to win.'] },
-  ludo: { rules: ['Roll a 6 to bring a token out of the yard.', 'Race all four tokens around the board and home.', 'Land on your partner to send them back (⭐ squares are safe).', '6s and captures earn an extra roll.'] },
-  'four-in-a-row': { rules: ['A bigger 9×7 board for longer, sneakier games.', 'Discs fall to the lowest empty slot.', 'Connect four in any direction to win.', 'A full board is a draw.'] },
 })) Object.assign(GAME_MAP[id], { live: true }, extra);
 LIVE_GAMES.splice(0, LIVE_GAMES.length, ...GAMES.filter((g) => g.live));
 
@@ -196,9 +191,20 @@ for (const [id, extra] of Object.entries({
   'fact-or-fake': { rules: ['A weird statement appears.', 'Tap ✅ Fact or ❌ Fake within 15 seconds.', 'See the real story behind it.', 'Correct = 10 points; faster correct +5.'], opts: [seg('count', 'Statements', [6, 10, 15])] },
   'odd-one-out': { rules: ['A grid of emojis appears — one is different.', 'Tap it first to score!', 'Wrong taps freeze you for a moment.', 'The grid gets bigger and trickier. 10 rounds.'] },
   'higher-lower': { rules: ['Will the next card be higher or lower?', 'Each right guess adds 1 to your pot.', 'Bank 💰 to keep it — a wrong guess loses the pot.', 'First to the target wins. Same card = free pass.'], opts: [seg('target', 'Target', [10, 15, 20])] },
-  reversi: { rules: ['Place a piece to trap your partner\'s pieces in a line.', 'Trapped pieces flip to your colour.', 'No legal move? Your turn is skipped.', 'Most pieces when the board fills up wins.'] },
   'never-have-i-ever': { rules: ['A "Never have I ever…" appears.', 'Both secretly tap 🙋 I have or 🙅 Never.', 'Answers reveal together.', 'Laugh, ask questions, confess everything!'], opts: [seg('count', 'Questions', [8, 12, 16])] },
   'hot-takes': { rules: ['Something to rate appears — pineapple pizza, Mondays…', 'You both tap a score from 1 to 10.', 'Same score +3 · 1 apart +2 · 2 apart +1.', 'Find out how in tune you are!'], opts: [seg('count', 'Takes', [6, 10, 14])] },
   'love-dice': { rules: ['Take turns rolling the two love dice.', 'Do what they say — with the silly twist!', 'Your partner taps 💗 when you\'ve done it.', 'One re-roll per turn. Pick "Apart" for long-distance dates.'], opts: [seg('mode', 'Mode', ['together', 'apart'], (v) => (v === 'together' ? '🏠 Together' : '📱 Apart')), seg('turns', 'Rolls', [6, 10, 14])] },
+})) Object.assign(GAME_MAP[id], { live: true }, extra);
+LIVE_GAMES.splice(0, LIVE_GAMES.length, ...GAMES.filter((g) => g.live));
+
+// ---- After Dark (18+) ----
+for (const [id, extra] of Object.entries({
+  'tod-after-dark': { rules: ['18+ only — you both confirm your age and opt in first.', 'Take turns picking truth or dare from the wild decks.', 'Your partner taps 💗 when you\'ve done it.', 'Skip anything, any time. Consent first, always.'], opts: [seg('heat', 'Heat', ['spicy', 'wild', 'mix'], (v) => ({ spicy: '🌶️ Spicy', wild: '🔥 Wild', mix: '😈 Both' })[v]), seg('rounds', 'Rounds each', [5, 10, 15])] },
+  'fantasy-match': { rules: ['You each get the same steamy ideas, one at a time.', 'Tap 🔥 Yes, 🤔 Maybe or ❌ No — in private.', 'Only things you BOTH said yes or maybe to are revealed.', 'A "no" is never shown. Zero awkwardness.'], opts: [seg('count', 'Ideas', [12, 18, 24])] },
+  'strip-spinner': { rules: ['Take turns spinning the wheel.', 'Land on a wild truth, dare, kiss, massage… or lose a piece of clothing.', 'Your partner confirms it\'s done; you can always chicken out 🐔.', 'Most 🔥 by the end wins bragging rights.'], opts: [seg('turns', 'Spins', [6, 10, 14])] },
+  'spicy-dice': { rules: ['Take turns rolling three dice: an action, a place and a time.', 'Do what they say to your partner.', 'Your partner taps 🔥 when it\'s done.', 'One re-roll per turn.'], opts: [seg('turns', 'Rolls', [6, 10, 14])] },
+  'never-have-i-ever-ad': { rules: ['A naughty "Never have I ever…" appears.', 'Both secretly tap 🙋 I have or 🙅 Never.', 'Answers reveal together.', 'Then… details, please.'], opts: [seg('count', 'Questions', [8, 12, 16])] },
+  'would-you-rather-ad': { rules: ['A steamy "would you rather" appears.', 'Both pick in secret.', 'Answers reveal together — matches score.', 'Talk about it. Or act on it.'], opts: [seg('count', 'Questions', [8, 12, 16])] },
+  'most-likely-ad': { rules: ['A cheeky "who\'s more likely to…" appears.', 'You both point: me or my partner?', 'Answers reveal together.', 'Loser of each argument gets a kiss. Probably.'], opts: [seg('count', 'Questions', [8, 12, 16])] },
 })) Object.assign(GAME_MAP[id], { live: true }, extra);
 LIVE_GAMES.splice(0, LIVE_GAMES.length, ...GAMES.filter((g) => g.live));

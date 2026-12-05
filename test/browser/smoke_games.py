@@ -1,10 +1,10 @@
 """Two phones play the first round of each listed game through the real UI.
 Usage: python3 test/browser/smoke_games.py BASE OUTDIR game-id [game-id ...]"""
-import sys, json, re, time
+import sys, os, json, re, time
 from playwright.sync_api import sync_playwright, expect
 BASE, OUT, IDS = sys.argv[1], sys.argv[2], sys.argv[3:]
 RUN = int(time.time()) % 100000
-errors, overflows, typing = [], [], []
+errors, overflows, typing, fit = [], [], [], {}
 OVERFLOW_JS = "() => ({ W: document.documentElement.clientWidth, S: document.documentElement.scrollWidth })"
 # Elements poking past the screen edge (even when a parent clips them) — catches hidden half-lists.
 EDGE_JS = """() => { const W = document.documentElement.clientWidth, bad = [];
@@ -17,8 +17,12 @@ EDGE_JS = """() => { const W = document.documentElement.clientWidth, bad = [];
 
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
-    phone = dict(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
-    A = br.new_context(**phone).new_page(); B = br.new_context(**phone).new_page()
+    vw, vh = (int(x) for x in os.environ.get("VIEWPORT", "390x844").split("x"))
+    phone = dict(viewport={"width": vw, "height": vh}, device_scale_factor=2, is_mobile=True, has_touch=True)
+    ctxs = [br.new_context(**phone), br.new_context(**phone)]
+    if os.environ.get("LITE"):  # force lite mode, as a low-end phone would get
+        for c in ctxs: c.add_init_script("localStorage.setItem('la:lite', JSON.stringify('on'))")
+    A = ctxs[0].new_page(); B = ctxs[1].new_page()
     for n, pg in (("A", A), ("B", B)):
         pg.on("console", lambda m, n=n: errors.append(f"[{n}] {m.text}") if m.type == "error" else None)
         pg.on("pageerror", lambda e, n=n: errors.append(f"[{n}] {e}"))
@@ -28,6 +32,9 @@ with sync_playwright() as p:
         edge = pg.evaluate(EDGE_JS)
         if edge: overflows.append(f"{name}: {edge}")
         if pg.locator(".stage input:visible, .stage textarea:visible").count(): typing.append(name)
+        over = pg.evaluate("() => document.documentElement.scrollHeight - innerHeight")
+        if name.startswith("g-") and over > 0: fit[name] = over
+        if os.environ.get("LITE") and not pg.evaluate("document.documentElement.classList.contains('lite')"): errors.append(f"lite mode missing on {name}")
         pg.screenshot(path=f"{OUT}/{name}.png")
     A.goto(BASE + "/signup"); A.locator("#username").fill(f"Kai{RUN}"); A.locator("#email").fill(f"kai{RUN}@ex.com"); A.locator("#password").fill("lovearcade1")
     A.get_by_role("button", name="Create my account").click(); A.wait_for_url("**/home")
@@ -47,6 +54,11 @@ with sync_playwright() as p:
         name = A.evaluate(f"async () => (await import('/js/shared/catalog.js')).GAME_MAP[{dumps(gid)}].name")
         A.locator(".stage .chip", has_text="All").first.click(); A.locator(".lobby-game", has_text=name).first.click()
         expect(B.locator(".lobby-game[aria-pressed='true']")).to_contain_text(name)
+        if A.evaluate(f"async () => !!(await import('/js/shared/catalog.js')).GAME_MAP[{dumps(gid)}].adult"):
+            for pg in (A, B):
+                if pg.locator(".adult-switch input:checked").count(): continue
+                pg.locator(".adult-switch").click(); pg.get_by_role("button", name=re.compile("I'm 18")).click()
+            expect(A.locator(".adult-switch")).to_contain_text("On for both")
         A.get_by_role("button", name="Ready up").click(); B.get_by_role("button", name="Ready up").click()
         A.get_by_role("button", name=re.compile("Start game")).click()
         expect(A.locator(".stage-title")).to_contain_text(name, timeout=8000)
@@ -93,25 +105,6 @@ with sync_playwright() as p:
                 shot(B, "g-date-spinner-vote")
                 A.get_by_role("button", name=re.compile("Yes")).click(); B.get_by_role("button", name=re.compile("Yes")).click()
                 expect(A.locator("h3", has_text="Your dates")).to_be_visible(); shot(A, f"g-{gid}")
-            elif gid == "dots-and-boxes":
-                P, Q = who(".turn-banner .you"); P.get_by_role("button", name="Horizontal line 1-1").click()
-                expect(Q.locator(".turn-banner .you")).to_be_visible(); shot(Q, f"g-{gid}")
-            elif gid == "four-in-a-row":
-                P, Q = who(".turn-banner .you"); P.get_by_label("Drop in column 5").click()
-                expect(Q.locator(".c4 .cell i")).to_have_count(1); expect(Q.locator(".c4 .cell")).to_have_count(63); shot(Q, f"g-{gid}")
-            elif gid == "chess":
-                P, Q = who(".turn-banner .you"); P.get_by_role("button", name="e2 white pawn").click(); P.get_by_role("button", name="e4", exact=True).click()
-                expect(Q.locator("p.tiny", has_text="1. e4")).to_be_visible(); Q.get_by_role("button", name="e7 black pawn").click(); shot(Q, f"g-{gid}")
-                Q.get_by_role("button", name="e5", exact=True).click(); expect(P.locator("p.tiny", has_text="e5")).to_be_visible()
-            elif gid == "checkers":
-                P, Q = who(".turn-banner .you"); P.locator(".sq:has(.ck.can)").first.click(); P.locator(".sq.dot").first.click()
-                expect(Q.locator(".turn-banner .you")).to_be_visible(); shot(Q, f"g-{gid}")
-            elif gid == "battleship":
-                A.get_by_role("button", name="Ready to battle").click(); shot(B, "g-battleship-setup"); B.get_by_role("button", name="Ready to battle").click()
-                P, Q = who(".turn-banner .you"); P.locator(".bs").first.locator(".bs-cell").nth(27).click()
-                expect(Q.locator(".turn-banner .you")).to_be_visible(timeout=5000); shot(P, f"g-{gid}")
-            elif gid == "ludo":
-                P, Q = who(".turn-banner .you"); P.get_by_label("Roll the dice").click(); P.wait_for_timeout(600); shot(P, f"g-{gid}")
             elif gid in ("guess-the-movie", "picture-quiz", "number-puzzles"):
                 expect(A.locator(".opt-grid.mc button")).to_have_count(4); shot(A, f"g-{gid}-pick")
                 A.locator(".opt-grid.mc button").first.click(); B.get_by_role("button", name=re.compile("No idea")).click()
@@ -155,7 +148,7 @@ with sync_playwright() as p:
                 for pg in (A, B): pg.get_by_role("button", name=re.compile("Pick all randomly")).click(); pg.get_by_role("button", name=re.compile("Lock in my words")).click()
                 expect(A.locator(".lib-story")).to_be_visible(); A.wait_for_timeout(1500); shot(A, f"g-{gid}")
                 A.locator(".rate-btn").nth(2).click(); B.locator(".rate-btn").nth(1).click(); expect(A.locator(".lib-fields")).to_be_visible()
-            elif gid == "most-likely-to":
+            elif gid in ("most-likely-to", "most-likely-ad"):
                 A.locator(".likely-btn").first.click(); B.locator(".likely-btn").nth(1).click()
                 expect(A.locator(".answer-banner")).to_contain_text("both said"); shot(B, f"g-{gid}")
             elif gid == "balloon-pop":
@@ -200,7 +193,7 @@ with sync_playwright() as p:
                 shot(A, f"g-{gid}-pick")
                 A.locator(".fact-btn").first.click(); B.locator(".fact-btn").nth(1).click()
                 expect(A.locator(".why")).to_be_visible(); shot(B, f"g-{gid}")
-            elif gid == "never-have-i-ever":
+            elif gid in ("never-have-i-ever", "never-have-i-ever-ad", "would-you-rather-ad"):
                 A.locator(".choice").first.click(); B.locator(".choice").first.click(); expect(A.locator(".answer-banner")).to_be_visible(); shot(A, f"g-{gid}")
             elif gid == "hot-takes":
                 shot(A, f"g-{gid}-rate")
@@ -215,15 +208,29 @@ with sync_playwright() as p:
                 odd = A.evaluate("() => { const t = [...document.querySelectorAll('.odd-cell')].map(b => b.textContent); const c = {}; t.forEach(x => c[x] = (c[x] || 0) + 1); return t.findIndex(x => c[x] === 1); }")
                 shot(A, f"g-{gid}-grid"); A.locator(".odd-cell").nth(odd).dispatch_event("pointerdown")
                 expect(B.locator(".odd-cell.hit")).to_be_visible(); shot(B, f"g-{gid}")
-            elif gid == "reversi":
-                P, Q = who(".rv-cell.can"); P.locator(".rv-cell.can").first.click()
-                expect(Q.locator(".rv-cell.can").first).to_be_visible(); Q.wait_for_timeout(500); shot(Q, f"g-{gid}")
             elif gid == "higher-lower":
                 P, Q = who(".hl-btn"); P.locator(".hl-btn.up").click(); P.wait_for_timeout(700); shot(P, f"g-{gid}")
+            elif gid == "tod-after-dark":
+                P, Q = who(".tod-pick button"); P.locator(".tod-pick button").nth(1).click()
+                expect(P.locator(".tod-card.pack-wild, .tod-card.pack-spicy")).to_be_visible(); P.wait_for_timeout(400); shot(P, f"g-{gid}")
+            elif gid == "fantasy-match":
+                shot(A, "g-fantasy-card")
+                total = int(A.evaluate("() => document.querySelector('.turn-banner')?.textContent.match(/\\/(\\d+)/)?.[1] || 18"))
+                for k in range(total):
+                    A.locator(".fz-btn").nth(2 if k % 3 else 1).click(); A.wait_for_timeout(230)
+                for k in range(total):
+                    B.locator(".fz-btn").nth(2 if k % 2 else 0).click(); B.wait_for_timeout(230)
+                expect(A.locator(".fz-list")).to_be_visible(); shot(A, f"g-{gid}")
+            elif gid == "spicy-dice":
+                P, Q = who(".roll-btn"); P.locator(".roll-btn").click()
+                expect(Q.get_by_role("button", name=re.compile("Done!"))).to_be_visible(); P.wait_for_timeout(900); shot(P, f"g-{gid}"); shot(Q, f"g-{gid}-partner")
+            elif gid == "strip-spinner":
+                P, Q = who(".roll-btn"); shot(P, "g-spinner-before"); P.locator(".roll-btn").click()
+                P.wait_for_timeout(3000); expect(P.locator(".spin-card")).to_be_visible(); shot(P, f"g-{gid}"); shot(Q, f"g-{gid}-partner")
             print("ok", gid, flush=True)
         except Exception as e:
             A.screenshot(path=f"{OUT}/FAIL-{gid}-A.png"); B.screenshot(path=f"{OUT}/FAIL-{gid}-B.png")
             print("FAIL", gid, str(e).split("\n")[0][:300], flush=True)
         lobby()
-    print(json.dumps({"errors": errors, "overflows": overflows, "typing": typing}))
+    print(json.dumps({"errors": errors, "overflows": overflows, "typing": typing, "fit": fit}))
     br.close()

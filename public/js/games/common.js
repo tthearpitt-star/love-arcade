@@ -32,7 +32,7 @@ export function dots(i, total) {
 }
 
 export function scoreLine(ctx, scores, label = 'pts') {
-  return h('div.row', { style: { justifyContent: 'center', gap: '18px', margin: '4px 0 12px', fontWeight: 800 } },
+  return h('div.row.score-line', { style: { justifyContent: 'center', gap: '18px', margin: '4px 0 12px', fontWeight: 800 } },
     ...[0, 1].map((i) => h('span.row', { style: { gap: '6px' } }, avatarEl(ctx.players[i]?.avatar, 26), `${nameOf(ctx, i)}: ${scores[i]} ${label}`)));
 }
 

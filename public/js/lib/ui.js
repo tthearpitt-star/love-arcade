@@ -79,6 +79,19 @@ export async function busy(btn, fn) {
 
 // ---------- fx ----------
 const reduced = () => prefs.get('reduceMotion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Lite mode: lighter effects for older / low-end phones. 'auto' looks at the device.
+export function autoLite() {
+  const n = navigator;
+  return !!((n.deviceMemory && n.deviceMemory <= 3) || (n.hardwareConcurrency && n.hardwareConcurrency <= 4) || n.connection?.saveData);
+}
+export const liteSetting = () => prefs.get('lite', 'auto');
+export const isLite = () => document.documentElement.classList.contains('lite');
+export function applyLite() {
+  const v = liteSetting();
+  document.documentElement.classList.toggle('lite', v === 'on' || (v === 'auto' && autoLite()));
+}
+applyLite();
 export function burst(emoji, count = 6) {
   const fx = document.getElementById('fx');
   const n = reduced() ? 1 : count;
@@ -92,7 +105,7 @@ export function confetti() {
   if (reduced()) return;
   const fx = document.getElementById('fx');
   const colors = ['#F7B8D0', '#C9B9F5', '#AEE7D5', '#FFE0A8', '#A9D7F5', '#F39BBE'];
-  for (let i = 0; i < 70; i++) {
+  for (let i = 0, n = isLite() ? 24 : 70; i < n; i++) {
     const el = h('i.confetti', { style: { left: `${Math.random() * 100}%`, background: colors[i % colors.length], animationDelay: `${Math.random() * 600}ms`, animationDuration: `${2 + Math.random() * 1.6}s`, transform: `rotate(${Math.random() * 360}deg)` } });
     fx.append(el);
     setTimeout(() => el.remove(), 4400);

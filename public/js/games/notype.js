@@ -65,7 +65,7 @@ export const whodunitUI = () => (ctx) => {
       return h('div.suspect', { class: [out ? 'out' : '', isCulprit ? 'culprit' : '', sol && !isCulprit ? 'cleared' : ''].join(' '), role: 'button', tabindex: '0', 'aria-label': `${p.name}${out ? ' (crossed out)' : ''}`,
         onclick: () => { if (sol || v.myAccuse !== null) return; if (crossed.has(i)) crossed.delete(i); else crossed.add(i); ctx.sfx.tap(); ctx.haptic(6); draw(); } },
       h('div.s-top', h('span.s-emoji', p.emoji), h('b.s-name', p.name)),
-      h('div.s-traits', p.traits.map(([em, word]) => h('span', `${em} ${word}`))),
+      h('div.s-traits', p.traits.map(([em, word]) => h('span', { title: word, 'aria-label': word }, em, h('i.tw', ` ${word}`)))),
       accusedBy.length ? h('div.s-accused', accusedBy.map((q) => avatarEl(ctx.players[q]?.avatar, 22)), h('small', sol ? 'accused' : 'your pick')) : null,
       isCulprit ? h('div.s-stamp', 'GUILTY') : null,
       accuseBtn);
@@ -216,35 +216,6 @@ export const oddOneOutUI = () => (ctx) => {
       lastPhase = v.phase;
     },
     destroy() { timer.destroy(); },
-  };
-};
-
-// ======================= Reversi =======================
-export const reversiUI = () => (ctx) => {
-  const act = sender(ctx); const top = banner(); const board = h('div.rv-board'); const info = h('div'); let lastKey = '';
-  const cells = Array.from({ length: 64 }, (_, i) => { const b = h('button.rv-cell', { 'aria-label': `Square ${String.fromCharCode(97 + (i % 8))}${8 - Math.floor(i / 8)}`, onclick: () => act({ type: 'place', cell: i }) }); board.append(b); return b; });
-  return {
-    el: h('div', top.el, info, board),
-    update(m) {
-      const v = m.view;
-      const key = JSON.stringify([v.board, v.turn, v.done]);
-      if (key === lastKey) return; const first = !lastKey; lastKey = key;
-      const colour = (p) => (p === v.dark ? 'dark' : 'light');
-      top.set(v.done ? 'Game over!' : v.yourTurn ? 'Your move' : `${partnerName(ctx)} is thinking…`, v.yourTurn);
-      put(info, h('div.rv-score', [ctx.meIdx, 1 - ctx.meIdx].map((p) => h('span', { class: v.turn === p && !v.done ? 'on' : '' }, h('i.rv-disc', { class: colour(p) }), `${p === ctx.meIdx ? 'You' : partnerName(ctx)} ${v.counts[p]}`))),
-        v.passed !== null ? h('p.center.muted', { style: { fontWeight: 800 } }, `${v.passed === ctx.meIdx ? 'You have' : `${partnerName(ctx)} has`} no moves — turn skipped!`) : null);
-      const moves = new Set(v.moves);
-      v.board.forEach((p, i) => {
-        const c = cells[i];
-        const flipped = v.last?.flips.includes(i);
-        c.className = `rv-cell${moves.has(i) ? ' can' : ''}${v.last?.cell === i ? ' last' : ''}`;
-        c.disabled = !moves.has(i);
-        const disc = p === null ? null : h('i.rv-disc', { class: `${colour(p)}${flipped && !first ? ' flip' : ''}` });
-        put(c, disc);
-      });
-      if (!first && v.last) { ctx.sfx.move(); if (v.yourTurn) ctx.haptic(15); }
-    },
-    destroy() {},
   };
 };
 

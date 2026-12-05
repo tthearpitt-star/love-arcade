@@ -1,7 +1,7 @@
 import { h, icon } from '../lib/dom.js';
 import { post } from '../lib/api.js';
 import { store, prefs } from '../lib/store.js';
-import { toast, busy, confirmDialog, modal, avatarEl } from '../lib/ui.js';
+import { toast, busy, confirmDialog, modal, avatarEl, autoLite, liteSetting, applyLite } from '../lib/ui.js';
 
 export default function settings(ctx) {
   const u = store.user;
@@ -46,7 +46,9 @@ export default function settings(ctx) {
     h('div.card', h('h3', 'Play preferences'),
       toggle('sound', 'Sound effects', 'Soft blips for moves, turns and wins.', true),
       toggle('haptics', 'Vibration', 'Gentle haptics on supported phones.', true),
-      toggle('reduceMotion', 'Reduce motion', 'Calmer animations (also follows your device setting).', false, () => store.emit())),
+      toggle('reduceMotion', 'Reduce motion', 'Calmer animations (also follows your device setting).', false, () => store.emit()),
+      h('div.opt-row', { style: { marginTop: '12px' } }, h('span', h('b', '⚡ Lite mode'), h('div.tiny.muted', `Lighter effects so games run smoothly on older phones.${autoLite() ? ' Auto picked Lite for this device.' : ''}`)),
+        h('div.seg', { role: 'group', 'aria-label': 'Lite mode' }, ['auto', 'on', 'off'].map((v) => h('button', { 'aria-pressed': String(liteSetting() === v), onclick: (e) => { prefs.set('lite', v); applyLite(); e.currentTarget.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } }, v === 'auto' ? 'Auto' : v === 'on' ? 'On' : 'Off'))))),
     h('div', { style: { height: '16px' } }),
     h('div.card', h('h3', 'Change password'), pwForm),
     h('div', { style: { height: '16px' } }),

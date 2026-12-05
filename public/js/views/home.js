@@ -43,7 +43,7 @@ function render(d) {
     installCard(),
     h('a.promo-card', { href: '/games/whodunit' },
       h('span.promo-em', { 'aria-hidden': 'true' }, '🔍'),
-      h('div.grow', h('span.new-tag', 'NEW'), h('b', ' Solve a murder mystery together!'), h('div.tiny', 'Whodunit, Mystery Riddles, Riddle Rush, Reversi + more. Every game is tap-only — no typing.')),
+      h('div.grow', h('span.new-tag', 'NEW'), h('b', ' Solve a murder mystery together!'), h('div.tiny', 'Whodunit, Mystery Riddles, Riddle Rush + more. Every game is tap-only — no typing.')),
       h('span.promo-go', { 'aria-hidden': 'true' }, '→')),
 
     h('div.action-grid', { style: { marginTop: '16px' } },

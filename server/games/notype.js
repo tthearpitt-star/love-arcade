@@ -1,6 +1,6 @@
 // No-typing games (batch 6): every move is a tap. Whodunit (murder-mystery
 // deduction), Mystery Riddles, Riddle Rush, Fact or Fake, Never Have I Ever,
-// Hot Takes, Love Dice, Odd One Out, Reversi and Higher or Lower.
+// Hot Takes, Love Dice, Odd One Out and Higher or Lower.
 import { GameError, other, requireTurn } from './shared.js';
 import { choiceKit } from './factories.js';
 import { randInt, pick, sample, shuffle } from '../util.js';
@@ -302,47 +302,6 @@ const oddOneOut = {
   result: (s) => (s.done ? versus(s.scores) : null),
 };
 
-// ======================= Reversi =======================
-const DIRS = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
-function flipsFor(board, r, c, me) {
-  if (board[r * 8 + c] !== null) return [];
-  const out = [];
-  for (const [dr, dc] of DIRS) {
-    const line = []; let y = r + dr, x = c + dc;
-    while (y >= 0 && y < 8 && x >= 0 && x < 8 && board[y * 8 + x] === 1 - me) { line.push(y * 8 + x); y += dr; x += dc; }
-    if (line.length && y >= 0 && y < 8 && x >= 0 && x < 8 && board[y * 8 + x] === me) out.push(...line);
-  }
-  return out;
-}
-export const reversiMoves = (board, me) => { const m = []; for (let i = 0; i < 64; i++) if (flipsFor(board, Math.floor(i / 8), i % 8, me).length) m.push(i); return m; };
-const counts = (board) => [board.filter((x) => x === 0).length, board.filter((x) => x === 1).length];
-const reversi = {
-  id: 'reversi',
-  sanitizeOptions: () => ({}),
-  init({ first }) {
-    const board = Array(64).fill(null);
-    // Pieces: 0 = player 0, 1 = player 1. The starting player plays dark.
-    board[27] = 1 - first; board[36] = 1 - first; board[28] = first; board[35] = first;
-    return { board, turn: first, dark: first, last: null, passed: null, done: false };
-  },
-  action(s, idx, a) {
-    if (s.done) throw new GameError('The game is over');
-    if (a.type !== 'place') throw new GameError('Unknown move');
-    requireTurn(s, idx);
-    if (!Number.isInteger(a.cell) || a.cell < 0 || a.cell > 63) throw new GameError('Tap a square');
-    const flips = flipsFor(s.board, Math.floor(a.cell / 8), a.cell % 8, idx);
-    if (!flips.length) throw new GameError('You must flip at least one piece there ↔️', 'wrong');
-    s.board[a.cell] = idx; for (const f of flips) s.board[f] = idx;
-    s.last = { cell: a.cell, flips, by: idx }; s.passed = null;
-    const opp = other(idx);
-    if (reversiMoves(s.board, opp).length) s.turn = opp;
-    else if (reversiMoves(s.board, idx).length) { s.turn = idx; s.passed = opp; }
-    else s.done = true;
-  },
-  view: (s, idx) => ({ board: s.board, turn: s.turn, yourTurn: s.turn === idx && !s.done, dark: s.dark, moves: s.turn === idx && !s.done ? reversiMoves(s.board, idx) : [], last: s.last, passed: s.passed, counts: counts(s.board), done: s.done }),
-  result: (s) => (s.done ? versus(counts(s.board)) : null),
-};
-
 // ======================= Higher or Lower (push your luck) =======================
 const SUITS = ['♥', '♦', '♣', '♠'];
 const newDeck = () => shuffle(SUITS.flatMap((su) => Array.from({ length: 13 }, (_, k) => ({ r: k + 2, s: su }))));
@@ -382,5 +341,5 @@ export default [
   mcKit({ id: 'riddle-rush', pool: RIDDLES, count: 8, counts: [5, 8, 12], timeMs: 25_000 }),
   mcKit({ id: 'fact-or-fake', pool: FACT_OR_FAKE, count: 10, counts: [6, 10, 15], timeMs: 15_000, shuffleOptions: false }),
   choiceKit({ id: 'never-have-i-ever', pool: NEVER, count: 12, counts: [8, 12, 16] }),
-  hotTakes, loveDice, oddOneOut, reversi, higherLower,
+  hotTakes, loveDice, oddOneOut, higherLower,
 ];

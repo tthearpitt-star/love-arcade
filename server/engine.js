@@ -1,11 +1,13 @@
 // Shared game engine: owns the match lifecycle for a room and delegates rules
 // to game modules. Lifecycle (as surfaced to clients):
 //   WAITING → READY → STARTING → PLAYING → COMPLETED → REMATCH → STARTING …
-import { GAMES, GameError } from './games/index.js';
+import { GAMES, GameError, CONSENT_PACKS } from './games/index.js';
 import { GAME_MAP } from '../public/js/shared/catalog.js';
 import { db, json } from './db/index.js';
 import { awardMatch } from './progress.js';
-import { newId, now } from './util.js';
+import { newId, now, pick } from './util.js';
+import { FORFEITS } from './content/funny.js';
+import { WILD_FORFEITS, TOGETHER, WILD_TOGETHER } from './content/afterdark.js';
 
 const COUNTDOWN_MS = 3000;
 const userLocks = new Map();
@@ -22,6 +24,14 @@ export function lifecycleStatus(room) {
   if (room.phase === 'completed') return room.match?.rematch?.length ? 'REMATCH' : 'COMPLETED';
   const both = room.members.length === 2 && room.members.every((m) => room.ready[m.userId]);
   return both && room.lobby.gameId ? 'READY' : 'WAITING';
+}
+
+// A playful forfeit for the loser (or a shared celebration). The steamy list is
+// only used when both players opted in to 🔥 After Dark (18+).
+function pickForfeit(room, result) {
+  const wild = room.members.length === 2 && room.members.every((mm) => room.lobby.consent.wild?.[mm.userId]);
+  if (!result.coop && !result.draw && result.winner != null) return { loserId: room.match.players[1 - result.winner], text: pick(wild ? WILD_FORFEITS : FORFEITS), wild };
+  return { together: true, text: pick(wild ? WILD_TOGETHER : TOGETHER), wild };
 }
 
 export function createEngine(hub) {
@@ -73,6 +83,7 @@ export function createEngine(hub) {
   }
 
   function setConsent(room, userId, pack, on) {
+    if (!CONSENT_PACKS.includes(pack)) throw new GameError('Unknown option');
     room.lobby.consent[pack] ||= {};
     room.lobby.consent[pack][userId] = !!on;
     for (const k of Object.keys(room.ready)) room.ready[k] = false;
@@ -90,6 +101,8 @@ export function createEngine(hub) {
     if (!room.lobby.gameId) throw new GameError('Pick a game first 🎮');
     if (!room.members.every((m) => room.ready[m.userId])) throw new GameError('Both players need to be ready');
     if (!room.members.every((m) => hub.isOnline(room, m.userId))) throw new GameError('Your partner is offline right now');
+    // 🔥 After Dark games are 18+: both players must have confirmed their age and opted in.
+    if (GAMES[room.lobby.gameId].adult && !room.members.every((m) => room.lobby.consent.wild?.[m.userId])) throw new GameError('🔥 After Dark is 18+ — you both need to switch it on first');
     room.phase = 'starting';
     room.startsAt = now() + COUNTDOWN_MS;
     room.pendingMatch = { gameId: room.lobby.gameId, options: room.lobby.options, first: room.nextFirst ?? 0 };
@@ -102,7 +115,7 @@ export function createEngine(hub) {
     const players = room.members.map((m) => m.userId); // host is always index 0
     const consentAll = (pack) => players.every((u) => room.lobby.consent[pack]?.[u]);
     const extra = {
-      consent: { midnight: consentAll('midnight'), spicy: consentAll('spicy') },
+      consent: Object.fromEntries(CONSENT_PACKS.map((p) => [p, consentAll(p)])),
       custom: room.custom.map((c) => ({ id: c.id, kind: c.kind, text: c.text, pack: 'custom', author: c.author })),
     };
     const state = game.init({ first, options, now: now(), extra });
@@ -158,7 +171,7 @@ export function createEngine(hub) {
     const m = room.match;
     clearTimeout(room.timer);
     const winnerId = result.winner === null || result.winner === undefined ? null : m.players[result.winner];
-    m.result = { ...result, winnerId };
+    m.result = { ...result, winnerId, forfeit: pickForfeit(room, result) };
     room.phase = 'completed';
     const board = (room.scoreboard[m.gameId] ||= { wins: {}, draws: 0, played: 0 });
     board.played++;
@@ -247,7 +260,7 @@ export function createEngine(hub) {
       id: m.id, gameId: m.gameId, status: lifecycleStatus(room), seq: m.seq, players: m.players, you: idx,
       paused: m.paused, options: m.options, serverNow: now(),
       view: game.view(m.state, idx < 0 ? 0 : idx),
-      result: m.result ? { winnerId: m.result.winnerId, draw: m.result.draw, coop: m.result.coop, scores: m.result.scores, summary: m.result.summary } : null,
+      result: m.result ? { winnerId: m.result.winnerId, draw: m.result.draw, coop: m.result.coop, scores: m.result.scores, summary: m.result.summary, forfeit: m.result.forfeit || null } : null,
       rematch: m.rematch,
     };
   }
