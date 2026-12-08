@@ -8,7 +8,9 @@ errors = []
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     phone = dict(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
-    A = browser.new_context(**phone).new_page(); B = browser.new_context(**phone).new_page()
+    ca, cb = browser.new_context(**phone), browser.new_context(**phone)
+    for c in (ca, cb): c.add_init_script("localStorage.setItem('la:age18', 'true')")
+    A = ca.new_page(); B = cb.new_page()
     for n, pg in (("A", A), ("B", B)):
         pg.on("console", lambda m, n=n: errors.append(f"[{n}] {m.text}") if m.type == "error" else None)
         pg.on("pageerror", lambda e, n=n: errors.append(f"[{n}] {e}"))
@@ -38,7 +40,7 @@ with sync_playwright() as p:
     B.wait_for_timeout(300); B.screenshot(path=f"{OUT}/46-guest-upgrade.png")
     B.locator(".modal").get_by_role("button", name="Create account").click()
     expect(B.locator(".toast.success").last).to_contain_text("Account created", timeout=5000)
-    B.goto(BASE + "/home"); expect(B.get_by_role("heading", name=re.compile("Welcome back, Robin"))).to_be_visible()
+    B.goto(BASE + "/home"); expect(B.get_by_role("heading", name=re.compile("Hey Robin"))).to_be_visible()
     B.wait_for_timeout(400); B.screenshot(path=f"{OUT}/47-upgraded-home.png")
     print(json.dumps({"errors": errors}))
     browser.close()

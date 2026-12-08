@@ -3,29 +3,20 @@ import { get, post } from '../lib/api.js';
 import { store, prefs } from '../lib/store.js';
 import { RoomSocket } from '../lib/socket.js';
 import { toast, modal, confirmDialog, avatarEl, burst, confetti, sfx, haptic, copyText, shareLink, busy, empty, isLite, applyLite } from '../lib/ui.js';
-import { LIVE_GAMES, GAME_MAP, CATEGORY_MAP, CATEGORIES } from '../shared/catalog.js';
+import { LIVE_GAMES, GAME_MAP } from '../shared/catalog.js';
 import { RENDERERS } from '../games/index.js';
 
-// Category tabs + game tiles (48 games is too many for one list on a phone).
-let pickerCat = null;
+// Spell Duel up top, then the After Dark games.
 function gamePicker(selected, onPick) {
-  const wrap = h('div');
-  const tabs = [{ id: 'new', emoji: '✨', name: 'New' }, { id: 'all', emoji: '🌈', name: 'All' }, ...CATEGORIES];
-  const listFor = (cat) => (cat === 'all' ? LIVE_GAMES : cat === 'new' ? LIVE_GAMES.filter((g) => g.isNew) : LIVE_GAMES.filter((g) => g.category === cat));
-  const draw = () => {
-    const cat = pickerCat || (selected ? GAME_MAP[selected].category : 'new');
-    const list = listFor(cat);
-    const surprise = h('button.chip.surprise', { onclick: () => { const pool = list.filter((g) => g.id !== selected); const g = pool[Math.floor(Math.random() * pool.length)]; if (g) { haptic(12); onPick(g.id); } } }, '🎲 Surprise me');
-    put(wrap,
-      h('div.chips', { role: 'tablist', 'aria-label': 'Game zones' },
-        tabs.map((c) => h('button.chip', { role: 'tab', 'aria-selected': String(cat === c.id), 'aria-pressed': String(cat === c.id), onclick: () => { pickerCat = c.id; draw(); wrap.querySelector('.chip[aria-pressed="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } }, `${c.emoji} ${c.name.replace(' Zone', '')}`))),
-      h('div.picker-meta', h('span.muted.tiny', `${list.length} game${list.length === 1 ? '' : 's'}`), surprise),
-      h('div.lobby-games', list.map((g) => h('button.lobby-game', { 'aria-pressed': String(selected === g.id), onclick: () => onPick(g.id) },
-        h('span.em', { style: { background: CATEGORY_MAP[g.category].tint } }, g.emoji),
-        h('span.nm', h('b', g.name), h('small', `${g.duration} min`, g.adult ? h('i.new-tag.adult-tag', '18+') : g.isNew ? h('i.new-tag', 'NEW') : null))))));
-  };
-  draw();
-  return wrap;
+  const tile = (g) => h('button.lobby-game', { class: g.adult ? 'adult' : 'duel', 'aria-pressed': String(selected === g.id), onclick: () => onPick(g.id) },
+    h('span.em', g.emoji),
+    h('span.nm', h('b', g.name.replace(': After Dark', '')), h('small', `${g.duration} min`, g.adult ? h('i.new-tag.adult-tag', '18+') : h('i.new-tag', 'NEW'))));
+  const duel = LIVE_GAMES.filter((g) => !g.adult);
+  const adult = LIVE_GAMES.filter((g) => g.adult);
+  return h('div.picker',
+    h('div.lobby-games.duel-row', duel.map(tile)),
+    h('div.picker-meta', h('span.tiny', '🔥 After Dark · 18+'), h('button.chip.surprise', { onclick: () => { const pool = adult.filter((g) => g.id !== selected); const g = pool[Math.floor(Math.random() * pool.length)]; if (g) { haptic(12); onPick(g.id); } } }, '🎲 Surprise me')),
+    h('div.lobby-games', adult.map(tile)));
 }
 
 // ======================= /room/create =======================
@@ -47,7 +38,7 @@ export async function create(ctx) {
 }
 
 // Fast games use the whole screen: the floating chat buttons move to the header.
-const IMMERSIVE = new Set(['pong', 'snake-battle', 'whack-a-mole', 'tap-challenge', 'reaction-race', 'draw-and-guess', 'finish-my-drawing', 'hot-potato', 'tug-of-war', 'copycat-zoo']);
+const IMMERSIVE = new Set(['spell-duel']);
 
 // ======================= /room/:id =======================
 export default async function roomView(ctx) {
@@ -234,6 +225,11 @@ export default async function roomView(ctx) {
     S.game.paused.hidden = !(m.paused && m.status === 'PLAYING');
     const box = S.game.resultEl;
     if (m.status !== 'COMPLETED' && m.status !== 'REMATCH') { clear(box); return; }
+    // Let the game finish its last animation (e.g. a Spell Duel K.O.) before the result card shows.
+    const idle = S.game.renderer.whenIdle?.();
+    if (idle && !S.game.shownResult) { const g = S.game; idle.then(() => { if (S.game === g && !g.shownResult) { g.shownResult = true; updateResult(); } }); return; }
+    const first = !S.game.resultShown; S.game.resultShown = true;
+    if (first) setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
     const res = m.result;
     const myId = me();
     const names = m.players.map((id) => S.room.members.find((x) => x.id === id)?.username || 'Player');
@@ -254,8 +250,8 @@ export default async function roomView(ctx) {
       h('div.final-score',
         ...m.players.map((id, i) => {
           const mem = S.room.members.find((x) => x.id === id);
-          return [i === 1 ? h('span', { style: { fontWeight: 800, color: 'var(--ink-3)' } }, res.coop && m.gameId === 'truth-or-dare' ? '💗' : '–') : null,
-            h('div.side', avatarEl(mem?.avatar, 44), h('span.num', String(res.scores[i])), h('span.tiny', names[i]))];
+          return [i === 1 ? h('span', { style: { fontWeight: 800, color: 'var(--ink-3)' } }, '–') : null,
+            h('div.side', avatarEl(mem?.avatar, 44), h('span.num', String(res.scores[i])), h('span.tiny', m.gameId === 'spell-duel' ? `${names[i]} · HP` : names[i]))];
         })),
       board ? h('div.series', `Series: ${names[0]} ${board.wins[m.players[0]] || 0} · ${names[1]} ${board.wins[m.players[1]] || 0}${board.draws ? ` · ${board.draws} draws` : ''}`) : null,
       res.forfeit ? h('div.forfeit-card', { class: res.forfeit.wild ? 'wild' : '' },
@@ -314,21 +310,11 @@ export default async function roomView(ctx) {
     put(stage, ...parts);
   }
 
-  function seg(label, key, values, current, fmt = (v) => v) {
-    return h('div.opt-row', h('span.label', label), h('div.seg', { role: 'group', 'aria-label': label }, values.map((v) => h('button', { 'aria-pressed': String(current === v), onclick: () => send({ t: 'options', options: { [key]: v } }) }, fmt(v)))));
-  }
-
   function optionsPanel(gameId) {
     const o = S.room.lobby.options || {};
     const c = S.room.lobby.consent;
     const rows = [];
-    if (gameId === 'would-you-rather') rows.push(seg('Questions', 'count', [5, 10, 15], o.count));
-    if (gameId === 'who-knows-better') rows.push(seg('Questions each', 'perPlayer', [3, 5, 7], o.perPlayer));
-    if (gameId === 'memory-match') rows.push(seg('Pairs', 'pairs', [8, 10, 12], o.pairs));
-    if (gameId === 'word-scramble') rows.push(seg('Words', 'count', [4, 6, 8], o.count));
-    if (gameId === 'emoji-riddles') rows.push(seg('Riddles', 'count', [5, 8, 10], o.count), seg('Mode', 'timed', [false, true], o.timed, (v) => (v ? '⏱ Timed' : 'Relaxed')));
     const AGE_TEXT = {
-      spicy: ['🌶️ Spicy 18+ cards', 'These flirty cards are for consenting adults only. They appear only if you BOTH turn them on, and you can always skip or pass. Are you 18 or older and happy to include them?'],
       wild: ['🔥 After Dark (18+)', 'After Dark is steamy, adults-only content for couples. It only unlocks when you BOTH confirm, and anything can be skipped at any time. Are you 18 or older and happy to play?'],
     };
     const pack = (key, title, desc, adult) => {
@@ -347,32 +333,9 @@ export default async function roomView(ctx) {
           both ? '✓ On for both of you' : c[key]?.partner ? `${partner()?.username} turned this on — switch it on to include it` : c[key]?.me ? 'Waiting for your partner to opt in' : 'Off')), input);
     };
     if (GAME_MAP[gameId].adult) rows.push(pack('wild', '🔥 After Dark — 18+ only', 'Both of you confirm you\'re 18+ and want steamy content. Skip anything, any time.', true));
-    if (gameId === 'truth-or-dare') {
-      rows.push(seg('Rounds each', 'rounds', [5, 10, 15], o.rounds));
-      rows.push(pack('midnight', '🌑 Midnight deck', 'Dark-romance mood: deep, intense, mysterious.', false));
-      rows.push(pack('spicy', '🌶️ Spicy 18+ deck', 'Flirty adults-only cards. Both players must opt in.', true));
-      rows.push(pack('wild', '🔥 Wild 18+ deck', 'The boldest After Dark cards. Both players must opt in.', true));
-      const custom = S.room.custom;
-      rows.push(h('div.opt-row', h('span', h('b', '✍️ Custom cards'), h('div.tiny.muted', `${custom.length} in this room`)),
-        h('div.row', seg('', 'useCustom', [true, false], o.useCustom !== false, (v) => (v ? 'Use' : 'Skip')), h('button.btn.btn-sm', { onclick: addCustomCard }, '+ Add'))));
-    }
     for (const o2 of GAME_MAP[gameId].opts || []) rows.push(h('div.opt-row', h('span.label', o2.label), h('div.seg', { role: 'group', 'aria-label': o2.label, style: { flexWrap: 'wrap' } }, o2.values.map(([val, lbl]) => h('button', { 'aria-pressed': String(o[o2.key] === val), onclick: () => send({ t: 'options', options: { [o2.key]: val } }) }, lbl)))));
     if (!rows.length) return h('div');
     return h('div.card.card-soft', { style: { marginTop: '16px' } }, h('h3', 'Options'), h('div.options', rows));
-  }
-
-  function addCustomCard() {
-    let kind = 'truth';
-    const text = h('textarea.input', { rows: '3', maxlength: '200', placeholder: 'e.g. What song makes you think of us?' });
-    const kinds = h('div.seg');
-    const drawKinds = () => put(kinds, ...['truth', 'dare'].map((k) => h('button', { type: 'button', 'aria-pressed': String(kind === k), onclick: () => { kind = k; drawKinds(); } }, k === 'truth' ? '💭 Truth' : '🔥 Dare')));
-    drawKinds();
-    const m = modal(h('form', { onsubmit: (e) => {
-      e.preventDefault();
-      if (text.value.trim().length < 5) return toast('Write at least a few words ✍️', 'warn');
-      send({ t: 'custom', kind, text: text.value.trim() }); m.close(); toast('Card added to the deck 💌', 'success');
-    } }, h('h2', 'Add a custom card'), h('p.muted', 'Custom cards join the deck for this room (and your future rooms if you have an account).'), kinds, h('div', { style: { height: '12px' } }), text,
-    h('div.modal-actions', h('button.btn', { type: 'button', onclick: () => m.close() }, 'Cancel'), h('button.btn.btn-dark', { type: 'submit' }, 'Add card'))), { label: 'Add custom card' });
   }
 
   // ---------- invites & menu ----------

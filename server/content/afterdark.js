@@ -88,14 +88,14 @@ export const DICE_TIMES = ['for 5 seconds', 'for 10 seconds', 'for 20 seconds', 
 
 // Strip Spinner slots
 export const SPINNER_SLOTS = [
-  { id: 'truth', emoji: '🔥', label: 'Wild truth', color: '#F39BBE' },
-  { id: 'dare', emoji: '😈', label: 'Wild dare', color: '#AE98EE' },
-  { id: 'kiss', emoji: '💋', label: 'Kiss anywhere (above the waist)', color: '#FF9E7A' },
-  { id: 'strip', emoji: '👕', label: 'Lose one piece of clothing', color: '#7DC1EF' },
-  { id: 'massage', emoji: '💆', label: '30-second massage', color: '#7FD6BB' },
-  { id: 'dance', emoji: '🎵', label: 'Sexy dance for 20 seconds', color: '#FFCB73' },
-  { id: 'choice', emoji: '🔄', label: 'Partner decides your fate', color: '#F7A8A8' },
-  { id: 'lucky', emoji: '🍀', label: 'Lucky! Skip this one', color: '#C4E7A0' },
+  { id: 'truth', emoji: '🔥', label: 'Wild truth', color: '#FF2E88' },
+  { id: 'dare', emoji: '😈', label: 'Wild dare', color: '#9B3DFF' },
+  { id: 'kiss', emoji: '💋', label: 'Kiss anywhere (above the waist)', color: '#FF6A3D' },
+  { id: 'strip', emoji: '👕', label: 'Lose one piece of clothing', color: '#2EC5FF' },
+  { id: 'massage', emoji: '💆', label: '30-second massage', color: '#22D39A' },
+  { id: 'dance', emoji: '🎵', label: 'Sexy dance for 20 seconds', color: '#FFC53D' },
+  { id: 'choice', emoji: '🔄', label: 'Partner decides your fate', color: '#FF5C7A' },
+  { id: 'lucky', emoji: '🍀', label: 'Lucky! Skip this one', color: '#7CD94A' },
 ];
 
 export const NEVER_AD = [
@@ -127,6 +127,16 @@ export const LIKELY_AD = [
   'flirt with the waiter by accident', 'plan a naughty surprise', 'keep the lights on', 'suggest showering together',
   'leave a love bite', 'win a kissing contest', 'get handsy under the table', 'say something dirty in public',
   'send the first sexy selfie', 'beg for a massage', 'cancel plans to stay in bed', 'blush when reading this question',
+];
+
+// Playful (non-steamy) forfeits, used when the players haven't both opted in to After Dark.
+export const FORFEITS = [
+  'Send your partner a voice note singing "Happy Birthday" in an opera voice 🎤', 'Talk like a pirate in the chat until the next pop 🏴‍☠️',
+  'Do your best chicken impression (on call if you can!) 🐔', 'Compliment your partner in a terrible accent 🎩', 'Describe your day using only emojis 🙃',
+  'Make the ugliest face you can and send a selfie 🤪', 'Tell a tiny embarrassing story from your childhood 🙈', 'Type your next chat message with your nose 👃',
+  'Do 5 jumping jacks right now 🤸', 'Invent a new nickname for your partner — they decide if it sticks 🏷️', 'Speak in rhymes for the next two messages 📜',
+  'Send your partner the 7th photo in your gallery 📸', 'Narrate what you\'re doing like a nature documentary 🦁', 'Do a 10-second victory dance for the winner 💃',
+  'Write a 4-line love poem about cheese 🧀', 'Say "I am a majestic potato" with a straight face 🥔',
 ];
 
 // After every match: a playful forfeit for the loser (wild ones only when both opted in to After Dark).

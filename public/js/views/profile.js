@@ -51,7 +51,7 @@ export default async function profile(ctx) {
     return [
       h('div.kv',
         stat(p.matchesPlayed, 'Matches'), stat(p.wins, 'Wins'), stat(p.losses, 'Losses'), stat(p.draws, 'Draws'),
-        stat(`${data.achievements.length}/${ACHIEVEMENTS.length}`, 'Achievements'), stat(s.bestReaction ? `${s.bestReaction}ms` : '—', 'Best reaction'),
+        stat(`${data.achievements.filter((r) => ACHIEVEMENTS.some((a) => a.id === r.achievement_id)).length}/${ACHIEVEMENTS.length}`, 'Achievements'), stat(s.games?.['spell-duel']?.wins || 0, 'Duels won'),
         stat(s.bestSync != null ? `${s.bestSync}%` : '—', 'Best sync'), stat(s.bestWinStreak || 0, 'Best win streak')),
       sectionTitle('Most played'),
       perGame.length ? h('div.list', perGame.slice(0, 6).map(([id, g]) => h('div.list-item', h('span.avatar', { style: { '--size': '40px', background: 'var(--cream)' } }, GAME_MAP[id]?.emoji),

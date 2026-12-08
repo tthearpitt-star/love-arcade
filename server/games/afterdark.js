@@ -1,14 +1,13 @@
 // 🔥 After Dark (18+). Every game here has `adult: true`: the engine refuses to
 // start one unless BOTH players have confirmed they're 18+ and opted in.
 import { GameError, other, requireTurn } from './shared.js';
-import { choiceKit } from './factories.js';
-import { likelyKit } from './funny.js';
+import { choiceKit, likelyKit } from './kits.js';
 import { truthOrDareAfterDark } from './truth-or-dare.js';
 import { randInt, sample, pick } from '../util.js';
 import { FANTASIES, DICE_ACTIONS, DICE_PLACES, DICE_TIMES, SPINNER_SLOTS, WILD_TRUTHS, WILD_DARES, NEVER_AD, WYR_AD, LIKELY_AD } from '../content/afterdark.js';
 
 const oneOf = (v, list, dflt) => (list.includes(v) ? v : dflt);
-const coop = (scores, summary = {}) => ({ winner: null, draw: false, coop: true, scores, summary, highlights: [{}, {}] });
+const coop = (scores, summary = {}, highlights = [{}, {}]) => ({ winner: null, draw: false, coop: true, scores, summary, highlights });
 
 // ======================= Fantasy Match =======================
 // Each of you privately swipes yes / maybe / no. Only things you BOTH said
@@ -45,7 +44,7 @@ const fantasyMatch = {
       matches: s.done ? fantasyMatch.matches(s) : null,
     };
   },
-  result(s) { if (!s.done) return null; const m = fantasyMatch.matches(s); return coop([m.length, m.length], { fantasies: m.length }); },
+  result(s) { if (!s.done) return null; const m = fantasyMatch.matches(s); return coop([m.length, m.length], { fantasies: m.length }, [{ fantasies: m.length }, { fantasies: m.length }]); },
 };
 
 // ======================= Spicy Dice =======================

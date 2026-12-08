@@ -26,9 +26,9 @@ export default function truthOrDare(ctx) {
       if (v.phase === 'choose') {
         main = v.yourTurn
           ? h('div.tod-pick',
-            h('button', { style: { background: 'linear-gradient(160deg, var(--sky-t), var(--lavender))' }, onclick: () => { ctx.sfx.tap(); act({ type: 'choose', kind: 'truth' }); } }, h('span', '💭'), 'Truth'),
-            h('button', { style: { background: 'linear-gradient(160deg, var(--pink-t), var(--peach))' }, onclick: () => { ctx.sfx.tap(); act({ type: 'choose', kind: 'dare' }); } }, h('span', '🔥'), 'Dare'))
-          : h('div.tod-card', { class: 'truth', style: { background: 'var(--cream)' } }, h('div', { style: { fontSize: '44px' } }, '🤔'), h('div.text', `${turnName} is choosing truth or dare…`));
+            h('button.truth', { onclick: () => { ctx.sfx.tap(); act({ type: 'choose', kind: 'truth' }); } }, h('span', '💭'), 'Truth'),
+            h('button.dare', { onclick: () => { ctx.sfx.tap(); act({ type: 'choose', kind: 'dare' }); } }, h('span', '🔥'), 'Dare'))
+          : h('div.tod-card.waiting', h('div', { style: { fontSize: '44px' } }, '🤔'), h('div.text', `${turnName} is choosing truth or dare…`));
       } else {
         const c = v.card;
         main = h('div',

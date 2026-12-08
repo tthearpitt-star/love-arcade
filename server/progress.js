@@ -1,9 +1,9 @@
 import { db, json } from './db/index.js';
 import { newId, now, dayKey } from './util.js';
-import { GAME_MAP } from '../public/js/shared/catalog.js';
+import { GAME_MAP, LIVE_GAMES } from '../public/js/shared/catalog.js';
 import { ACHIEVEMENTS, ACHIEVEMENT_MAP, levelFromXp, levelProgress, dailyChallengeFor, DAILY_REWARD } from '../public/js/shared/cosmetics.js';
 
-const LAUNCH_GAMES = ['tic-tac-toe', 'rock-paper-scissors', 'connect-four', 'would-you-rather', 'truth-or-dare', 'who-knows-better', 'memory-match', 'emoji-riddles', 'word-scramble', 'reaction-race'];
+
 
 export async function seedStatic() {
   const t = now();
@@ -16,6 +16,9 @@ export async function seedStatic() {
          duration_min = excluded.duration_min, status = excluded.status, sort_order = excluded.sort_order, updated_at = excluded.updated_at`,
       [g.id, g.name, g.category, g.description, g.duration, g.live ? 'live' : 'coming_soon', i++, t]);
   }
+  // Games retired from the catalog stay in the table (old matches point at them) but are marked as such.
+  const ids = Object.keys(GAME_MAP);
+  await db.run(`UPDATE games SET status = 'retired', updated_at = ? WHERE status <> 'retired' AND id NOT IN (${ids.map(() => '?').join(', ')})`, [t, ...ids]);
   i = 0;
   for (const a of ACHIEVEMENTS) {
     await db.run(
@@ -67,6 +70,7 @@ function metricValue(daily, metric) {
 
 async function unlock(userId, achievementId, reward, unlocked) {
   const a = ACHIEVEMENT_MAP[achievementId];
+  if (!a) return;
   const res = await db.run(
     'INSERT INTO user_achievements (user_id, achievement_id, unlocked_at) VALUES (?, ?, ?) ON CONFLICT (user_id, achievement_id) DO NOTHING',
     [userId, achievementId, now()]);
@@ -129,16 +133,14 @@ export async function awardMatch(userId, { gameId, outcome, highlights = {} }) {
   const played = (id) => (stats.games[id]?.played || 0) > 0;
   const checks = {
     'first-match': true,
-    'arcade-explorer': ['tic-tac-toe', 'rock-paper-scissors', 'connect-four', 'reaction-race'].every((id) => played(id)),
-    'brain-partners': (stats.categories.brain || 0) >= 5,
-    'perfect-memory': (highlights.memoryStreak || 0) >= 3,
-    'creative-duo': (stats.customCards || 0) >= 3,
-    'game-master': LAUNCH_GAMES.every((id) => played(id)),
-    'love-birds': (stats.categories.love || 0) >= 5,
-    'giggle-twins': (stats.categories.funny || 0) >= 5,
-    'soulmates': (highlights.syncPct || 0) >= 80,
-    'mind-reader': !!highlights.predictorPerfect,
-    'lightning': highlights.reactionMs > 0 && highlights.reactionMs < 250,
+    'after-dark': (stats.categories.adult || 0) >= 5,
+    'night-owls': (stats.categories.adult || 0) >= 20,
+    'fantasy-five': (highlights.fantasies || 0) >= 5,
+    'soulmates': gameId === 'would-you-rather-ad' && (highlights.syncPct || 0) >= 80,
+    'spell-slinger': gameId === 'spell-duel' && outcome === 'win',
+    'archmage': (stats.games['spell-duel']?.wins || 0) >= 10,
+    'untouchable': gameId === 'spell-duel' && outcome === 'win' && (highlights.hpPct || 0) >= 75,
+    'explorer': LIVE_GAMES.every((g) => played(g.id)),
     'on-fire': stats.winStreak >= 3,
     'devoted': streak >= 3,
   };
@@ -162,13 +164,4 @@ export async function bumpStat(userId, key, by = 1) {
   if (!p) return;
   p.stats[key] = (p.stats[key] || 0) + by;
   await db.run('UPDATE player_progress SET stats = ?, updated_at = ? WHERE user_id = ?', [json.str(p.stats), now(), userId]);
-  if (key === 'customCards' && p.stats.customCards >= 3) {
-    const reward = { xp: 0, coins: 0, breakdown: [] }; const unlocked = [];
-    await unlock(userId, 'creative-duo', reward, unlocked);
-    if (reward.xp) {
-      const xp = p.xp + reward.xp;
-      await db.run('UPDATE player_progress SET xp = ?, level = ?, coins = coins + ? WHERE user_id = ?', [xp, levelFromXp(xp), reward.coins, userId]);
-    }
-    return unlocked;
-  }
 }

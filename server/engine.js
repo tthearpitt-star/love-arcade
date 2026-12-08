@@ -6,8 +6,7 @@ import { GAME_MAP } from '../public/js/shared/catalog.js';
 import { db, json } from './db/index.js';
 import { awardMatch } from './progress.js';
 import { newId, now, pick } from './util.js';
-import { FORFEITS } from './content/funny.js';
-import { WILD_FORFEITS, TOGETHER, WILD_TOGETHER } from './content/afterdark.js';
+import { FORFEITS, WILD_FORFEITS, TOGETHER, WILD_TOGETHER } from './content/afterdark.js';
 
 const COUNTDOWN_MS = 3000;
 const userLocks = new Map();

@@ -31,11 +31,7 @@ test('after dark: the engine refuses to start unless BOTH players opted in', () 
   throws(() => engine.setConsent(room, 'a', 'anything', true), /Unknown/);
 });
 
-test('truth or dare: wild deck only joins the classic game with consent; After Dark edition uses heat', () => {
-  let { s } = mk('truth-or-dare', 0, {}, { consent: {} });
-  assert.deepEqual(s.packs, ['romantic']);
-  ({ s } = mk('truth-or-dare', 0, {}, { consent: { spicy: true, wild: true } }));
-  assert.deepEqual(s.packs, ['romantic', 'spicy', 'wild']);
+test('truth or dare after dark: the heat option picks the decks', () => {
   for (const [heat, packs] of [['spicy', ['spicy']], ['wild', ['wild']], ['mix', ['spicy', 'wild']]]) {
     const { g, s: t } = mk('tod-after-dark', 1, { heat });
     assert.deepEqual(t.packs, packs);

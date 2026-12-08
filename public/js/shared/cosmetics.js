@@ -33,16 +33,14 @@ export const SHOP_MAP = Object.fromEntries(SHOP_ITEMS.map((i) => [i.id, i]));
 
 export const ACHIEVEMENTS = [
   { id: 'first-match', name: 'First Match', icon: '🎉', description: 'Finish your very first match together.', xp: 50, coins: 20 },
-  { id: 'arcade-explorer', name: 'Arcade Explorer', icon: '🕹️', description: 'Play Tic Tac Toe, Rock Paper Scissors, Connect Four and Reaction Race.', xp: 100, coins: 40 },
-  { id: 'brain-partners', name: 'Brain Partners', icon: '🧠', description: 'Finish 5 Brain Zone matches.', xp: 100, coins: 40 },
-  { id: 'perfect-memory', name: 'Perfect Memory', icon: '🃏', description: 'Find 3 pairs in a row in Memory Match.', xp: 80, coins: 30 },
-  { id: 'creative-duo', name: 'Creative Duo', icon: '🎨', description: 'Write 3 custom Truth or Dare cards.', xp: 80, coins: 30 },
-  { id: 'game-master', name: 'Game Master', icon: '🏆', description: 'Play all 10 launch games.', xp: 250, coins: 100 },
-  { id: 'love-birds', name: 'Love Birds', icon: '🕊️', description: 'Finish 5 Love Zone games.', xp: 100, coins: 40 },
-  { id: 'giggle-twins', name: 'Giggle Twins', icon: '🤪', description: 'Finish 5 Funny Zone games.', xp: 100, coins: 40 },
-  { id: 'soulmates', name: 'Soulmates', icon: '💞', description: 'Score 80%+ sync in Would You Rather.', xp: 80, coins: 30 },
-  { id: 'mind-reader', name: 'Mind Reader', icon: '🔮', description: 'Predict all 5 answers in Who Knows Whom Better.', xp: 80, coins: 30 },
-  { id: 'lightning', name: 'Lightning Fingers', icon: '⚡', description: 'React in under 250ms in Reaction Race.', xp: 60, coins: 25 },
+  { id: 'after-dark', name: 'After Dark', icon: '🔥', description: 'Finish 5 After Dark games.', xp: 100, coins: 40 },
+  { id: 'night-owls', name: 'Night Owls', icon: '🦉', description: 'Finish 20 After Dark games.', xp: 250, coins: 100 },
+  { id: 'fantasy-five', name: 'Dream Team', icon: '💞', description: 'Find 5 mutual matches in one Fantasy Match.', xp: 80, coins: 30 },
+  { id: 'soulmates', name: 'In Sync', icon: '💘', description: 'Score 80%+ sync in Would You Rather: After Dark.', xp: 80, coins: 30 },
+  { id: 'spell-slinger', name: 'Spell Slinger', icon: '🪄', description: 'Win your first Spell Duel against your partner.', xp: 80, coins: 30 },
+  { id: 'archmage', name: 'Archmage', icon: '🧙', description: 'Win 10 Spell Duels.', xp: 250, coins: 100 },
+  { id: 'untouchable', name: 'Untouchable', icon: '🛡️', description: 'Win a Spell Duel with 75% of your health left.', xp: 100, coins: 40 },
+  { id: 'explorer', name: 'Explorer', icon: '🗺️', description: 'Play every game at least once.', xp: 150, coins: 60 },
   { id: 'on-fire', name: 'On Fire', icon: '🔥', description: 'Win 3 matches in a row.', xp: 80, coins: 30 },
   { id: 'devoted', name: 'Devoted', icon: '📅', description: 'Play on 3 days in a row.', xp: 100, coins: 40 },
 ];
@@ -66,9 +64,8 @@ export const DAILY_CHALLENGES = [
   { id: 'play-3', title: 'Play 3 matches today', icon: '🎮', goal: 3, metric: 'matches' },
   { id: 'win-1', title: 'Win a match today', icon: '🏆', goal: 1, metric: 'wins' },
   { id: 'variety-2', title: 'Play 2 different games', icon: '🌈', goal: 2, metric: 'distinctGames' },
-  { id: 'love-1', title: 'Play a Love Zone game', icon: '💗', goal: 1, metric: 'cat:love' },
-  { id: 'brain-1', title: 'Play a Brain Zone game', icon: '🧠', goal: 1, metric: 'cat:brain' },
-  { id: 'arcade-2', title: 'Play 2 Arcade Zone matches', icon: '🕹️', goal: 2, metric: 'cat:arcade' },
+  { id: 'dark-2', title: 'Play 2 After Dark games', icon: '🔥', goal: 2, metric: 'cat:adult' },
+  { id: 'duel-1', title: 'Fight a Spell Duel', icon: '🪄', goal: 1, metric: 'cat:magic' },
 ];
 export const DAILY_REWARD = { xp: 60, coins: 25 };
 export function dailyChallengeFor(day) {

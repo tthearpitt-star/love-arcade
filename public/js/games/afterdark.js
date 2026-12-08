@@ -1,5 +1,5 @@
 // 🔥 After Dark renderers (18+): Fantasy Match, Spicy Dice and Strip Spinner.
-import { h, put, sender, banner, partnerName, waiting, scoreLine } from './common.js';
+import { h, put, sender, banner, dots, nameOf, partnerName, waiting, nextButton, scoreLine, avatarEl, timerBar } from './common.js';
 
 const changed = () => { let last = ''; return (key) => { if (key === last) return false; last = key; return true; }; };
 
@@ -125,5 +125,85 @@ export const spinnerWheelUI = () => (ctx) => {
       } else if (v.phase !== 'spin') put(after, result());
     },
     destroy() { clearTimeout(timer); },
+  };
+};
+
+// ======================= Choice games (Never Have I Ever / Would You Rather) =======================
+export const choiceUI = ({ title } = {}) => (ctx) => {
+  const act = sender(ctx); const top = banner(); const timer = timerBar(ctx); const body = h('div'); const fresh = changed(); let wasReveal = false;
+  return {
+    el: h('div', top.el, timer.el, body),
+    update(m) {
+      const v = m.view;
+      timer.set(v.phase === 'pick' && v.pickMs ? v.deadline : v.phase === 'reveal' && v.autoNextMs ? v.deadline : null, v.phase === 'pick' ? v.pickMs : v.autoNextMs);
+      if (!fresh(JSON.stringify([v.i, v.phase, v.myPick, v.partnerLocked, v.waitingNext, v.done]))) return;
+      if (v.phase === 'reveal' && !wasReveal) { (v.reveal[0] === v.reveal[1] && v.reveal[0] >= 0 ? ctx.sfx.win : ctx.sfx.move)(); ctx.haptic(15); }
+      wasReveal = v.phase === 'reveal';
+      top.set(`💞 In sync: ${v.agree}/${v.answered}`);
+      if (v.done) {
+        if (!v.plan) return put(body, h('p.center.muted', 'All done — see your result below!'));
+        return put(body, h('h3.center', '💌 Your plan together'), h('div.list', v.plan.map((st) => {
+          const [a, b] = st.picks; const same = a === b && a >= 0;
+          return h('div.list-item', h('div.grow', h('div.sub', st.prompt), h('div.title', { style: { whiteSpace: 'normal' } }, same ? `💞 ${st.options[a]}` : `${a >= 0 ? st.options[a] : '—'}  or  ${b >= 0 ? st.options[b] : '—'}`)));
+        })));
+      }
+      const q = v.question;
+      const who = (c) => (v.reveal ? [0, 1].filter((p) => v.reveal[p] === c).map((p) => avatarEl(ctx.players[p].avatar, 28)) : []);
+      const btns = q.options.map((o, c) => h('button.choice', {
+        class: `c${c % 4}`, style: { minHeight: q.options.length > 2 ? '74px' : '96px', fontSize: q.options.length > 2 ? '1rem' : '1.1rem' },
+        'aria-pressed': String(v.myPick === c), disabled: v.phase !== 'pick' || v.myPick !== null,
+        onclick: () => { ctx.sfx.tap(); ctx.haptic(); act({ type: 'pick', choice: c }); },
+      }, o, h('div.who', who(c))));
+      const grid = q.options.length === 2 ? h('div.choice-grid', btns[0], h('div.or', 'or'), btns[1]) : h('div.grid', { style: { gridTemplateColumns: '1fr 1fr', gap: '10px' } }, btns);
+      let foot;
+      if (v.phase === 'reveal') {
+        const same = v.reveal[0] === v.reveal[1] && v.reveal[0] >= 0;
+        foot = h('div', h('div.answer-banner', v.reveal.includes(-1) ? 'Too slow! ⏰' : same ? 'Same answer! 💞' : 'Different — interesting! 😜'), v.autoNextMs ? h('p.waiting-note', 'Next one coming…') : nextButton(act, v));
+      } else if (v.myPick !== null) foot = waiting(v.partnerLocked ? 'Revealing' : `Locked in! Waiting for ${partnerName(ctx)}`);
+      else foot = h('p.waiting-note', v.partnerLocked ? `${partnerName(ctx)} has answered — your turn!` : v.pickMs ? 'Quick — pick before time runs out!' : 'Answer honestly — both answers reveal together.');
+      put(body, dots(v.i, v.total), h('h3.center', title || q.prompt), title && title !== q.prompt ? h('p.center.muted', { style: { fontWeight: 700 } }, q.prompt) : null, grid, foot);
+    },
+    destroy() { timer.destroy(); },
+  };
+};
+
+// ---------- predict (Guess My Favourite, Guess My Choice) ----------
+
+export const mostLikelyUI = () => (ctx) => {
+  const act = sender(ctx); const top = banner(); const body = h('div'); const fresh = changed(); let wasReveal = false;
+  const me = ctx.meIdx, them = 1 - me;
+  return {
+    el: h('div', top.el, body),
+    update(m) {
+      const v = m.view;
+      if (!fresh(JSON.stringify([v.i, v.phase, v.myPick, v.partnerLocked, v.waitingNext, v.done]))) return;
+      top.set(`👉 You've been picked ${v.tally[me]}× · ${partnerName(ctx)} ${v.tally[them]}×`);
+      if (v.phase === 'reveal' && !wasReveal) { (v.reveal.same ? ctx.sfx.giggle : ctx.sfx.boing)(); ctx.haptic(15); }
+      wasReveal = v.phase === 'reveal';
+      if (v.done) {
+        const champ = v.tally[0] === v.tally[1] ? null : v.tally[0] > v.tally[1] ? 0 : 1;
+        return put(body, h('div.likely-champ', h('div.big-emoji', '🏅'), h('h3', champ === null ? 'It\'s a perfect tie! 🤝' : `${nameOf(ctx, champ)} ${champ === me ? 'are' : 'is'} most likely to… everything!`),
+          h('p.muted', `You agreed on ${v.agree} of ${v.answered}.`)),
+        h('div.list', v.results.map((r) => h('div.list-item', h('div.grow', h('div.sub', 'Most likely to…'), h('div.title', { style: { whiteSpace: 'normal' } }, r.q)),
+          h('div.row', { style: { gap: '2px' } }, r.targets.map((t) => avatarEl(ctx.players[t].avatar, 26)))))));
+      }
+      const pickBtn = (who, idx, label) => {
+        const picked = v.reveal ? v.reveal.targets.filter((t) => t === idx).length : 0;
+        return h('button.likely-btn', { 'aria-pressed': String(v.myPick === who), disabled: v.phase !== 'pick' || v.myPick !== null, class: v.reveal && picked ? 'hit' : '',
+          onclick: () => { ctx.sfx.tap(); ctx.haptic(12); act({ type: 'pick', who }); } },
+        avatarEl(ctx.players[idx].avatar, 64), h('b', label), v.reveal ? h('div.fingers', '👉'.repeat(picked) || '—') : null);
+      };
+      let foot;
+      if (v.reveal) {
+        const mine = v.reveal.targets[me];
+        foot = h('div', h('div.answer-banner', v.reveal.same ? `You both said ${mine === me ? 'you' : partnerName(ctx)}! 😂` : 'You disagree! 🤔'),
+          !v.reveal.same ? h('p.center.muted', { style: { fontWeight: 700 } }, `You pointed at ${mine === me ? 'yourself' : partnerName(ctx)} · ${partnerName(ctx)} pointed at ${v.reveal.targets[them] === them ? 'themselves' : 'you'}`) : null,
+          nextButton(act, v));
+      } else if (v.myPick !== null) foot = waiting(v.partnerLocked ? 'Revealing' : `Pointed! Waiting for ${partnerName(ctx)}`);
+      else foot = h('p.waiting-note', v.partnerLocked ? `${partnerName(ctx)} has pointed — your turn!` : 'Point honestly — answers reveal together 🙈');
+      put(body, dots(v.i, v.total), h('div.likely-card', h('div.kind', 'Who\'s most likely to…'), h('div.text', `${v.prompt}?`)),
+        h('div.likely-grid', pickBtn('me', me, 'Me!'), pickBtn('partner', them, partnerName(ctx))), foot);
+    },
+    destroy() {},
   };
 };

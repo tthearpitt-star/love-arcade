@@ -8,12 +8,12 @@ const nid = (p) => `${p}-${++uid}`;
 
 const EMOJI_FONT = `font-family="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"`;
 
-export const logoMark = () => { const id = nid('lg'); return svg(`<svg viewBox="0 0 64 64" aria-hidden="true">
-  <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7B8D0"/><stop offset="1" stop-color="#C9B9F5"/></linearGradient></defs>
-  <rect x="2" y="2" width="60" height="60" rx="18" fill="#fff"/>
-  <path d="M14 26c0-6 4-10 10-10h16c6 0 10 4 10 10v8c0 8-4 14-9 14-4 0-6-3-8-6h-2c-2 3-4 6-8 6-5 0-9-6-9-14z" fill="url(#${id})"/>
-  <path d="M25 35.5c-3.5-2.6-6-4.6-6-7.4 0-1.9 1.4-3.1 3-3.1 1.2 0 2.3.7 3 1.8.7-1.1 1.8-1.8 3-1.8 1.6 0 3 1.2 3 3.1 0 2.8-2.5 4.8-6 7.4z" fill="#fff"/>
-  <circle cx="40" cy="27" r="2.6" fill="#65456F"/><circle cx="45" cy="32" r="2.6" fill="#65456F"/></svg>`); };
+export const logoMark = () => { const id = nid('lg'); return svg(`<svg viewBox="0 0 64 64" aria-hidden="true" class="logo-mark">
+  <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF2E88"/><stop offset="1" stop-color="#9B3DFF"/></linearGradient>
+  <filter id="${id}g" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <rect x="3" y="3" width="58" height="58" rx="18" fill="#140A1F" stroke="url(#${id})" stroke-width="2.5"/>
+  <path filter="url(#${id}g)" d="M32 47c-9-6.6-15-11.4-15-18.3 0-4.6 3.4-7.7 7.4-7.7 3 0 5.8 1.7 7.6 4.4 1.8-2.7 4.6-4.4 7.6-4.4 4 0 7.4 3.1 7.4 7.7C47 35.6 41 40.4 32 47z" fill="none" stroke="#FF4FA3" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M44 14l1.4 3.3 3.6.4-2.7 2.4.8 3.5-3.1-1.8-3.1 1.8.8-3.5-2.7-2.4 3.6-.4z" fill="#FFD23D"/></svg>`); };
 
 // Position lives on the outer <g>; CSS animations run on the inner shape
 // (a CSS transform would otherwise replace the SVG transform attribute).
@@ -107,12 +107,12 @@ export function gameArt(game) {
   const cat = CATEGORY_MAP[game.category];
   const id = nid(`ga-${game.id}`);
   const motif = MOTIFS[game.id]?.() ||
-    `<circle cx="160" cy="92" r="52" fill="#fff"/><text x="160" y="110" text-anchor="middle" font-size="52" ${EMOJI_FONT}>${game.emoji}</text>`;
+    `<circle cx="160" cy="92" r="50" fill="#140A1F" fill-opacity=".55" stroke="#fff" stroke-opacity=".55" stroke-width="2.5"/><circle cx="160" cy="92" r="58" fill="none" stroke="${cat.color}" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="3 7"/><text x="160" y="110" text-anchor="middle" font-size="50" ${EMOJI_FONT}>${game.emoji}</text>`;
   return svg(`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${game.name} artwork">
     <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${cat.tint}"/><stop offset="1" stop-color="${cat.color}"/></linearGradient></defs>
     <rect width="320" height="180" fill="url(#${id})"/>
-    <circle cx="282" cy="18" r="58" fill="#fff" opacity=".28"/><circle cx="26" cy="168" r="46" fill="#fff" opacity=".3"/>
+    <circle cx="282" cy="18" r="58" fill="#fff" opacity=".1"/><circle cx="26" cy="168" r="46" fill="#fff" opacity=".08"/>
     ${sparkle(40, 36, .9, '#fff')}${sparkle(286, 140, .7, '#fff')}${heart(268, 44, .6, '#fff')}${star(52, 128, .6, '#fff')}
-    <g style="filter: drop-shadow(0 8px 10px rgba(101,69,111,.18))">${motif}</g>
+    <g style="filter: drop-shadow(0 0 14px rgba(255,46,136,.45))">${motif}</g>
   </svg>`);
 }

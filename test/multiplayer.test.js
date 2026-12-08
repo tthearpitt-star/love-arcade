@@ -128,11 +128,11 @@ test('acceptance scenario: two devices, invite, chat, tic tac toe, rematch, reco
   B.send({ t: 'chat', body: 'x'.repeat(301) });
   assert.equal((await B.wait((m) => m.t === 'error')).t, 'error', 'character limit enforced');
 
-  // 11. Both choose Tic Tac Toe and get ready
-  A.send({ t: 'select', gameId: 'tic-tac-toe' });
-  await B.wait((m) => m.t === 'room' && m.room.lobby.gameId === 'tic-tac-toe');
+  // 11. Both choose Spell Duel and get ready
+  A.send({ t: 'select', gameId: 'spell-duel', options: { map: 'garden', length: 'quick' } });
+  await B.wait((m) => m.t === 'room' && m.room.lobby.gameId === 'spell-duel');
   B.send({ t: 'ready', ready: true });
-  await B.wait((m) => m.t === 'room' && m.room.lobby.gameId === 'tic-tac-toe' && m.room.members.find((x) => x.username === 'Bee').ready);
+  await B.wait((m) => m.t === 'room' && m.room.lobby.gameId === 'spell-duel' && m.room.members.find((x) => x.username === 'Bee').ready);
   A.send({ t: 'start' });
   assert.equal((await A.wait((m) => m.t === 'error')).message, 'Both players need to be ready');
   A.send({ t: 'ready', ready: true });
@@ -140,56 +140,61 @@ test('acceptance scenario: two devices, invite, chat, tic tac toe, rematch, reco
   A.send({ t: 'start' });
   await B.waitMatch((m) => m.status === 'STARTING');
   const playing = await B.waitMatch((m) => m.status === 'PLAYING');
-  assert.equal(playing.view.turn, 0, 'host starts first match');
+  assert.equal(playing.view.phase, 'prep');
+  assert.equal(playing.options.map, 'garden');
 
-  // Invalid move: B moves out of turn
-  B.act({ type: 'place', cell: 4 });
-  assert.match((await B.wait((m) => m.t === 'error')).message, /turn/);
+  // Invalid move: casting before the duel begins
+  B.act({ type: 'cast', spell: 'frost' });
+  assert.match((await B.wait((m) => m.t === 'error')).message, /ready/i);
 
-  // 12-13. A moves; B receives it in real time
-  const aid = A.act({ type: 'place', cell: 0 });
+  // 12-13. Both pick wizards; the duel begins for both in real time
+  A.act({ type: 'ready', build: { hero: 'ember', name: 'Alex' } });
+  B.act({ type: 'ready', build: { hero: 'frost' } });
+  const duelA = await A.waitMatch((m) => m.view.phase === 'pick');
+  assert.equal(duelA.view.players[1].hero, 'frost');
+  const aid = A.act({ type: 'cast', spell: 'channel' });
   await A.wait((m) => m.t === 'ack' && m.aid === aid);
-  const seen = await B.waitMatch((m) => m.view.board[0] === 0);
-  assert.equal(seen.view.yourTurn, true);
+  const seen = await B.waitMatch((m) => m.view.rivalPicked);
+  assert.equal(seen.view.myPick, null);
   // Duplicate submission is ignored
-  A.send({ t: 'action', aid, action: { type: 'place', cell: 1 } });
+  A.send({ t: 'action', aid, action: { type: 'cast', spell: 'channel' } });
   assert.equal((await A.wait((m) => m.t === 'ack' && m.aid === aid)).duplicate, true);
 
-  B.act({ type: 'place', cell: 3 });
-  await A.waitMatch((m) => m.view.board[3] === 1);
+  B.act({ type: 'cast', spell: 'frost' });
+  const r2 = await A.waitMatch((m) => m.view.round === 2);
+  assert.deepEqual(r2.view.last.actions, ['channel', 'frost']);
+  assert.equal(r2.view.players[0].hp, 60 - 15);
 
   // 17. Refresh / reconnect mid-game does not corrupt the match
   B.ws.close();
   await A.wait((m) => m.t === 'toast' && /disconnected/.test(m.text));
   const re = await B.connect(roomId);
-  assert.deepEqual(re.match.view.board, [0, null, null, 1, null, null, null, null, null]);
+  assert.equal(re.match.view.round, 2);
+  assert.equal(re.match.view.players[0].hp, 45);
   await A.wait((m) => m.t === 'toast' && /back/.test(m.text));
-
-  A.act({ type: 'place', cell: 1 });
-  await B.waitMatch((m) => m.view.board[1] === 0);
-  B.act({ type: 'place', cell: 4 });
-  await A.waitMatch((m) => m.view.board[4] === 1);
-  A.act({ type: 'place', cell: 2 });
+  await A.waitMatch((m) => !m.paused && m.view.round === 2);
 
   // 14-15. Result detected; both see the same final scoreboard
+  B.act({ type: 'surrender' });
   const endA = await A.waitMatch((m) => m.status === 'COMPLETED');
   const endB = await B.waitMatch((m) => m.status === 'COMPLETED');
   assert.equal(endA.result.winnerId, endB.result.winnerId);
   assert.equal(endA.result.winnerId, A.room.members[0].id);
-  const roomA = await A.wait((m) => m.t === 'room' && m.room.scoreboard['tic-tac-toe']);
-  const roomB = await B.wait((m) => m.t === 'room' && m.room.scoreboard['tic-tac-toe']);
+  const roomA = await A.wait((m) => m.t === 'room' && m.room.scoreboard['spell-duel']);
+  const roomB = await B.wait((m) => m.t === 'room' && m.room.scoreboard['spell-duel']);
   assert.deepEqual(roomA.room.scoreboard, roomB.room.scoreboard);
   const rewardA = await A.wait((m) => m.t === 'reward');
   assert.ok(rewardA.reward.xp > 0);
   assert.ok(rewardA.reward.achievements.some((x) => x.id === 'first-match'));
+  assert.ok(rewardA.reward.achievements.some((x) => x.id === 'spell-slinger'));
   await B.wait((m) => m.t === 'reward');
 
-  // 16. Rematch — starting player alternates
+  // 16. Rematch starts a fresh duel
   A.send({ t: 'rematch' });
   await B.waitMatch((m) => m.status === 'REMATCH');
   B.send({ t: 'rematch' });
   const re2 = await A.waitMatch((m) => m.status === 'PLAYING' && m.id !== endA.id);
-  assert.equal(re2.view.turn, 1, 'guest starts the rematch');
+  assert.equal(re2.view.phase, 'prep');
 
   // Progress persisted server-side
   r = await A.req('GET', '/api/dashboard');

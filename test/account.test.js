@@ -74,10 +74,10 @@ test('password reset: generic response, single-use expiring token, old sessions 
   assert.equal((await client('10.1.0.3').req('POST', '/api/auth/login', { email, password: 'secondpass2' })).status, 200);
 });
 
-test('guest upgrade, shop, favourites, consent-gated spicy deck, realtime pause, delete', async () => {
+test('guest upgrade, shop, favourites, 18+ consent gate, duel pause, delete', async () => {
   const host = client('10.2.0.1'), guest = client('10.2.0.2');
   await host.req('POST', '/api/auth/signup', { email: `host-${uniq}@love.test`, password: 'hostpass11', username: `Host${uniq}`, avatar: { animal: 'bear', color: 'peach' } });
-  const room = (await host.req('POST', '/api/rooms', { gameId: 'truth-or-dare' })).data;
+  const room = (await host.req('POST', '/api/rooms', { gameId: 'tod-after-dark' })).data;
   await guest.req('POST', '/api/join', { code: room.code.toLowerCase().replace('-', ''), nickname: 'Pip', avatar: { animal: 'frog', color: 'mint' } });
 
   // Shop: can't buy without coins, can't equip unowned, cosmetics only
@@ -93,44 +93,42 @@ test('guest upgrade, shop, favourites, consent-gated spicy deck, realtime pause,
   assert.equal((await guest.req('GET', '/api/shop')).status, 403, 'guests have no shop');
 
   // Favourites
-  assert.equal((await host.req('PUT', '/api/favourites/memory-match')).status, 200);
-  assert.deepEqual((await host.req('GET', '/api/favourites')).data.favourites, ['memory-match']);
+  assert.equal((await host.req('PUT', '/api/favourites/spell-duel')).status, 200);
+  assert.deepEqual((await host.req('GET', '/api/favourites')).data.favourites, ['spell-duel']);
 
-  // Consent: spicy only when BOTH opt in
+  // Consent: 18+ games only start when BOTH opt in
   const H = socket(host, room.roomId), G = socket(guest, room.roomId);
   await H.wait((m) => m.t === 'snapshot'); await G.wait((m) => m.t === 'snapshot');
-  H.send({ t: 'consent', pack: 'spicy', on: true });
-  await G.wait((m) => m.t === 'room' && m.room.lobby.consent.spicy.partner === true);
+  H.send({ t: 'consent', pack: 'wild', on: true });
+  await G.wait((m) => m.t === 'room' && m.room.lobby.consent.wild.partner === true);
+  H.send({ t: 'ready', ready: true }); G.send({ t: 'ready', ready: true });
+  await H.wait((m) => m.t === 'room' && m.room.status === 'READY');
+  H.send({ t: 'start' });
+  assert.match((await H.wait((m) => m.t === 'error')).message, /18\+/, 'one-sided consent does not start an 18+ game');
+  G.send({ t: 'consent', pack: 'wild', on: true });
+  await H.wait((m) => m.t === 'room' && m.room.lobby.consent.wild.partner === true);
   H.send({ t: 'ready', ready: true }); G.send({ t: 'ready', ready: true });
   await H.wait((m) => m.t === 'room' && m.room.status === 'READY');
   H.send({ t: 'start' });
   let match = (await H.wait((m) => m.t === 'match' && m.match?.status === 'PLAYING', 8000)).match;
-  assert.deepEqual(match.view.packs, ['romantic'], 'one-sided consent does not enable spicy');
-  H.send({ t: 'lobby' });
-  await H.wait((m) => m.t === 'match' && m.match === null);
-  G.send({ t: 'consent', pack: 'spicy', on: true });
-  await H.wait((m) => m.t === 'room' && m.room.lobby.consent.spicy.partner === true);
+  assert.equal(match.gameId, 'tod-after-dark', 'mutual consent starts it');
+
+  // Duels pause the clock while a player is offline and resume after reconnect
+  H.send({ t: 'lobby' }); await H.wait((m) => m.t === 'match' && m.match === null);
+  H.send({ t: 'select', gameId: 'spell-duel' });
+  await G.wait((m) => m.t === 'room' && m.room.lobby.gameId === 'spell-duel');
   H.send({ t: 'ready', ready: true }); G.send({ t: 'ready', ready: true });
   await H.wait((m) => m.t === 'room' && m.room.status === 'READY');
   H.send({ t: 'start' });
   match = (await H.wait((m) => m.t === 'match' && m.match?.status === 'PLAYING', 8000)).match;
-  assert.ok(match.view.packs.includes('spicy'), 'mutual consent enables spicy');
-
-  // Realtime games pause while a player is offline and resume after reconnect
-  H.send({ t: 'lobby' }); await H.wait((m) => m.t === 'match' && m.match === null);
-  H.send({ t: 'select', gameId: 'reaction-race' });
-  await G.wait((m) => m.t === 'room' && m.room.lobby.gameId === 'reaction-race');
-  H.send({ t: 'ready', ready: true }); G.send({ t: 'ready', ready: true });
-  await H.wait((m) => m.t === 'room' && m.room.status === 'READY');
-  H.send({ t: 'start' });
-  await H.wait((m) => m.t === 'match' && m.match?.status === 'PLAYING', 8000);
+  assert.ok(match.view.deadline > 0);
   G.ws.close();
   const paused = await H.wait((m) => m.t === 'match' && m.match?.paused === true);
-  assert.equal(paused.match.view.phase, 'paused');
+  assert.equal(paused.match.view.deadline, null, 'clock stopped');
   const G2 = socket(guest, room.roomId);
   await G2.wait((m) => m.t === 'snapshot');
   const resumed = await H.wait((m) => m.t === 'match' && m.match?.paused === false);
-  assert.equal(resumed.match.view.phase, 'wait');
+  assert.ok(resumed.match.view.deadline > 0, 'clock running again');
 
   // Guest upgrades to a real account and keeps their identity + room
   r = await guest.req('POST', '/api/auth/upgrade', { email: `pip-${uniq}@love.test`, password: 'pippass123', username: `Pip${uniq}` });

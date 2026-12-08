@@ -10,6 +10,6 @@ test('service worker script parses and lists the app files', () => {
   const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
   const body = serviceWorkerScript(root);
   assert.doesNotThrow(() => new Function(body), 'generated worker must be valid JavaScript');
-  for (const f of ['/index.html', '/js/main.js', '/js/games/notype.js', '/css/app.css']) assert.ok(body.includes(`"${f}"`), f);
+  for (const f of ['/index.html', '/js/main.js', '/js/shared/spellduel.js', '/css/app.css']) assert.ok(body.includes(`"${f}"`), f);
   assert.match(body, /\?v=' \+ VERSION/);
 });

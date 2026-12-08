@@ -92,6 +92,5 @@ export function makeTruthOrDare({ id, packsFor = classicPacks, heat = false, adu
   },
 }; }
 
-export default makeTruthOrDare({ id: 'truth-or-dare' });
 // 🔥 After Dark edition: only the 18+ decks (the room's 18+ gate is enforced by the engine).
 export const truthOrDareAfterDark = makeTruthOrDare({ id: 'tod-after-dark', heat: true, adult: true, packsFor: (o) => HEAT[o.heat] || HEAT.mix });

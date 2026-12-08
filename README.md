@@ -1,19 +1,19 @@
-# 💗 LOVE ARCADE
+# 💋 LOVE ARCADE
 
-**Two Players. Endless Fun. One Little Universe.**
+**An 18+ game night for two: steamy After Dark games and turn-based Spell Duel wizard battles.**
 
 **▶ Live: https://love-arcade-3c8l.onrender.com** (free tier: the first visit after a quiet spell takes ~1 minute to wake up)
 
-A real-time multiplayer arcade for couples. One person creates a private room and sends an invite link. Their partner joins from any phone as a guest, and the two of them chat, react and play together live. The server referees every game, so nobody can fake a win.
+A real-time arcade for adult couples. One person opens a private room and sends an invite link; their partner joins from any phone as a guest, and the two of them chat, react and play live. The server referees every game, so nobody can fake a win. The whole app sits behind an 18+ entry check, and every After Dark game also needs **both** players to opt in, every room.
 
 <p>
   <img src="docs/screenshots/landing.jpg" width="200" alt="Landing page">
-  <img src="docs/screenshots/join.jpg" width="200" alt="Guest joining from an invite link">
-  <img src="docs/screenshots/tic-tac-toe.jpg" width="200" alt="Tic Tac Toe win">
-  <img src="docs/screenshots/truth-or-dare.jpg" width="200" alt="Truth or Dare card">
+  <img src="docs/screenshots/spell-duel.jpg" width="200" alt="Spell Duel: a Frost Bolt flying across the arena">
+  <img src="docs/screenshots/spell-duel-hub.jpg" width="200" alt="Spell Duel hub with the villain campaign">
+  <img src="docs/screenshots/after-dark.jpg" width="200" alt="Truth or Dare: After Dark card">
 </p>
 <p>
-  <img src="docs/screenshots/desktop-room.jpg" width="820" alt="Desktop room with chat panel">
+  <img src="docs/screenshots/desktop-home.jpg" width="820" alt="Desktop home">
 </p>
 
 ---
@@ -40,30 +40,32 @@ A real-time multiplayer arcade for couples. One person creates a private room an
 
 ---
 
-## 54 games, and none of them need typing
+## The games
 
-Every move is a tap: answers are multiple choice, words are built from letter tiles, Love Libs offers word chips, and card games are answered out loud. After every match the loser gets a playful forfeit (a steamy one if you've both opted in to After Dark). Every game runs on the server, which enforces the rules, keeps hidden information hidden, and handles results, rematches, XP and reconnecting.
+### 🪄 Spell Duel (new)
+Turn-based wizard battles. Each round both wizards **secretly pick one spell**, then they clash: guards first (Shield, Mirror, Counterspell), then support spells, then attacks and curses, then Channel and the end-of-round effects.
+- **16 spells**: Fireball, Frost Bolt, Lightning (pierces shields), Arcane Missiles (can't be mirrored), Meteor, Soul Drain, Venom, Hex, Charm (they lose a turn), Shield, Mirror, Counterspell, Heal, Empower, Stone Skin, Purify, plus Channel for extra mana.
+- **6 wizard classes**, each with a passive and an **ultimate** that charges every round (faster when you take big hits): Ember Witch 🌋 Inferno, Frost Queen 🌨️ Blizzard, Storm Caller 🌩️ Thunderstorm, Shadow Siren 💋 Kiss of Death, Wild Druid 🌸 Rebirth, Arcane Knight ⚔️ Judgement.
+- **Customize your wizard**: pick 6 spells for your spellbook, robe, aura and skin colours, hat, staff and name. Your wizard is drawn as SVG and saved on your phone.
+- **6 battlefields** with their own rules: Moonlit Garden, Volcano Core (fire +25%, scorching heat), Frozen Lake, Storm Peak (random lightning strikes), Haunted Crypt and the Neon Velvet Club.
+- **Play a robot or a villain** right on your phone, with no server round-trips: quick duels at four difficulties, or a **campaign of 6 villains** (Grimble the Goblin Hexer up to Seraphine, the Velvet Siren). Each villain has its own class, map, spellbook, look, taunts and difficulty, and beating one unlocks a hat or staff. The robot looks one round ahead, models what you're likely to cast, and its skill sets how sharp that model is and how often it slips up.
+- **Duel your partner online** from any room: both pick a wizard, then play secret-pick rounds with a 45-second clock that pauses if someone drops.
+- Balanced with thousands of robot-vs-robot simulations: every class wins roughly 40-57% of equal-skill matchups, and the sharpest robot beats the weakest almost every time.
 
-| Zone | Games |
-|---|---|
-| ❤️ **Love** | Truth or Dare (romantic, 🌑 midnight and 🌶️ spicy-18+ decks; the last two need **both** players to opt in) · Would You Rather? · Who Knows Whom Better? · Love Compatibility Quiz · Guess My Favourite · This or That · Never Have I Ever · Hot Takes (rate things 1–10) |
-| 🎮 **Arcade** | Tic Tac Toe · Rock Paper Scissors · Connect Four · Reaction Race · Pong (server physics at 30 Hz) · Whack-a-Mole · Snake Battle · Tap Challenge · Odd One Out · Higher or Lower |
-| 🧠 **Brain** | Memory Match · Word Scramble (letter tiles) · Emoji Riddles · Number Puzzles · Guess the Movie (clues revealed over time) · Picture Quiz (zooming picture) · Spot the Difference · Riddle Rush · Fact or Fake? |
-| 🎨 **Creative** | Draw and Guess (tap the word) · Finish My Drawing |
-| 🔮 **Mystery** | 🔍 **Whodunit: Murder Mystery** (generated cases — every case is proven to have exactly one solution) · Mystery Riddles (detective puzzles) · Mystery Question · Guess My Choice · Hidden Object · Mystery Box |
-| 🌙 **Date Night** | Virtual Date Spinner · Plan Our Dream Date · Conversation Cards · Dream Vacation Builder · Daily Couple Challenge · Love Dice (together or long-distance) |
-| 🤪 **Funny** | Love Libs · Who's Most Likely To… · Balloon Pop · Hot Potato · Tug of War · Copycat Zoo |
-| 🔥 **After Dark (18+)** | Truth or Dare: After Dark (spicy / wild / both) · Fantasy Match (swipe yes/maybe/no — only mutual answers are revealed) · Strip Spinner · Spicy Dice · Never Have I Ever: After Dark · Would You Rather: After Dark · Most Likely To: After Dark. **Locked until both players confirm they're 18+ and opt in** — the server refuses to start these games otherwise. Bold and steamy, never graphic; everything can be skipped. |
+### 🔥 After Dark (18+)
+Truth or Dare: After Dark (spicy / wild / both) · Fantasy Match (swipe yes / maybe / no; only mutual answers are revealed) · Strip Spinner · Spicy Dice · Never Have I Ever: After Dark · Would You Rather: After Dark · Most Likely To: After Dark.
+
+**Locked until both players confirm they're 18+ and opt in.** The server refuses to start these games otherwise. Bold and steamy, never graphic; everything can be skipped. After every match the loser gets a playful forfeit.
 
 ### Everything else
 - **Accounts:** sign up, log in, log out, forgot/reset password, profile with username, avatar and bio, change password, delete account.
 - **Guests:** join from a link or a code with a nickname and avatar. A guest's session is scoped to **one room**, and a guest can turn into a full account with one tap ("Save my progress"), keeping their XP.
 - **Rooms:** codes like `LA-7KQ2`, secure invite tokens (hashed in the DB), expiry, link regeneration, exactly two players, host can remove a guest, reconnect without losing the seat, and a "partner disconnected / is back" status.
 - **Chat:** live messages, tap-to-react emoji, floating quick reactions on both screens, typing indicator, 300-character limit, flood and duplicate protection, report and block.
-- **Progression:** XP and levels, coins, 13 achievements, a daily challenge, day streaks, notifications and match history. The **cosmetics shop** sells accessories, frames and themes only, so nothing is pay-to-win.
-- **Library:** search, category filters, sorting, featured, new, recently played and favourites. The in-room game picker has zone tabs, a ✨ New tab and a 🎲 Surprise me button.
-- **Feel:** a pastel design system, hand-drawn SVG art for every game, a tiny synthesised sound kit (pops, booms, boings and six animal noises — no audio files), haptics, confetti, `prefers-reduced-motion` support, keyboard focus styles and mobile-first layouts (bottom nav on phones, sidebar and docked chat on desktop).
-- **Small phones & low-end devices:** in a game the header shrinks to a slim bar and play areas are sized by screen *height* too, so every game fits a 360×640 phone; **Lite mode** (auto-enabled on low-memory / ≤4-core / data-saver devices, or switch it in Settings or the room menu) drops blur effects, heavy shadows and decorative animations, uses fewer confetti pieces and renders canvases at a lower resolution.
+- **Progression:** XP and levels, coins, 11 achievements (including Spell Duel ones like Archmage and Untouchable), a daily challenge, day streaks, notifications and match history. The **cosmetics shop** sells accessories, frames and themes only, so nothing is pay-to-win.
+- **Library & picker:** an After Dark page with a consent note, game detail pages and favourites. The in-room picker shows Spell Duel up top, the After Dark games below and a 🎲 Surprise me button.
+- **Feel:** a *dark neon night* design (near-black purple with glowing hot-pink and violet neon, Unbounded + Outfit type and a Monoton neon sign) with a neon sweep between pages, a floating dock on phones (sidebar and docked chat on desktop), spring animations, a tiny synthesised sound kit (no audio files), haptics, confetti, `prefers-reduced-motion` support and keyboard focus styles.
+- **Small phones & low-end devices:** in a game the header shrinks to a slim bar and play areas are sized by screen *height* too, so every game fits a 360×640 phone; **Lite mode** (auto-enabled on low-memory / ≤4-core / data-saver devices, or switch it in Settings or the room menu) drops blur, glow and decorative animations, skips the page sweep and plays duel rounds faster.
 - **Phone-first:** installable app (manifest, PNG + maskable icons, iOS home-screen support, "Install" card), a service worker that precaches the whole app as one versioned snapshot so it opens instantly even while the free server wakes up (with a friendly "waking up" note and an "update ready" prompt after deploys), the screen stays awake during games, chat and reactions move into the header in-game so nothing covers the board, a Ready/Start dock in the lobby, a keyboard-safe chat sheet, no double-tap zoom delay and no pull-to-refresh mid-game.
 
 ---
@@ -107,14 +109,14 @@ Browser (vanilla ES modules, no build step)          Node 22 server (one process
 │ RoomSocket (auto-reconnect, action acks) │◀──────▶│ WebSocket hub: presence, chat, reactions   │
 └──────────────────────────────────────────┘   WSS  │ Game engine: WAITING→READY→STARTING→       │
                                                     │   PLAYING→COMPLETED→REMATCH                │
-                                                    │ 54 game modules (pure rules, no I/O)       │
+                                                    │ 8 game modules (pure rules, no I/O)        │
                                                     │ Progress: XP, coins, achievements          │
                                                     └──────────────┬────────────────────────────┘
                                                                    │ portable SQL
                                                      PostgreSQL (Render/Neon) or SQLite (local)
 ```
 
-- **Server-authoritative.** Clients only send *intents* (`{type:'place', cell:4}`). The server validates turns and moves, computes winners and scores, and decides what each player may see. A player's view never contains hidden data: the opponent's RPS pick, unflipped memory cards, riddle answers before the reveal, or the reaction-race signal time.
+- **Server-authoritative.** Clients only send *intents* (`{type:'place', cell:4}`). The server validates turns and moves, computes winners and scores, and decides what each player may see. A player's view never contains hidden data: your rival's spell before the clash, or your partner's Fantasy Match answers (a 'no' is never revealed).
 - **Every action has an id** (`aid`), so double taps and network retries are applied exactly once.
 - **State survives refreshes and restarts.** Live room and match state is saved to the database (debounced), and timers are stored as absolute deadlines. Realtime games pause while a player is offline and resume when both are back.
 - **Rewards come from server stats only.** XP, achievements and daily challenges never trust anything the client says.
@@ -122,7 +124,7 @@ Browser (vanilla ES modules, no build step)          Node 22 server (one process
 - **Dependencies:** `ws` (WebSockets) and `zod` (validation). Postgres access uses a small built-in client (`server/db/pgwire.js`, supporting TLS and SCRAM-SHA-256), so there are no native modules to compile.
 
 ### Adding a game
-Many games are built from reusable **kits** in [`server/games/factories.js`](server/games/factories.js) and [`server/games/brain.js`](server/games/brain.js). The kits cover choice and reveal, predict your partner, write-guess-judge, prompt cards, progressive-clue quizzes and race-to-find boards. A new quiz or card game is often just new content plus one line.
+The choice and 'most likely to' games are built from reusable **kits** in [`server/games/kits.js`](server/games/kits.js), so a new question game is often just new content plus one line. Spell Duel's rules live in [`public/js/shared/spellduel.js`](public/js/shared/spellduel.js), shared by the server (online duels) and the browser (robot duels).
 
 1. Create `server/games/<id>.js` following the contract in [`server/games/shared.js`](server/games/shared.js): `init`, `action`, `view`, `result`, and optionally timers, pause handling, and `stream` for high-frequency deltas such as drawing strokes.
 2. Register it in `server/games/index.js`.
@@ -154,10 +156,11 @@ npm test                 # game rules + full two-player multiplayer + account fl
 DATABASE_URL=postgres://... npm test   # same suite against Postgres
 ```
 
-- `test/games.test.js`, `kits.test.js`, `boards.test.js`, `brain.test.js`, `realtime.test.js`, `funny.test.js`, `notype.test.js`: rules for every game (including 200 random Whodunit cases checked for a single possible culprit), plus `afterdark.test.js` for the 18+ gate. They cover win/draw detection, hidden information never leaking, anti-cheat timing and tap-rate limits, consent-gated decks, chess perft, checkers multi-jumps, Battleship secrecy, Pong physics and drawing permissions.
-- `test/multiplayer.test.js`: the **complete acceptance scenario** over real HTTP and WebSocket. Covers register → create room → guest joins from the invite → chat and reactions → Tic Tac Toe → result → same scoreboard on both sides → rematch → reconnect mid-game → third player blocked → expired invite rejected → code brute force rate-limited → room-code collisions.
-- `test/account.test.js`: password reset, guest upgrade, shop (no overspending), favourites, spicy deck only with mutual consent, realtime pause/resume on disconnect, account deletion.
-- `test/browser/*.py`: Playwright runs with **two phones** in Chrome. `two_phones.py` walks through the whole journey, `pages.py` covers profile, shop and guest upgrade, and `smoke_games.py` starts **all 54 games** (set `VIEWPORT=360x640 LITE=1` to run it as a small low-end phone; it reports how far each screen scrolls) and plays their first move through the real UI (it checks, for example, that a drawing on one phone appears on the other's canvas). Every step checks for console errors, for any element poking past the screen edge and for any text box inside a game, and `pwa.py` checks installability, the offline shell, the waking-up note and the update prompt.
+- `test/spellduel.test.js`: Spell Duel rules (shields, piercing, mirrors, counterspells, charm, ultimates, costs and map rules), build sanitising (clients can't buy extra health), robot duels that always finish and where the sharper robot wins, and the online prep, secret pick, clash and result flow, including timeouts and pausing.
+- `test/afterdark.test.js`: the 18+ gate on the server and every After Dark game's rules, including secrets staying secret.
+- `test/multiplayer.test.js`: the **complete acceptance scenario** over real HTTP and WebSocket. Covers register → create room → guest joins from the invite → chat and reactions → an online Spell Duel → result → same scoreboard on both sides → rematch → reconnect mid-game → third player blocked → expired invite rejected → code brute force rate-limited → room-code collisions.
+- `test/account.test.js`: password reset, guest upgrade, shop (no overspending), favourites, 18+ games only with mutual consent, duel clock pause and resume on disconnect, account deletion.
+- `test/browser/*.py`: Playwright runs with **two phones** in Chrome (default 360×640; set `VIEWPORT` and `LITE=1` for a low-end phone). `neon.py` walks the whole journey: the 18+ gate, landing, sign-up, the duel hub and customizer, two full robot duels, then a room where the phones play an online Spell Duel to the end and an After Dark game. `smoke_games.py` starts every game and plays its first move, `pages.py` covers profile, shop and guest upgrade, and `pwa.py` checks installability, the offline shell, the waking-up note and the update prompt. Every step checks for console errors, anything poking past the screen edge and game screens that don't fit.
 
 ---
 
@@ -169,7 +172,7 @@ The brief asked for Next.js + Supabase + Vercel. Since this project is hosted on
 - **Scale:** one instance holds live rooms in memory. That's plenty for a couples app on one Render service. To run several instances, move rooms and rate limits to Redis / Render Key Value.
 
 ## Roadmap (from the brief)
-Shared virtual pet · custom quiz & question creator · more avatar collections & themes · shared couple stats page · seasonal events · more games built on the existing kits.
+More villains and spells · a ranked duel ladder · shared couple stats page · seasonal events · more After Dark decks.
 
 ## License
 MIT
